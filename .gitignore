@@ -10,3 +10,5 @@ CHAVES*
 .idea/
 *.iml
 __pycache__/
+*.p12
+*.pfx

@@ -8,9 +8,12 @@ O código fica em `MR-Group-Apps/apps`, público, para que os testadores baixem 
 ## 2. Enviar mudanças
 Trabalhe em um ramo, abra um pull request e junte na `main` depois que os testes passarem.
 
-## 3. Cadastrar a chave de assinatura (uma única vez)
-Em **Settings › Secrets and variables › Actions › New repository secret**, crie os quatro segredos da chave de assinatura (guarde a chave e as senhas também fora do GitHub):
-`MR_KEYSTORE_B64`, `MR_KEYSTORE_PASSWORD`, `MR_KEY_ALIAS`, `MR_KEY_PASSWORD`.
+## 3. Criar e cadastrar a chave de assinatura (uma única vez)
+No Windows, abra o PowerShell e cole:
+
+`irm https://raw.githubusercontent.com/MR-Group-Apps/apps/main/tools/criar_chave.ps1 | iex`
+
+O programa cria a chave no próprio computador, na pasta `Documentos\Chave RUN by MR`, e ajuda a cadastrar os dois segredos em **Settings › Secrets and variables › Actions**: `MR_KEYSTORE_B64` e `MR_KEYSTORE_PASSWORD`. Nada é enviado por ele. Guarde uma cópia dessa pasta em outro lugar: sem a chave, o app instalado não recebe mais atualização.
 
 ## 4. Ativar a página de download
 Em **Settings › Pages**, em **Source**, escolha **GitHub Actions**.

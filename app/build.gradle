@@ -60,7 +60,7 @@ android {
                 storeFile file(ks)
                 storePassword System.getenv('MR_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('MR_KEY_ALIAS')
-                keyPassword System.getenv('MR_KEY_PASSWORD')
+                keyPassword System.getenv('MR_KEYSTORE_PASSWORD') // PKCS12: uma senha só
             }
         }
     }

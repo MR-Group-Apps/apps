@@ -66,21 +66,24 @@ jobs:
       - name: Preparar chave de assinatura
         env:
           MR_KEYSTORE_B64: ${{ secrets.MR_KEYSTORE_B64 }}
+          MR_KEYSTORE_PASSWORD: ${{ secrets.MR_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$MR_KEYSTORE_B64" ]; then
-            echo "::error::Segredos de assinatura ausentes. Configure MR_KEYSTORE_B64, MR_KEYSTORE_PASSWORD, MR_KEY_ALIAS e MR_KEY_PASSWORD (docs/PUBLICAR.md)."
+          if [ -z "$MR_KEYSTORE_B64" ] || [ -z "$MR_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Segredos de assinatura ausentes. Configure MR_KEYSTORE_B64 e MR_KEYSTORE_PASSWORD (docs/PUBLICAR.md)."
             exit 1
           fi
-          echo "$MR_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/mr.jks"
-          echo "MR_KEYSTORE=$RUNNER_TEMP/mr.jks" >> "$GITHUB_ENV"
+          echo "$MR_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/mr.p12"
+          # O Windows dá à chave um nome próprio: lê do arquivo, que tem uma chave só.
+          nome=$(keytool -J-Duser.language=en -list -v -storetype PKCS12 -keystore "$RUNNER_TEMP/mr.p12" -storepass:env MR_KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)
+          if [ -z "$nome" ]; then echo "::error::A chave não abriu: confira os dois segredos."; exit 1; fi
+          echo "MR_KEYSTORE=$RUNNER_TEMP/mr.p12" >> "$GITHUB_ENV"
+          echo "MR_KEY_ALIAS=$nome" >> "$GITHUB_ENV"
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Compilar os 10 APKs assinados
         env:
           MR_KEYSTORE_PASSWORD: ${{ secrets.MR_KEYSTORE_PASSWORD }}
-          MR_KEY_ALIAS: ${{ secrets.MR_KEY_ALIAS }}
-          MR_KEY_PASSWORD: ${{ secrets.MR_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
@@ -122,8 +125,6 @@ jobs:
       - name: Compilar o Saúde.ia antigo para testar a atualização
         env:
           MR_KEYSTORE_PASSWORD: ${{ secrets.MR_KEYSTORE_PASSWORD }}
-          MR_KEY_ALIAS: ${{ secrets.MR_KEY_ALIAS }}
-          MR_KEY_PASSWORD: ${{ secrets.MR_KEY_PASSWORD }}
         run: |
           git worktree add "$RUNNER_TEMP/antigo" HEAD
           cd "$RUNNER_TEMP/antigo"
@@ -135,7 +136,7 @@ jobs:
 
       - name: Apagar a chave de assinatura
         if: always()
-        run: rm -f "$RUNNER_TEMP/mr.jks"
+        run: rm -f "$RUNNER_TEMP/mr.p12"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
