@@ -143,7 +143,7 @@ def accept_consent(pkg=PKG['saude']):
             tap(start)
             time.sleep(1)
         if wait_for(CONSENT, 4) is None:
-            if pkg.endswith('.saude'):
+            if pkg == PKG['saude']:
                 skip_tour()
             return True
         adb('shell', 'input', 'swipe', '540', '1600', '540', '900', '300', check=False)  # rola para mostrar caixas abaixo da dobra
