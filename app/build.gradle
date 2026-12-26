@@ -1,0 +1,92 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def cfg = new JsonSlurper().parse(rootProject.file('mr.config.json'), 'UTF-8')
+def info = rootProject.file('build-web/build-info.json')
+def web = info.exists() ? new JsonSlurper().parse(info, 'UTF-8') : [:]
+def siteUrl = web.siteUrl ?: ''
+def pacoteRun = (cfg.products.find { it.id == 'saude' }['package'] ?: "${cfg.packagePrefix}.saude").toString() // código do RUN by MR no Android
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as Integer
+def ks = System.getenv('MR_KEYSTORE')
+def loja = project.hasProperty('loja') // gradlew -Ploja bundleRelease: pacote da Play Store, sem instalar atualização por conta própria
+
+android {
+    namespace 'ia.mrgroup.shell'
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 24
+        targetSdk 36
+        versionCode((cfg.baseVersionCode as Integer) + runNumber)
+        versionName cfg.versionName
+        manifestPlaceholders = [atlasPrefix: cfg.packagePrefix, pacoteRun: pacoteRun]
+        buildConfigField 'String', 'TURMA_HOST', "\"${(cfg.turma?.url ?: '').replace('https://', '')}\"" // vazio: a Turma não acessa a rede
+        buildConfigField 'String', 'PREFIXO', "\"${cfg.packagePrefix}\""
+        buildConfigField 'String', 'PACOTE_RUN', "\"${pacoteRun}\""
+        buildConfigField 'String', 'REPO', "\"${web.repo ?: ''}\"" // dono/repositório de onde vêm o calendário e as versões novas
+        buildConfigField 'String', 'EMAIL', "\"${cfg.privacyEmail}\""
+        buildConfigField 'String', 'SITE_URL', "\"${loja ? '' : siteUrl}\"" // a página do site oferece APK: a versão da loja não leva a ela
+    }
+
+    flavorDimensions = ['produto']
+    productFlavors {
+        cfg.products.each { p ->
+            create(p.id) {
+                dimension 'produto'
+                applicationId p["package"] ?: "${cfg.packagePrefix}.${p.id}"
+                resValue 'string', 'app_name', p.name
+                if (p.versionName) versionName p.versionName
+                resValue 'color', 'atlas_brand', p.bar ?: p.color
+                buildConfigField 'String', 'APK', "\"${p.apk ?: "mr-${p.id}.apk"}\""
+                buildConfigField 'String', 'PRODUCT', "\"${p.id}\""
+            }
+        }
+    }
+
+    cfg.products.each { p ->
+        sourceSets.maybeCreate(p.id).assets.srcDirs = [rootProject.file("build-web/${p.id}")]
+    }
+
+    // O atualizador próprio (src/direto) não entra no pacote da Play Store, que usa o de src/loja.
+    sourceSets.main.java.srcDir(loja ? 'src/loja/java' : 'src/direto/java')
+    if (loja) sourceSets.maybeCreate('saudeRelease').manifest.srcFile 'src/loja/AndroidManifest.xml'
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('MR_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('MR_KEY_ALIAS')
+                keyPassword System.getenv('MR_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

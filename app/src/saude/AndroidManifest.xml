@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só o Saúde.ia grava atividades por GPS e lê cinta cardíaca Bluetooth. Os dados ficam no aparelho; nada é enviado. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Treinos do relógio pelo Health Connect (Android 14+): só leitura, só se a pessoa conectar. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <!-- Atualizar o app instalado pelo site, só com o toque da pessoa. O pacote da Play Store sai sem isto (src/loja). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: depois do toque em Atualizar, instala sem abrir outra janela. Só vale para o próprio app. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- Sem isto, do Android 11 em diante o app não enxerga o sintetizador de voz do celular e os avisos ficam mudos. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+    <application>
+        <!-- Treino recebido por link: a página treino.html do site abre o app com saudeia://treino/código. Nada é salvo sem a pessoa conferir. -->
+        <activity android:name="ia.mrgroup.shell.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="saudeia" android:host="treino" />
+            </intent-filter>
+            <!-- Arquivo de treino pelo botão Compartilhar de outro app (GPX, TCX ou FIT). Lido só no aparelho, e nada é salvo sem a pessoa tocar em Importar. -->
+            <intent-filter android:label="Importar treino">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/vnd.garmin.tcx+xml" />
+                <data android:mimeType="application/tcx+xml" />
+                <data android:mimeType="application/vnd.ant.fit" />
+                <data android:mimeType="application/fit" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="ia.mrgroup.shell.PrivacyActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="ia.mrgroup.shell.UpdateReceiver"
+            android:exported="false" />
+        <service
+            android:name="ia.mrgroup.shell.LocationService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <!-- Widget da tela inicial: semana, próximo treino e Gravar. Sem dado de saúde nem trajeto. -->
+        <receiver
+            android:name="ia.mrgroup.shell.WeekWidget"
+            android:exported="false"
+            android:label="Sua semana">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_semana" />
+        </receiver>
+    </application>
+</manifest>

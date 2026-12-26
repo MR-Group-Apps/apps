@@ -1,0 +1,1560 @@
+{
+ "sobre": "Base curada do calendário de corridas do saúde.ia. Só entram provas com data confirmada pelo organizador ou pela imprensa, com o site oficial quando conhecido. O coletor semanal (tools/corridas/coletar.py) junta esta base com as fontes públicas automáticas e confere os sites oficiais. Datas e valores podem mudar: o app sempre orienta a conferir no site da prova.",
+ "revisado": "2026-12-21",
+ "corridas": [
+  {
+   "nome": "Corrida Internacional de São Silvestre",
+   "data": "2026-12-31",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "dist": [
+    15
+   ],
+   "local": "Avenida Paulista",
+   "site": "https://www.saosilvestre.com.br",
+   "inscricao": {
+    "obs": "Inscrições pela Ticket Sports; alta procura, as vagas costumam esgotar."
+   },
+   "preco": {
+    "de": 335.9,
+    "ate": 1039.9,
+    "moeda": "BRL",
+    "obs": "Kit geral R$ 335,90; 60+ pagam meia (R$ 167,95); kits premium até R$ 1.039,90."
+   },
+   "ref": "https://viva.com.br/esportes/sao-silvestre-abre-inscricoes-para-sua-101-edicao-60-paga-meia.html"
+  },
+  {
+   "nome": "Meia Maratona Internacional de São Paulo",
+   "data": "2027-01-24",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "dist": [
+    21.1,
+    10,
+    5
+   ],
+   "local": "Shopping Metrô Itaquera",
+   "ref": "https://running.life/pt/event/meia-maratona-internacional-de-sao-paulo"
+  },
+  {
+   "nome": "Maratona Internacional do Paraná",
+   "data": "2027-03-26",
+   "fim": "2027-03-28",
+   "pais": "BR",
+   "uf": "PR",
+   "cidade": "Guaratuba",
+   "dist": [
+    42.2,
+    21.1,
+    10,
+    5
+   ],
+   "local": "Largada em Guaratuba, chegada à beira-mar",
+   "site": "https://www.maratonainternacionalpr.com.br",
+   "ref": "https://www.bandab.com.br/esporte/corridas/maratona-internacional-do-parana-novidades-2027/"
+  },
+  {
+   "nome": "Maratona Internacional de São Paulo",
+   "data": "2027-04-04",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "dist": [
+    42.2,
+    21.1,
+    14,
+    7
+   ],
+   "local": "Obelisco do Ibirapuera",
+   "site": "https://www.maratonadesaopaulo.com.br",
+   "inscricao": {
+    "obs": "Corrida das Nações 5 km no sábado (3/4), em combo com a maratona."
+   },
+   "ref": "https://www.yescom.com.br/maratonasp/2027/img/Regulamento-ING_31aMaratonaSP2027_atualizadoem25-06-2026.pdf"
+  },
+  {
+   "nome": "Maratona Internacional de Fortaleza",
+   "data": "2027-04-10",
+   "fim": "2027-04-11",
+   "pais": "BR",
+   "uf": "CE",
+   "cidade": "Fortaleza",
+   "dist": [
+    42.2,
+    21.1,
+    10,
+    5
+   ],
+   "inscricao": {
+    "obs": "5 e 10 km no sábado; 21 e 42 km no domingo, com desafios combinados."
+   },
+   "ref": "https://mais.opovo.com.br/colunistas/ana-rute-ramires/2026/05/06/maratona-de-fortaleza-2027-sera-em-dois-dias-e-tera-desafio-saiba-mais.html"
+  },
+  {
+   "nome": "Maratona da Bahia",
+   "data": "2027-04-25",
+   "pais": "BR",
+   "uf": "BA",
+   "cidade": "Salvador",
+   "dist": [
+    42.2,
+    21.1,
+    10,
+    5
+   ],
+   "local": "Praça Maria Felipa, Comércio",
+   "ref": "https://www.correio24horas.com.br/esportes/maratona-da-bahia-anuncia-r-76-mil-em-premios-e-percursos-que-passam-por-pontos-turisticos-de-salvador-1026"
+  },
+  {
+   "nome": "Meia Maratona Internacional de Florianópolis",
+   "data": "2027-05-01",
+   "fim": "2027-05-02",
+   "pais": "BR",
+   "uf": "SC",
+   "cidade": "Florianópolis",
+   "dist": [
+    21.1,
+    10,
+    5
+   ],
+   "local": "Beira-Mar Norte",
+   "ref": "https://running.life/en/event/meia-maratona-internacional-de-florianopolis"
+  },
+  {
+   "nome": "Maratona Oficial de Belo Horizonte",
+   "data": "2027-05-13",
+   "fim": "2027-05-16",
+   "pais": "BR",
+   "uf": "MG",
+   "cidade": "Belo Horizonte",
+   "dist": [
+    42.2,
+    21.1,
+    5
+   ],
+   "site": "https://www.maratonaoficialdebh.com.br",
+   "inscricao": {
+    "obs": "Inscrições pela Ticket Sports."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 370,
+    "moeda": "BRL",
+    "obs": "Primeiro lote de R$ 70 a R$ 370, conforme distância e categoria."
+   },
+   "ref": "https://www.em.com.br/gerais/2026/08/7475317-inscricoes-para-2-edicao-da-maratona-de-bh-ja-tem-data-confira.html"
+  },
+  {
+   "nome": "Maratona do Rio",
+   "data": "2027-05-27",
+   "fim": "2027-05-30",
+   "pais": "BR",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "dist": [
+    42.2,
+    21.1,
+    10,
+    5
+   ],
+   "local": "Aterro do Flamengo",
+   "site": "https://www.maratonadorio.com.br",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "42 km por sorteio para corredores individuais; assessorias credenciadas têm vagas próprias."
+   },
+   "preco": {
+    "de": 359,
+    "moeda": "BRL",
+    "obs": "42 km: R$ 359 + taxa de conveniência."
+   },
+   "ref": "https://viva.com.br/estilo-de-vida/maratona-do-rio-2027-abre-cadastro-para-sorteio-para-interessados-nos-42k.html"
+  },
+  {
+   "nome": "Meia Maratona Internacional de Ribeirão Preto",
+   "data": "2027-07-18",
+   "hora": "06:00",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "Ribeirão Preto",
+   "dist": [
+    21.1
+   ],
+   "site": "https://www.meiaderibeirao.com.br",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Individual e revezamento em duplas."
+   },
+   "ref": "https://abcdoabc.com.br/meia-maratona-ribeirao-preto-inscricoes-2027/"
+  },
+  {
+   "nome": "Maratona Internacional de Floripa",
+   "data": "2027-08-28",
+   "fim": "2027-08-29",
+   "pais": "BR",
+   "uf": "SC",
+   "cidade": "Florianópolis",
+   "dist": [
+    63,
+    42.2,
+    21.1,
+    5
+   ],
+   "local": "Beira-Mar Norte",
+   "inscricao": {
+    "status": "abertas"
+   },
+   "ref": "https://www.nsctotal.com.br/?p=8028425"
+  },
+  {
+   "nome": "Tokyo Marathon",
+   "data": "2027-03-07",
+   "pais": "JP",
+   "cidade": "Tóquio",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.marathon.tokyo/en/",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "Grande maratona mundial (Major): vagas gerais por sorteio."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": 35.6812,
+   "lon": 139.7671
+  },
+  {
+   "nome": "Boston Marathon",
+   "data": "2027-04-19",
+   "pais": "US",
+   "uf": "MA",
+   "cidade": "Boston",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.baa.org",
+   "inscricao": {
+    "obs": "Major: entrada por índice de qualificação ou programas de caridade."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": 42.3601,
+   "lon": -71.0589
+  },
+  {
+   "nome": "TCS London Marathon",
+   "data": "2027-04-25",
+   "pais": "GB",
+   "cidade": "Londres",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.tcslondonmarathon.com",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "Major: vagas gerais por sorteio (ballot)."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": 51.5072,
+   "lon": -0.1276
+  },
+  {
+   "nome": "Maratón de Santiago",
+   "data": "2027-05-16",
+   "pais": "CL",
+   "cidade": "Santiago",
+   "dist": [
+    42.2,
+    21.1,
+    10
+   ],
+   "local": "Palacio de La Moneda",
+   "site": "https://www.maratondesantiago.cl",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Vagas limitadas."
+   },
+   "ref": "https://www.riotimesonline.com/maraton-de-santiago-2027-santiago-2027/",
+   "lat": -33.4489,
+   "lon": -70.6693
+  },
+  {
+   "nome": "Cape Town Marathon",
+   "data": "2027-05-23",
+   "pais": "ZA",
+   "cidade": "Cidade do Cabo",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.capetownmarathon.com",
+   "inscricao": {
+    "obs": "Major desde 2026."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": -33.9249,
+   "lon": 18.4241
+  },
+  {
+   "nome": "TCS Sydney Marathon",
+   "data": "2027-08-29",
+   "pais": "AU",
+   "cidade": "Sydney",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.sydneymarathon.com",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "Major: vagas gerais por sorteio."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": -33.8688,
+   "lon": 151.2093
+  },
+  {
+   "nome": "BMW Berlin Marathon",
+   "data": "2027-09-26",
+   "pais": "DE",
+   "cidade": "Berlim",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.bmw-berlin-marathon.com",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "Major: vagas gerais por sorteio."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": 52.52,
+   "lon": 13.405
+  },
+  {
+   "nome": "Bank of America Chicago Marathon",
+   "data": "2027-10-10",
+   "pais": "US",
+   "uf": "IL",
+   "cidade": "Chicago",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.chicagomarathon.com",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "Major: sorteio, tempo de qualificação ou caridade."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": 41.8781,
+   "lon": -87.6298
+  },
+  {
+   "nome": "TCS New York City Marathon",
+   "data": "2027-11-07",
+   "pais": "US",
+   "uf": "NY",
+   "cidade": "Nova York",
+   "dist": [
+    42.2
+   ],
+   "site": "https://www.nyrr.org/tcsnycmarathon",
+   "inscricao": {
+    "status": "sorteio",
+    "obs": "Major: sorteio, programa 9+1 da NYRR, tempo de qualificação ou caridade."
+   },
+   "ref": "https://therunningchannel.com/world-marathon-majors-2027/",
+   "lat": 40.7128,
+   "lon": -74.006
+  },
+  {
+   "nome": "Maratona do Vinho",
+   "data": "2027-01-30",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Bento Gonçalves",
+   "dist": [
+    42.2,
+    21.1,
+    7
+   ],
+   "local": "Centro Esportivo Darvin João Geremia (Vale dos Vinhedos; passa por Garibaldi e Monte Belo do Sul)",
+   "inscricao": {
+    "obs": "Inscrições até 31/12/2026 ou até completar 3.000 vagas; há revezamento na maratona e caminhada do suco de uva."
+   },
+   "ref": "https://gotrail.run/pt/event/maratona-do-vinho"
+  },
+  {
+   "nome": "Até Cair as Pernas",
+   "data": "2027-04-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Pelotas",
+   "dist": [
+    6.7
+   ],
+   "local": "Chácara IBRC, Colônia Santa Izabel",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Prova por voltas de 6,7 km em trilha e saibro (até 59min59s por volta); 200 vagas; inscrições até 07/04/2027."
+   },
+   "preco": {
+    "de": 278,
+    "moeda": "BRL",
+    "obs": "R$ 278 + taxa da plataforma; 50% de desconto para 60+."
+   },
+   "ref": "https://gotrail.run/pt/event/ate-cair-as-pernas"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 1ª etapa (Atlântida Sul)",
+   "data": "2027-01-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Osório",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "07:15",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Em Atlântida Sul, Av. Beira Mar. O site do Sesc mostra 7h15 e 7h30: confirme a largada. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 2ª etapa (Santa Maria)",
+   "data": "2027-02-28",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/",
+   "antes": [
+    "2027-03-circuito-sesc-de-corridas-2-etapa-santa-maria-santa-maria"
+   ]
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 3ª etapa (Caxias do Sul)",
+   "data": "2027-03-14",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Caxias do Sul",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 4ª etapa (Camaquã)",
+   "data": "2027-04-11",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Camaquã",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "07:30",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 8ª etapa (São Leopoldo)",
+   "data": "2027-07-18",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "São Leopoldo",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/",
+   "antes": [
+    "2027-04-circuito-sesc-de-corridas-5-etapa-sao-leopoldo-sao-leopoldo"
+   ]
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 5ª etapa (Rio Grande)",
+   "data": "2027-05-16",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rio Grande",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/",
+   "antes": [
+    "2027-05-circuito-sesc-de-corridas-6-etapa-rio-grande-rio-grande"
+   ]
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 6ª etapa (Guaíba)",
+   "data": "2027-06-06",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Guaíba",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:30",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Atenção à data: o site do Sesc mostra 06/06 e o regulamento em PDF mostra 20/06. Confirme antes de se inscrever. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/",
+   "antes": [
+    "2027-06-circuito-sesc-de-corridas-7-etapa-guaiba-guaiba"
+   ]
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 7ª etapa (Passo Fundo)",
+   "data": "2027-07-04",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Passo Fundo",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/",
+   "antes": [
+    "2027-07-circuito-sesc-de-corridas-8-etapa-passo-fundo-passo-fundo"
+   ]
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 9ª etapa (Cruz Alta)",
+   "data": "2027-08-15",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Cruz Alta",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:30",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 10ª etapa (Santana do Livramento)",
+   "data": "2027-08-22",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Sant'Ana do Livramento",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 11ª etapa (Lajeado)",
+   "data": "2027-09-05",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Lajeado",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – 12ª etapa (Pelotas)",
+   "data": "2027-10-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Pelotas",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "06:30",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Junto com a 5ª Maratona de Pelotas; inscrições até 30/09. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+   },
+   "preco": {
+    "de": 70,
+    "ate": 90,
+    "moeda": "BRL",
+    "obs": "R$ 70 comércio e dependentes; R$ 73,50 empresários; R$ 90 público geral. Inclui medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Circuito Sesc de Corridas – Final Estadual",
+   "data": "2027-11-21",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Porto Alegre",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
+   "inscricao": {
+    "obs": "Final do circuito, inscrição gratuita: abre em 18/10 e fecha em 05/11. Medalha para quem completa."
+   },
+   "ref": "https://www.sesc-rs.com.br/circuitodecorridas/"
+  },
+  {
+   "nome": "Corrida Tchau 2026",
+   "data": "2026-12-27",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rio Grande",
+   "dist": [],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "51ª Rústica de Carlos Barbosa",
+   "data": "2026-12-31",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Carlos Barbosa",
+   "dist": [
+    6.6
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "3ª Corrida Verão Alto Astral",
+   "data": "2027-01-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "São José do Norte",
+   "dist": [],
+   "hora": "19:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Rústica e Caminhada da 7ª Festa do Pêssego",
+   "data": "2027-01-17",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Pinto Bandeira",
+   "dist": [],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Rústica 96 Anos de Carazinho",
+   "data": "2027-01-24",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Carazinho",
+   "dist": [],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Corrida de Aniversário Sicoob Veranópolis",
+   "data": "2027-01-31",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Veranópolis",
+   "dist": [],
+   "hora": "07:30",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Madria Day Run",
+   "data": "2027-02-21",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Passo Fundo",
+   "dist": [],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Corrida de Aniversário do Rio Grande 290 Anos",
+   "data": "2027-02-21",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rio Grande",
+   "dist": [],
+   "hora": "18:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Rústica Verão Sesc",
+   "data": "2027-02-28",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Pelotas",
+   "dist": [],
+   "hora": "07:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "4ª Meia Maratona Caravaggio",
+   "data": "2027-11-06",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Farroupilha",
+   "dist": [
+    21.1
+   ],
+   "hora": "16:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "1ª Rústica Maria Corre",
+   "data": "2027-04-25",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "dist": [
+    5.2,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE",
+   "inscricao": {
+    "obs": "Regulamento e inscrição na página de corridas do Sesc/RS."
+   },
+   "ref": "https://www.sesc-rs.com.br/esporte/corridas/"
+  },
+  {
+   "nome": "Desafio das Tunas",
+   "data": "2027-01-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Restinga Sêca",
+   "dist": [
+    15,
+    7.5,
+    3
+   ],
+   "hora": "07:00",
+   "local": "Balneário das Tunas",
+   "site": "https://www.ucrsm.com.br/desafiodastunas/",
+   "inscricao": {
+    "obs": "Organização: União dos Corredores de Santa Maria (UCRSM). Medalha para quem completa. O 2º lote ia até 20/12/2026 ou 300 atletas: confirme se ainda há vaga pelo WhatsApp (55) 99604-4611."
+   },
+   "preco": {
+    "de": 89,
+    "ate": 99,
+    "moeda": "BRL",
+    "obs": "2º lote: R$ 99 com camiseta, R$ 89 sem; idosos e PCD R$ 69 e R$ 59."
+   },
+   "ref": "https://www.ucrsm.com.br/desafiodastunas/"
+  },
+  {
+   "nome": "3ª Corrida da Causa Animal UFSM",
+   "data": "2027-04-04",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "dist": [
+    5,
+    2
+   ],
+   "hora": "08:30",
+   "local": "Planetário da UFSM",
+   "site": "https://www.pymsports.com.br/provas.php?codID=10023",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Inscrições abertas pela PYMSports. Largada no Planetário da UFSM."
+   },
+   "ref": "https://www.ufsm.br/2026/12/14/ufsm-celebra-66-anos-com-mais-de-500-pessoas-na-pista-de-atletismo"
+  },
+  {
+   "nome": "Five Run",
+   "data": "2027-01-23",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "dist": [
+    6,
+    3
+   ],
+   "hora": "17:30",
+   "site": "https://www.trichip.com.br/evento/five-run-2027-2026",
+   "inscricao": {
+    "obs": "Inscrição pela TriChip."
+   },
+   "ref": "https://corridasderuars.com.br/evento/five-run/"
+  },
+  {
+   "nome": "Corrida da Virada",
+   "data": "2026-12-27",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rosário do Sul",
+   "dist": [],
+   "hora": "07:00",
+   "site": "https://corridasderuars.com.br/evento/corrida-da-virada-9/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/corrida-da-virada-9/"
+  },
+  {
+   "nome": "2ª Rústica de Itacurubi",
+   "data": "2026-12-23",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Itacurubi",
+   "dist": [
+    5,
+    2
+   ],
+   "hora": "19:30",
+   "site": "https://corridasderuars.com.br/evento/2a-rustica-de-itacurubi/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/2a-rustica-de-itacurubi/"
+  },
+  {
+   "nome": "2ª Corrida do Fogo",
+   "data": "2027-01-03",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santo Ângelo",
+   "dist": [
+    5,
+    2
+   ],
+   "hora": "07:00",
+   "site": "https://corridasderuars.com.br/evento/2a-corrida-do-fogo-3/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/2a-corrida-do-fogo-3/"
+  },
+  {
+   "nome": "1ª Corrida de Cross Country Granja e Cantina Vieira",
+   "data": "2027-01-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Bozano",
+   "dist": [
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://corridasderuars.com.br/evento/1a-corrida-de-cross-country-granja-e-cantina-vieira/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/1a-corrida-de-cross-country-granja-e-cantina-vieira/"
+  },
+  {
+   "nome": "2º Corre Folia",
+   "data": "2027-01-23",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rosário do Sul",
+   "dist": [],
+   "hora": "20:00",
+   "site": "https://corridasderuars.com.br/evento/2o-corre-folia/",
+   "inscricao": {
+    "obs": "O formulário do organizador diz que as inscrições com kit já encerraram."
+   },
+   "ref": "https://corridasderuars.com.br/evento/2o-corre-folia/"
+  },
+  {
+   "nome": "1ª Meia Maratona das Missões",
+   "data": "2027-01-24",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "São Miguel das Missões",
+   "dist": [
+    21.1
+   ],
+   "hora": "06:00",
+   "site": "https://corridasderuars.com.br/evento/1a-meia-maratona-das-missoes/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/1a-meia-maratona-das-missoes/"
+  },
+  {
+   "nome": "1ª Corrida de Cross Country da Festa da Uva",
+   "data": "2027-02-07",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Pejuçara",
+   "dist": [
+    5,
+    3
+   ],
+   "hora": "08:00",
+   "site": "https://corridasderuars.com.br/evento/1a-corrida-de-cross-country-da-festa-da-uva/",
+   "inscricao": {
+    "url": "https://1-corrida-de-cross-country-da-festa-da-uva.base44.app",
+    "obs": "Também tem caminhada de 3 km e corrida infantil de 250 m a 2 km."
+   },
+   "ref": "https://corridasderuars.com.br/evento/1a-corrida-de-cross-country-da-festa-da-uva/"
+  },
+  {
+   "nome": "Night Run Lago Dourado",
+   "data": "2027-02-20",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Cruz do Sul",
+   "dist": [
+    11.6,
+    5.8
+   ],
+   "hora": "19:00",
+   "site": "https://corridasderuars.com.br/evento/night-run-lago-dourado/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/night-run-lago-dourado/"
+  },
+  {
+   "nome": "2ª Meia Maratona de Vera Cruz",
+   "data": "2027-03-07",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Vera Cruz",
+   "dist": [
+    21.1,
+    7,
+    2
+   ],
+   "hora": "07:00",
+   "site": "https://corridasderuars.com.br/evento/1a-meia-maratona-de-vera-cruz-2/",
+   "inscricao": {
+    "url": "https://forms.gle/8sQkf1YCzCUrKgxJ7",
+    "obs": "2 km às 7h; 7 e 21 km e revezamento em trio às 7h30. Também tem caminhada de 2 km. Inscrições até 02/02."
+   },
+   "ref": "https://corridasderuars.com.br/evento/1a-meia-maratona-de-vera-cruz-2/",
+   "antes": [
+    "2027-03-1-meia-maratona-de-vera-cruz-vera-cruz"
+   ]
+  },
+  {
+   "nome": "2ª Rústica Cidade de Colorado",
+   "data": "2027-03-20",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Colorado",
+   "dist": [
+    5,
+    3
+   ],
+   "hora": "18:00",
+   "site": "https://corridasderuars.com.br/evento/2a-rustica-cidade-de-colorado-rs/",
+   "inscricao": {
+    "url": "https://forms.gle/N6BkLDMd8J5UkFia9",
+    "obs": "Também tem caminhada de 3 km e corrida infantil às 17h."
+   },
+   "ref": "https://corridasderuars.com.br/evento/2a-rustica-cidade-de-colorado-rs/"
+  },
+  {
+   "nome": "5ª Ultramaratona Lago Dourado (UMLD)",
+   "data": "2027-04-03",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Cruz do Sul",
+   "dist": [
+    46.6,
+    21
+   ],
+   "hora": "06:00",
+   "site": "https://corridasderuars.com.br/evento/5a-ultramaratona-lago-dourado-umld/",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+   },
+   "ref": "https://corridasderuars.com.br/evento/5a-ultramaratona-lago-dourado-umld/"
+  },
+  {
+   "nome": "Night Run Go Training – 2ª Rústica de Aniversário",
+   "data": "2027-01-16",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Rosa",
+   "dist": [
+    5,
+    2
+   ],
+   "hora": "19:00",
+   "site": "https://eventos.m1running.com.br/evento/night-run-go-training-1900",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Inscrições até 11/01 às 18h ou 350 atletas."
+   },
+   "ref": "https://eventos.m1running.com.br/evento/night-run-go-training-1900"
+  },
+  {
+   "nome": "21ª TTT – Travessia Torres-Tramandaí",
+   "data": "2027-01-16",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Torres",
+   "dist": [
+    84.4,
+    42.2,
+    21.1,
+    8.3
+   ],
+   "hora": "06:00",
+   "site": "https://www.esportif.com.br/evento/ttt",
+   "inscricao": {
+    "status": "esgotadas",
+    "obs": "Inscrições esgotadas, segundo a imprensa. A largada dos 84 km é em Torres; as outras distâncias saem de pontos ao longo da costa."
+   },
+   "ref": "https://www.adventuremag.com.br/ttt-2027-esgota-inscricoes-antecipadamente-e-vai-reunir-5-mil-atletas"
+  },
+  {
+   "nome": "Igarapé Run – 2ª Edição",
+   "data": "2027-02-14",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Entre-Ijuís",
+   "dist": [
+    6,
+    2
+   ],
+   "hora": "07:30",
+   "site": "https://www.ucrsm.com.br/igaraperun2edicao.html",
+   "inscricao": {
+    "status": "encerradas",
+    "url": "https://forms.gle/KT6xovxotEAW9Jsr8",
+    "obs": "O prazo de inscrição informado pelo organizador foi 02/12/2026. Também tem corrida infantil de 500 m e revezamento. Na Quinta do Igarapé, BR-285, km 502."
+   },
+   "ref": "https://www.ucrsm.com.br/igaraperun2edicao.html"
+  },
+  {
+   "nome": "IX Desafio 10K Giruá (Expogiruá)",
+   "data": "2027-03-07",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Giruá",
+   "dist": [
+    10,
+    2
+   ],
+   "hora": "07:00",
+   "site": "https://eventos.m1running.com.br/evento/ix-desafio-10k-girua-expogirua-4994",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Também tem revezamento de 10 km e corrida infantil. Inscrições até 01/03 ou 400 atletas."
+   },
+   "ref": "https://eventos.m1running.com.br/evento/ix-desafio-10k-girua-expogirua-4994"
+  },
+  {
+   "nome": "10ª Rústica 15 Milhas",
+   "data": "2027-03-07",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Rosa",
+   "dist": [
+    5,
+    2
+   ],
+   "hora": "08:00",
+   "site": "https://www.ucrsm.com.br/10rustica15milhas/",
+   "inscricao": {
+    "url": "https://forms.gle/E4uKPsU97tHX4cCC9",
+    "obs": "Também tem corrida infantil e categoria especial. Inscrições até 28/02 às 20h ou 400 atletas."
+   },
+   "ref": "https://www.ucrsm.com.br/10rustica15milhas/"
+  },
+  {
+   "nome": "3ª Maratona Internacional de Torres",
+   "data": "2027-03-13",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Torres",
+   "dist": [
+    42.2
+   ],
+   "fim": "2027-03-14",
+   "site": "https://app.sprinta.com.br/event/3-maratona-internacional-de-torres_2059",
+   "inscricao": {
+    "obs": "Dias 13 e 14 de março. Confira na página do organizador as outras distâncias e o dia de cada uma."
+   },
+   "ref": "https://app.sprinta.com.br/event/3-maratona-internacional-de-torres_2059"
+  },
+  {
+   "nome": "3ª Rústica Ultramaratonista Joice Piceti",
+   "data": "2027-03-14",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Tuparendi",
+   "dist": [
+    10
+   ],
+   "site": "https://www.ucrsm.com.br/calendariodecorridasdaucrsm/",
+   "inscricao": {
+    "obs": "Data conforme o cartaz publicado pela União de Corredores de Rua de Santa Maria (UCRSM). Inclui o Desafio 10 km. Mais informações em breve."
+   },
+   "ref": "https://www.ucrsm.com.br/14032027tuparendi.jpeg"
+  },
+  {
+   "nome": "32ª Supermaratona Cidade do Rio Grande",
+   "data": "2027-03-21",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rio Grande",
+   "dist": [
+    50,
+    25,
+    5,
+    3
+   ],
+   "hora": "06:00",
+   "site": "https://mi.minhasinscricoes.com.br/Evento/32SuperMaratona50kmCidadedoRioGrande",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "No Balneário Cassino. Largadas: 50 km às 6h, 25 km às 7h, 5 e 3 km às 7h15. Inscrições até 05/03."
+   },
+   "ref": "https://mi.minhasinscricoes.com.br/Evento/32SuperMaratona50kmCidadedoRioGrande"
+  },
+  {
+   "nome": "Reforma em Movimento – Cross Country",
+   "data": "2027-03-28",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Boa Vista do Cadeado",
+   "dist": [],
+   "site": "https://www.ucrsm.com.br/calendariodecorridasdaucrsm/",
+   "inscricao": {
+    "obs": "Data conforme o cartaz publicado pela União de Corredores de Rua de Santa Maria (UCRSM). Na Linha São Paulo."
+   },
+   "ref": "https://www.ucrsm.com.br/28032027bvcadeado.jpeg"
+  },
+  {
+   "nome": "XIII Desafio de Corrida de Rua de Unistalda",
+   "data": "2027-04-04",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Unistalda",
+   "dist": [],
+   "site": "https://www.ucrsm.com.br/calendariodecorridasdaucrsm/",
+   "inscricao": {
+    "obs": "Data conforme o cartaz publicado pela União de Corredores de Rua de Santa Maria (UCRSM)."
+   },
+   "ref": "https://www.ucrsm.com.br/04042027unistalda.jpeg"
+  },
+  {
+   "nome": "VIII Meia Maratona de Igrejinha",
+   "data": "2027-04-11",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Igrejinha",
+   "dist": [
+    21.1,
+    10,
+    5
+   ],
+   "hora": "06:30",
+   "site": "https://www.ticketsports.com.br/e/viii-meia-maratona-de-igrejinha-88053",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Também tem caminhada e corrida infantil. Medalha para quem concluir. Inscrições até 28/03 ou 1.500 atletas."
+   },
+   "ref": "https://www.ticketsports.com.br/e/viii-meia-maratona-de-igrejinha-88053"
+  },
+  {
+   "nome": "21K Lajeado",
+   "data": "2027-04-25",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Lajeado",
+   "dist": [
+    21.1,
+    10,
+    5,
+    3
+   ],
+   "hora": "06:30",
+   "site": "https://www.ticketsports.com.br/e/21k-lajeado-2027-88564",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "21 km às 6h30; 10, 5 e 3 km e caminhada às 7h. Medalha de participação. Inscrições até 19/04."
+   },
+   "ref": "https://www.ticketsports.com.br/e/21k-lajeado-2027-88564"
+  },
+  {
+   "nome": "5ª Rústica e 2ª Meia Maratona Sicredi",
+   "data": "2027-05-02",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Três de Maio",
+   "dist": [
+    21.1,
+    10,
+    5
+   ],
+   "site": "https://www.youmovin.com.br/rusticasicredi",
+   "inscricao": {
+    "status": "abertas",
+    "obs": "Também tem caminhada e corrida infantil. Inscrições até 16/04."
+   },
+   "ref": "https://www.sicredi.com.br/coop/confianca/noticias/noticias/sicredi-confianca-lanca-inscricoes-para-a-5-rustica-e-2-meia-maratona-em-tres-de-maio/"
+  },
+  {
+   "nome": "VII Corrida da Independência (Bieg Niepodległości)",
+   "data": "2027-11-07",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Guarani das Missões",
+   "dist": [],
+   "site": "https://www.ucrsm.com.br/calendariodecorridasdaucrsm/",
+   "inscricao": {
+    "obs": "Data conforme o cartaz publicado pela União de Corredores de Rua de Santa Maria (UCRSM)."
+   },
+   "ref": "https://www.ucrsm.com.br/07112027sm.jpeg"
+  },
+  {
+   "nome": "Corrida Ítalo Ribeiro",
+   "data": "2027-01-24",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "4ª Rústica Ana Skyn",
+   "data": "2027-04-18",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Rústica Santo Brigadeiro",
+   "data": "2027-05-02",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Rústica de Aniversário de Santa Maria",
+   "data": "2027-05-16",
+   "local": "Camobi",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Nossa Run Pink",
+   "data": "2027-06-20",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "2ª Rústica do Colégio Pallotti",
+   "data": "2027-07-18",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "4ª Corrida do Choque",
+   "data": "2027-08-01",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "3ª Corrida do Soldado",
+   "data": "2027-08-22",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Corrida do Sesi",
+   "data": "2027-09-12",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "5ª Maratona Internacional de Santa Maria",
+   "data": "2027-10-23",
+   "fim": "2027-10-24",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Rústica da Medianeira",
+   "data": "2027-11-06",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Rústica Abas Largas",
+   "data": "2027-11-28",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Santa Maria",
+   "inscricao": {
+    "obs": "Data do calendário de corridas de 2027 da Prefeitura de Santa Maria, divulgado pela imprensa local. Pode mudar: a prova ainda depende da homologação da prefeitura."
+   },
+   "ref": "https://www.santamaria24horas.com.br/2026/12/24/santa-maria-divulga-calendario-de-corridas-de-rua-de-2027-maratona-internacional-tem-nova-data/"
+  },
+  {
+   "nome": "Transpyre Cerveja – 5ª Edição",
+   "data": "2027-01-09",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rio Grande",
+   "dist": [
+    4
+   ],
+   "inscricao": {
+    "obs": "Também tem caminhada de 3 km. Data conforme calendários de provas: confirme na página do organizador."
+   },
+   "site": "https://gominhasinscricoes.com.br/evento/transpyre-cerveja-corrida-e-caminhada-5-edicao",
+   "ref": "https://gotrail.run/en/event/transpyre-cerveja-corrida-e-caminhada"
+  },
+  {
+   "nome": "Casa Perini Vino Run",
+   "data": "2027-03-20",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Farroupilha",
+   "dist": [
+    8
+   ],
+   "inscricao": {
+    "obs": "Data conforme calendários de provas: confirme na página de inscrição."
+   },
+   "site": "https://www.ticketsports.com.br/e/88798",
+   "ref": "https://gotrail.run/en/event/casa-perini-vino-run/2027-03-20"
+  },
+  {
+   "nome": "Cassino Ultra Race",
+   "data": "2027-03-25",
+   "fim": "2027-03-28",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Rio Grande",
+   "dist": [
+    230,
+    135,
+    65
+   ],
+   "local": "Praia do Cassino, entre a Barra do Rio Grande e a Barra do Chuí",
+   "inscricao": {
+    "obs": "De 25 a 28 de março. Confirme na página de inscrição o dia e a hora da largada de cada distância."
+   },
+   "site": "https://www.ticketsports.com.br/e/88400",
+   "ref": "https://running.life/pt/event/cassino-ultra-race"
+  }
+ ]
+}
