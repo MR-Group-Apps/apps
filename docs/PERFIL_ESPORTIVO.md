@@ -3,14 +3,20 @@
 Ao entrar, a pessoa escolhe a modalidade, o objetivo e o nível. O app mostra só as funções daquela modalidade. Com mais de uma modalidade, mostra as funções de todas e oferece um atalho para focar em uma de cada vez. O perfil fica só no aparelho e entra no backup.
 
 ## Modalidades
-- **Com GPS:** corrida, pedal, caminhada, trilha, remo e caiaque.
+- **Com GPS:** corrida, pedal, caminhada, trilha, cadeira de rodas, handbike, remo e caiaque.
 - **Sem GPS (cronômetro ou registro manual):** natação (ritmo por 100 m), bike indoor, musculação, yoga e alongamento, futebol, vôlei, vôlei de praia, futevôlei, beach tennis, tênis, basquete, handebol, lutas e outra atividade.
 
 | Modalidade | Funções específicas |
 |---|---|
 | Corrida | calendário de provas e resultados, planos de 5 km, 10 km e meia, calculadora de ritmo, recordes, metas de tempo por prova |
 | Musculação | fichas de treino, séries e cargas, cronômetro de descanso, evolução de carga, calculadora de anilhas |
+| Cadeira de rodas | ritmo por km, recordes próprios (400 m a 42 km), desafios, provas; na recuperação, a voz diz "bem leve", e não "trote ou caminhada" |
+| Handbike | velocidade em km/h, desafios e marcas próprias, com as mesmas regras de GPS do pedal |
 | Todas | atividades, metas da semana, peso, mapa de calor, retrospectiva do ano, backup |
+
+No código, `wheel` é a cadeira de rodas e `hand` é a handbike (`BK()` diz se é bicicleta ou handbike). As duas não têm estimativa de calorias: a conta do app só vale para corrida e caminhada.
+
+Em Provas, o filtro “Condição para PCD” lê o nome da prova e as condições da inscrição. Ele não garante que o percurso ou a largada sejam acessíveis.
 
 ## Níveis e critérios
 | Nível | Critério usado no app |
