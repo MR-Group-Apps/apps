@@ -29,15 +29,18 @@ Quatro desses toques são o aceite (três confirmações e o botão) e não muda
 ## Abertura em vídeo (ciclo 490)
 
 - Pedido (26/12/2026): largada mais realista, em rua larga, com bem mais corredores e pódio de cinco com medalhas e troféus. Na versão anterior, parte dos bonecos esperava depois da linha.
-- São três cenas em 6 segundos: largada (108 corredores, todos atrás da linha), chegada com a fita e pódio. Um toque pula.
+- São cinco cenas em 10 segundos (ciclo 491, pedidos de 27/12/2026): todos na largada, a torcida no meio da prova, um mosaico com os outros esportes do app (futebol, vôlei, tênis em cadeira de rodas, pedal com handbike, natação, trilha, lutas e musculação), a chegada com o objetivo de cada um e um mosaico com cinco pódios de cinco colocações (Geral, 60+, Kids, Cadeirantes e Deficiência visual). Um toque pula.
+- Quem aparece: atleta em cadeira de corrida; atleta com deficiência visual, de óculos escuros, ligada pela cordinha ao guia, com "GUIA" no peito; pessoas mais velhas, de corpos diferentes e crianças. As crianças estão só no vídeo; o app para crianças é assunto futuro.
+- A ideia: cada pessoa tem o próprio objetivo, e cruzar a linha é uma conquista, qualquer que seja o tempo. Por isso os cartazes, os balões da chegada e as frases do final: "Feito para você." e "Cada um com a sua chegada." (no Ano Novo, a saudação ocupa o lugar da segunda).
+- O vídeo inteiro toca na primeira vez e a cada versão nova do app; nas outras aberturas, só o final, em 1,5 s (`CURTA`). A versão já vista fica em `atlas.abertura.vista`.
 - O vídeo é `web/abertura.webm` (VP9, 540 × 1170, sem som), copiado para o APK pelo `tools/build_web.py`. Sem internet ele toca do mesmo jeito.
 - Se o vídeo não começar em 1,8 s, ou se o celular não tocar o formato, o app abre direto.
 - Pessoas, rua e pódio são gerados por `tools/abertura/gen_abertura.py` (instruções no começo do arquivo). O gerador para com erro se algum corredor encostar na linha antes do tiro. O corpo vem do MakeHuman, em CC0 (`docs/licencas/MakeHuman-CC0.txt`); nenhuma pessoa real aparece.
-- Ao mudar o tempo de uma cena, acertar também `TIRO`, `TC`, `T2` e `FIM` no bloco `abertura95` de `web/saude.html`, que comanda o som, o logo e os fogos do Ano Novo.
+- Ao mudar o tempo de uma cena, acertar também `TIRO`, `T1`, `TE`, `TF`, `TC`, `T2`, `CURTA` e `FIM` no bloco `abertura95` de `web/saude.html`, que comanda o som, o logo e os fogos do Ano Novo.
 
 ## Som da abertura (ciclo 170)
 
-- Um toque a cada luz, tiro de largada, passos e vento na corrida, acorde na chegada e torcida até o pódio. É gerado na hora pelo aparelho, sem arquivo de áudio.
+- Um toque a cada luz, tiro de largada, passos e vento na corrida, palmas da torcida, acorde na chegada e nos pódios. A versão curta tem só o acorde final. É gerado na hora pelo aparelho, sem arquivo de áudio.
 - Não toca com o celular no silencioso ou só vibrando, com música tocando nem em ligação (`soundOk` no Android). Pular a corrida corta o som.
 - Desliga em Aparência › Som na abertura. No navegador, a maioria bloqueia som antes do primeiro toque, e a abertura fica muda.
 

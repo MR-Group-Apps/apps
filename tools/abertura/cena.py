@@ -196,3 +196,44 @@ def ceu(elev, azim, forca, sol=1.):
     bg = next(n for n in t.nodes if n.type == 'BACKGROUND')
     t.links.new(s.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = forca
     return s
+
+
+class Cadeira:
+    """cadeira de corrida de três rodas: as de trás inclinadas, com aro de toque, e a da frente num garfo comprido. Origem no quadril do atleta."""
+    R, INC, EIXO, FRENTE, RF = .34, .194, .10, 1.12, .215
+
+    def __init__(s, cor, disco):
+        q = No('quadro', Base_Color=(*cor, 1), Roughness=.25, Metallic=.3, Coat_Weight=.6).m; pneu = liso('pneu', (.012, .012, .014), .6)
+        carb = No('carbono', Base_Color=(.02, .02, .026, 1), Roughness=.28, Coat_Weight=.5).m; aco = No('aco', Base_Color=(.75, .76, .8, 1), Metallic=1., Roughness=.25).m; claro = liso('disco2', disco, .35)
+        s.p = D.objects.new('cadeira', None); C.scene.collection.objects.link(s.p); s.rodas = []
+        cx = s.R * math.sin(s.INC); circ = lambda r, x, n=56: [(x, r * math.cos(a), r * math.sin(a)) for a in np.arange(n) * 2 * math.pi / n]
+        for sg in (1, -1):
+            e = D.objects.new('eixo', None); C.scene.collection.objects.link(e); e.parent = s.p
+            e.location = (sg * (.42 - cx), -s.EIXO, s.R * math.cos(s.INC)); e.rotation_euler = (0, -sg * s.INC, 0); s.rodas.append((e, s.R))
+            L = [tubo('pneu', circ(s.R - .012, 0), .012, pneu, True), tubo('aro', circ(s.R - .035, 0), .013, claro, True), tubo('toque', circ(.185, sg * .035), .010, pneu, True)]
+            n = 48; a = np.arange(n) * 2 * math.pi / n
+            for g in (0, 1):  # disco com gomos em duas cores: dá para ver a roda girar
+                V = np.r_[[[sg * .022, 0, 0], [-sg * .022, 0, 0]], np.c_[0 * a, (s.R - .04) * np.cos(a), (s.R - .04) * np.sin(a)]]
+                F = [[c, 2 + i, 2 + (i + 1) % n] for i in range(n) for c in (0, 1) if (i // 4 % 4 == 0) == bool(g)]
+                L.append(obj('disco', malha('disco', V, F, [claro if g else carb])))
+            for o in L: o.parent = e
+        f = D.objects.new('eixo', None); C.scene.collection.objects.link(f); f.parent = s.p; f.location = (0, -s.FRENTE, s.RF); s.rodas.append((f, s.RF))
+        for o in [tubo('pneu', circ(s.RF - .010, 0), .011, pneu, True), tubo('aro', circ(s.RF - .03, 0), .010, claro, True)] + [tubo('raio', [(0, 0, 0), (0, (s.RF - .03) * math.cos(k * math.pi / 6), (s.RF - .03) * math.sin(k * math.pi / 6))], .0025, aco) for k in range(12)]: o.parent = f
+        y = lambda z: -z
+        L = [tubo('viga', [(0, y(-.12), .30), (0, y(.35), .27), (0, y(.80), .40), (0, y(.93), .47)], .026, q), tubo('eixo', [(-.35, y(.10), .334), (.35, y(.10), .334)], .018, q)]
+        for sg in (1, -1):
+            L += [tubo('garfo', [(0, y(.93), .47), (sg * .035, y(.98), .42), (sg * .035, y(1.12), s.RF)], .011, q), tubo('lado', [(sg * .20, y(-.22), .55), (sg * .23, y(.05), .60), (sg * .21, y(.38), .50), (0, y(.62), .34)], .016, q),
+                  tubo('guidao', [(0, y(.90), .47), (sg * .07, y(.86), .55), (sg * .13, y(.80), .56)], .010, pneu)]
+        # concha do assento, que guarda as pernas
+        V, F = [], []
+        for i in range(9):
+            t = i / 8; z = -.26 + .80 * t; w = .215 * (1 - .45 * t ** 2.2); h = .20 * (1 - .35 * t)
+            V += [(w * math.cos(a), y(z), .535 - .12 * t ** 2 + h * math.sin(a) * 1.25) for a in np.linspace(math.pi, 2 * math.pi, 13)]
+        F = [[i * 13 + j, i * 13 + j + 1, i * 13 + j + 14, i * 13 + j + 13] for i in range(8) for j in range(12)]
+        c = obj('concha', malha('concha', V, F, [carb])); m = c.modifiers.new('s', 'SOLIDIFY'); m.thickness = .012; L.append(c)
+        for o in L: o.parent = s.p
+
+    def move(s, x, z, andou):
+        """z na direção da corrida, como em pose(raiz=...)"""
+        s.p.location = (x, -z, 0)
+        for e, r in s.rodas: e.rotation_euler.x = andou / r

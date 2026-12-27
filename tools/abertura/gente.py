@@ -107,23 +107,23 @@ class Malha:
 
 
 PELE = [(.62, .37, .26), (.52, .30, .195), (.47, .27, .165), (.27, .145, .085), (.155, .082, .052), (.58, .36, .23)]
-CABELO = [(.012, .010, .009), (.045, .024, .013), (.12, .060, .026), (.33, .19, .075), (.16, .045, .018)]
+CABELO = [(.012, .010, .009), (.045, .024, .013), (.12, .060, .026), (.33, .19, .075), (.16, .045, .018), (.50, .49, .48)]
 
 
 class Pessoa:
     """partes: lista de (malha pronta em repouso, material, cor por vértice). O material é pele, camisa, pano, cabelo, tenis, olho ou numero."""
     def __init__(s, base, sexo='male', etnia=(0, 0, 1), pele=0, cabelo=0, corte='curto', camisa='regata', calcao=(.02, .02, .03), comp=.55,
-                 tenis=(.8, 1, .1), altura=1.75, forca=.5, magro=.5, sorriso=0., barba=0., bone=None, numero=None, meia=(.9, .9, .9), roupa='corrida', semente=0, medalha=None):
+                 tenis=(.8, 1, .1), altura=1.75, forca=.5, magro=.5, sorriso=0., barba=0., bone=None, numero=None, meia=(.9, .9, .9), roupa='corrida', semente=0, medalha=None, capacete=False, oculos=False, idade='young', peso=0.):
         rnd = np.random.default_rng(semente)
         b = s.base = base
         P = b.V.copy()
         md = 'macrodetails/'
         for e, w in zip(('african', 'asian', 'caucasian'), etnia):
             if w:
-                P += b.tgt(f'{md}{e}-{sexo}-young') * w
+                P += b.tgt(f'{md}{e}-{sexo}-{idade}') * w
         for m, wm in (('averagemuscle', 1 - forca), ('maxmuscle', forca)):
-            for g, wg in (('averageweight', 1 - magro), ('minweight', magro)):
-                P += b.tgt(f'{md}universal-{sexo}-young-{m}-{g}') * wm * wg
+            for g, wg in (('averageweight', 1 - magro - peso), ('minweight', magro), ('maxweight', peso)):
+                if wg: P += b.tgt(f'{md}universal-{sexo}-{idade}-{m}-{g}') * wm * wg
         et = ('african', 'asian', 'caucasian')[int(np.argmax(etnia))]
         if sorriso:
             for n, w in (('mouth-corner-puller', 1), ('mouth-open', .18), ('mouth-elevation', .3), ('eye-left-opened-up', .3), ('eye-right-opened-up', .3)):
@@ -152,6 +152,7 @@ class Pessoa:
         sh, el, hip, kn, nk, an = J('upperarm_l'), J('lowerarm_l'), J('thigh_l'), J('calf_l'), J('neck_01'), J('foot_l')
         pv = J('pelvis')
         olho = P[np.unique(b.f['helper-l-eye'])].mean(0)
+        ec = (P[np.unique(corpo)][:, 1].max() - olho[1]) / .105  # tamanho da cabeça: na criança, ela é grande perto do corpo
         ax = UN(el - sh)
         braco = lambda W: W[:, iA].sum(1)
 
@@ -225,11 +226,11 @@ class Pessoa:
         cb = np.array(CABELO[cabelo])
         lab = np.array(PELE[pele]) * [.86, .55, .55]
         cara = V[:, 2] > olho[2] - .03
-        boca = (olho[1] - .067 * esc)
+        boca = (olho[1] - .067 * ec)
         q = np.sqrt((V[:, 0] / .024) ** 2 + ((V[:, 1] - boca) / .0085) ** 2) if sexo == 'female' else np.sqrt((V[:, 0] / .024) ** 2 + ((V[:, 1] - boca) / .007) ** 2)
         cor += (lab - cor) * ((1 - sm(.7, 1.15, q)) * cara * .8)[:, None]
         xo = np.abs(V[:, 0]) - olho[0]
-        arco = olho[1] + (.0205 - 6.5 * (xo - .003) ** 2) * esc
+        arco = olho[1] + (.0205 - 6.5 * (xo - .003) ** 2) * ec
         so = (1 - sm(.6, 1.2, np.abs(V[:, 1] - arco) / .0042)) * (1 - sm(.8, 1.05, np.abs(xo) / .0215)) * cara
         cor += (cb * .8 - cor) * (so * .85)[:, None]
         if barba:
@@ -252,7 +253,7 @@ class Pessoa:
         cab = Malha(P, N, b.W, corpo)
         cc = np.array([0, olho[1], J('head')[2] + .005])
         xs = np.radians([0, 40, 62, 78, 92, 112, 126, 180])
-        ys = np.array([.066, .060, .040, .010, .034, .030, -.035, -.075]) * esc
+        ys = np.array([.066, .060, .040, .010, .034, .030, -.035, -.075]) * ec
 
         def f_cab(V, W):
             a = np.arctan2(np.abs(V[:, 0]), V[:, 2] - cc[2])
@@ -265,13 +266,17 @@ class Pessoa:
             h.V = h.V + h.N * ((esp * (.35 + .65 * sm(0, .035, fv)) + esp * .22 * rug)[:, None])
             s.partes.append((h, 'cabelo', cb))
         if corte == 'preso':  # rabo de cavalo
-            s.partes.append((s.rabo(np.array([0, olho[1] + .045 * esc, cc[2] - .098 * esc]), esc, iC), 'cabelo', cb))
+            s.partes.append((s.rabo(np.array([0, olho[1] + .045 * ec, cc[2] - .098 * ec]), ec, iC), 'cabelo', cb))
         if bone is not None:
-            fbo = lambda V, W: np.minimum(V[:, 1] - olho[1] - np.interp(np.arctan2(np.abs(V[:, 0]), V[:, 2] - cc[2]), [0, 1.6, 3.2], [.048 * esc, .040 * esc, .012 * esc]), (W[:, iC] - .3) * .2)
+            fbo = lambda V, W: np.minimum(V[:, 1] - olho[1] - np.interp(np.arctan2(np.abs(V[:, 0]), V[:, 2] - cc[2]), [0, 1.6, 3.2], [.048 * ec, .040 * ec, .012 * ec]), (W[:, iC] - .3) * .2)
             h = cab.corta(fbo)
-            h.V = h.V + h.N * (.017 if corte != 'raspado' else .011)
+            h.V = h.V + h.N * (.034 if capacete else .017 if corte != 'raspado' else .011)
             s.partes.append((h, 'pano', np.array(bone)))
-            s.partes.append((s.aba(olho, cc, esc, iC), 'pano', np.array(bone) * .8))
+            if not capacete: s.partes.append((s.aba(olho, cc, ec, iC), 'pano', np.array(bone) * .8))
+        if oculos:
+            V = [[np.sin(a) * .087 * ec, olho[1] + (e * (.020 - .008 * abs(a)) + .002) * ec, cc[2] + np.cos(a) * (olho[2] - cc[2] + .042 * ec)] for a in np.linspace(-1.35, 1.35, 21) for e in (-1, 1)]
+            F = [q for i in range(20) for q in ([2 * i, 2 * i + 2, 2 * i + 1], [2 * i + 1, 2 * i + 2, 2 * i + 3])]
+            s.partes.append((s.rigido(np.array(V), np.array(F), iC), 'olho', np.array([.01, .01, .014])))
         # tênis: casca em volta do pé, com solado claro
         for l in 'lr':
             s.partes += s.calcado(P, corpo, l, topo, np.array(tenis))
@@ -445,6 +450,29 @@ class Pessoa:
         """posição da mão na última pose"""
         k = s.base.i['middle_01_' + l]
         return s.leva(s.tm[k])
+
+
+def tocando(p, f, forca=1.):
+    """na cadeira de corrida, ajoelhado e com o tronco à frente; f é a fase do toque (0 = mãos no alto do aro) e forca 0 é a espera pelo tiro.
+    As mãos empurram o aro até embaixo e voltam por trás. Medidas da roda iguais às de cena.Cadeira."""
+    f = f % 1
+    if f < .55:
+        th = np.radians(-8 + 150 * sm(0, 1, f / .55)); d = np.array([np.sin(th), np.cos(th)]) * .185
+    else:
+        q = sm(0, 1, (f - .55) / .45); a, b = (np.array([np.sin(np.radians(x)), np.cos(np.radians(x))]) * .185 for x in (142, -8))
+        d = a * (1 - q) + b * q + np.array([-.20, .16]) * np.sin(np.pi * q)
+    a = dict(cxl=62, jol=128, cxr=62, jor=128, tol=-45, abl=2, abr=2, pe=0, inc=58 + forca * 6 * np.cos(2 * np.pi * (f - .35)), tor=0, pel=0, cab=3, punho=.85, voo=.17, brl=0, anl=0, brr=0, anr=0)
+    p.pose(a)
+    for l, sg in (('l', 1), ('r', -1)):
+        k = [p.base.i[n + '_' + l] for n in ('upperarm', 'lowerarm', 'hand')]
+        o = p.leva(p.tm[k[0]]); l1, l2 = (np.linalg.norm(p.J[k[i + 1]] - p.J[k[i]]) for i in (0, 1))
+        y = .334 + d[1]; alvo = np.array([sg * (.445 - y * .194), y + .05, .10 + d[0] - .02])  # o punho fica um pouco acima dos dedos
+        v = alvo - o; n = min(np.linalg.norm(v), .985 * (l1 + l2)); v = UN(v)
+        c = (l1 ** 2 + n ** 2 - l2 ** 2) / (2 * l1 * n)
+        g = np.array([sg * .9, .35, -.8]); g = UN(g - v * (g @ v))  # cotovelo para fora e para trás
+        e = v * l1 * c + g * l1 * np.sqrt(max(0, 1 - c * c))
+        a['br' + l], a['an' + l] = tuple(e), tuple(v * n - e)
+    return a
 
 
 # ---- corrida: ângulos ao longo de um ciclo (0 = pé toca o chão) ----

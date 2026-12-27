@@ -82,6 +82,7 @@ def transform(src, prod, cfg, site_url):
     if tm:
         csp = csp.replace(RACES_ORIGIN, RACES_ORIGIN + " " + tm["url"])
     head = (f'<meta http-equiv="Content-Security-Policy" content="{csp}">'
+            f'<meta name="app-version" content="{conf["versionName"]}">'
             f'<meta name="theme-color" content="{prod.get("bar") or prod["color"]}"><link rel="stylesheet" href="atlas-shell.css">')
     assert t.count("<head>") == 1
     t = t.replace("<head>", "<head>" + head, 1)
