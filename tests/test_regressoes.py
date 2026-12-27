@@ -1706,7 +1706,8 @@ def partes(b):
 
     nomes = "()=>[...document.querySelectorAll('.atlas-tbtn')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()).join('|')"
     perfil('volley')
-    check(p.locator('#nav90 [data-t90=provas]').count() == 0, 'modalidades: só vôlei não mostra Provas de corrida')
+    p.click('#nav90 [data-t90=provas]')
+    check(p.is_visible('#vp520') and not p.is_visible('#rl81') and not p.is_visible('#fl90'), 'modalidades: só vôlei abre Provas nos torneios de vôlei, sem as corridas')
     ir('treinos', 'treinar')
     check(p.locator('.es101').count() == 1 and 'Vôlei' in p.inner_text('#esp101') and not any(p.evaluate(vis, k) for k in ('gd91', 'a69strip', 'pr85h', 'fc97')), 'modalidades: vôlei mostra o cartão de vôlei e nada de corrida')
     check(p.locator('.se101 [data-s101="treinos.forca"]').count() == 0, 'modalidades: força para quem corre some do vôlei')
@@ -3061,7 +3062,7 @@ def provas_enxuta(b):
     until(p, "document.querySelectorAll('.rc81').length>=5")
     # medida do layout (offsetTop): a animação de entrada desloca a lista em até 14 px e não deve contar
     p.evaluate("()=>{window.topo=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y}}")
-    check(p.evaluate("topo(document.querySelector('.rc81'))-topo(document.getElementById('run81'))<=170"), 'provas: só os atalhos e os meses vêm antes da primeira prova')
+    check(p.evaluate("topo(document.querySelector('.rc81'))-topo(document.getElementById('run81'))<=170+56"), 'provas: só a escolha do esporte (56 px), os atalhos e os meses vêm antes da primeira prova')
     larga = "f=>{const e=document.getElementById('fl90');for(const b of e.children)b.style.setProperty('font-family',f,'important');return e.offsetHeight}"
     check(p.evaluate(larga, 'DejaVu Sans') < 60, 'provas: os atalhos ficam em uma linha mesmo com uma fonte do sistema mais larga')
     ordem = "['fl90','ry81','rl81','rmore81','rres81','rs81'].map(k=>topo(document.getElementById(k)))"
