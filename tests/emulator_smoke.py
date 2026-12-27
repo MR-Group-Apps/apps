@@ -127,6 +127,8 @@ def skip_tour():
 def accept_consent(pkg=PKG['saude']):
     """Marca as caixas obrigatórias e toca em “Concordo e quero continuar” (com novas tentativas: o emulador às vezes perde toques)."""
     for attempt in range(6):  # o aviso da tela inicial do emulador ("não está respondendo") cobre a janela e consome tentativas
+        if not on_top(pkg):  # no Android 14, a tela inicial às vezes reinicia e passa na frente do app
+            print('o app não estava na frente: abrindo de novo', flush=True); launch(pkg); wait_for(CONSENT, 20)
         for _ in range(3):
             boxes = [n for n in nodes() if (n.get('checkable') == 'true' or n.get('class') == 'android.widget.CheckBox') and n.get('checked') == 'false']
             if not boxes:
@@ -146,7 +148,7 @@ def accept_consent(pkg=PKG['saude']):
         if start is not None:
             tap(start)
             time.sleep(1)
-        if wait_for(CONSENT, 4) is None:
+        if wait_for(CONSENT, 4) is None and on_top(pkg):
             if pkg == PKG['saude']:
                 skip_tour()
             return True
