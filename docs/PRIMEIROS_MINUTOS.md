@@ -30,6 +30,7 @@ Quatro desses toques são o aceite (três confirmações e o botão) e não muda
 
 - Pedido (26/12/2026): largada mais realista, em rua larga, com bem mais corredores e pódio de cinco com medalhas e troféus. Na versão anterior, parte dos bonecos esperava depois da linha.
 - São três cenas em 6 segundos: largada (108 corredores, todos atrás da linha), chegada com a fita e pódio. Um toque pula.
+- Inclusão (ciclo 491, pedido de 27/12/2026): na largada e na chegada aparecem um atleta em cadeira de corrida e uma atleta com baixa visão, de óculos escuros, ligada pela cordinha ao guia, que corre ao lado dela com "GUIA" no peito.
 - O vídeo é `web/abertura.webm` (VP9, 540 × 1170, sem som), copiado para o APK pelo `tools/build_web.py`. Sem internet ele toca do mesmo jeito.
 - Se o vídeo não começar em 1,8 s, ou se o celular não tocar o formato, o app abre direto.
 - Pessoas, rua e pódio são gerados por `tools/abertura/gen_abertura.py` (instruções no começo do arquivo). O gerador para com erro se algum corredor encostar na linha antes do tiro. O corpo vem do MakeHuman, em CC0 (`docs/licencas/MakeHuman-CC0.txt`); nenhuma pessoa real aparece.
