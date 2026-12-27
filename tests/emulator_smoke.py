@@ -57,6 +57,10 @@ def label(n):
     return (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
 
 
+def na_tela():
+    return [label(n).strip()[:50] for n in nodes() if label(n).strip()][:15]
+
+
 def wait_for(text, timeout=40):
     end = time.time() + timeout
     while time.time() < end:
@@ -184,6 +188,10 @@ def retention(app):
     pkg = PKG[app]
     if not accept_consent(pkg):
         shot(f'{app}-2-consentimento'); bad(f'{app}: não foi possível aceitar o consentimento'); return
+    if app == 'saude' and wait_for('Atividades', 20) is None:  # leitura vazia da tela parece aceite: só vale ver o Início aberto
+        print('depois do aceite, na tela:', na_tela(), flush=True)
+        if not accept_consent(pkg) or wait_for('Atividades', 20) is None:
+            shot(f'{app}-2-consentimento'); print('na tela:', na_tela(), flush=True); bad(f'{app}: o Início não abriu depois do consentimento'); return
     shot(f'{app}-2-depois-do-aceite')
     adb('shell', 'am', 'force-stop', pkg)
     adb('install', '-r', '-g', f'dist/mr-{app}.apk', timeout=240)
@@ -194,6 +202,8 @@ def retention(app):
         bad(f'{app}: travou depois da atualização'); return
     if wait_for(CONSENT, 4) is not None:
         bad(f'{app}: perdeu os dados (pediu consentimento de novo) depois da atualização'); return
+    if app == 'saude' and wait_for('Atividades', 30) is None:
+        print('na tela:', na_tela(), flush=True); bad(f'{app}: o Início não abriu depois da atualização'); return
     ok(f'{app}: dados mantidos depois de atualizar o app')
 
 
