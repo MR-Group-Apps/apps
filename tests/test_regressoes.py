@@ -804,10 +804,21 @@ def abertura(b):
     until(p, "document.querySelector('#ab95 video')")
     check(p.evaluate("document.getElementById('ab95').getAttribute('aria-hidden')==='true'"), 'abertura: a corrida aparece e o leitor de tela não a anuncia')
     until(p, "document.querySelector('#atlas-overlay h1')&&!document.getElementById('ab95')", 14)
-    check(p.evaluate('window.__pod') == 1, 'abertura: o vídeo toca até o pódio, e o logo aparece')
+    check(p.evaluate('window.__pod') == 1, 'abertura: o vídeo toca até o mosaico de pódios, e o logo aparece')
     check(True, 'abertura: some sozinha e dá lugar ao app')
     p.reload(wait_until='domcontentloaded')
     check(not p.evaluate("!!document.getElementById('ab95')"), 'abertura: não repete ao recarregar')
+    # inteira na primeira vez de cada versão; depois, só o final
+    inicio = '''()=>new Promise(r=>{const f=()=>{const v=document.querySelector('#ab95.vai95 video');v&&v.currentTime>0?r(v.currentTime):requestAnimationFrame(f)};f()})'''
+    for nome, ini, curta in (('na mesma versão, só o final', '', True), ('em versão nova, inteira de novo', "localStorage.setItem('atlas.abertura.vista','antiga')", False)):
+        p.evaluate('sessionStorage.clear()')
+        c.add_init_script(ini)  # antes do app, que troca o localStorage pelo cofre
+        p.reload(wait_until='commit')
+        t = p.evaluate(inicio)
+        check(t >= 6.5 if curta else t < 3, f'abertura: {nome} ({t:.1f} s)')
+        if curta:
+            until(p, "!document.getElementById('ab95')", 5)
+            check(p.evaluate('window.__pod') == 1, 'abertura: a versão curta mostra os pódios e o logo')
     c.close()
     c = b.new_context(reduced_motion='no-preference')
     p = c.new_page()
@@ -835,7 +846,9 @@ def abertura(b):
         check(not p.evaluate("!!document.getElementById('ab95')"), f'abertura: não aparece com {nome}')
         c.close()
     c = b.new_context(reduced_motion='no-preference')
-    p = begin(goto(c, SAUDE))
+    p = goto(c, SAUDE)
+    p.evaluate("document.getElementById('ab95')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))")
+    begin(p)
     for mov, some in (('off', True), ('on', False)):
         p.evaluate("m=>{localStorage.setItem('atlas.mr.aparencia',JSON.stringify({bg:'nevoa',mode:'auto',mov:m}));return atlasShell.flush()}", mov)
         p.evaluate("sessionStorage.clear()")

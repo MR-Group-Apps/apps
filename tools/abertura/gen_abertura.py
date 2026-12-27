@@ -1,9 +1,11 @@
-"""Vídeo da abertura do RUN by MR (Ciclo 490): largada, chegada e pódio de cinco, em 3D, com tudo gerado aqui.
+"""Vídeo da abertura do RUN by MR (Ciclos 490 e 491): largada com todos, torcida, chegada com o objetivo de cada um e mosaico de pódios, em 3D, com tudo gerado aqui.
 Uso (Python da versão pedida pelo bpy):
   pip install bpy numpy scipy pillow shapely fonttools brotli; pip download --no-deps anny==0.6.2; descompactar
-  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA [--quadros 0:186] [--largura 540] [--amostras 20]
-  ffmpeg -framerate 30 -i SAIDA/%03d.png -vf eq=saturation=1.2:contrast=1.04 -c:v libvpx-vp9 -b:v 0 -crf 47 -cpu-used 2 -row-mt 1 -tile-columns 1 -auto-alt-ref 1 -lag-in-frames 25 -pix_fmt yuv420p web/abertura.webm
-O tempo de cada cena precisa bater com o som, em web/saude.html (abertura95): tiro em 0,75 s, chegada em TC e pódio em T2."""
+  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA [--quadros 0:246] [--largura 540] [--amostras 12]
+  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --categoria todas   (os pódios, antes ou depois das cenas)
+  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --montar   (junta os pódios nos quadros do mosaico)
+  ffmpeg -framerate 30 -i SAIDA/%03d.png -vf eq=saturation=1.2:contrast=1.04 -c:v libvpx-vp9 -b:v 0 -crf 47 -cpu-used 2 -row-mt 1 -tile-columns 1 -auto-alt-ref 1 -lag-in-frames 25 -force_key_frames 5.8,6.6 -pix_fmt yuv420p web/abertura.webm
+O tempo de cada cena precisa bater com o som, em web/saude.html (abertura95): tiro em TIRO, chegada em TC e mosaico em T2. A versão curta começa em 6,6 s, que precisa ser quadro-chave."""
 import argparse, base64, io, math, re, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -13,10 +15,10 @@ import gente as G
 from cena import *
 
 ap = argparse.ArgumentParser()
-ap.add_argument('pasta'); ap.add_argument('saida'); ap.add_argument('--quadros', default='0:186'); ap.add_argument('--largura', type=int, default=540); ap.add_argument('--amostras', type=int, default=12); ap.add_argument('--categoria')
+ap.add_argument('pasta'); ap.add_argument('saida'); ap.add_argument('--quadros', default='0:246'); ap.add_argument('--largura', type=int, default=540); ap.add_argument('--amostras', type=int, default=12); ap.add_argument('--categoria'); ap.add_argument('--montar', action='store_true')
 A = ap.parse_args()
 SAI = Path(A.saida); SAI.mkdir(parents=True, exist_ok=True)
-FPS, TIRO, T1, TC, T2, FIM = 30, .75, 1.9, 3.05, 3.7, 6.2
+FPS, TIRO, T1, TF, TC, T2, FIM = 30, .75, 1.9, 3.6, 4.3, 5.8, 8.2  # tiro, torcida, chegada, linha cruzada, mosaico e fim
 LIMA, ROSA, ROXO, LILAS, NOITE = (.65, 1, .05), (1, .08, .37), (.15, .02, .48), (.47, .33, 1), (.012, .002, .06)
 OURO, PRATA, BRONZE = (1, .62, .13), (.78, .80, .84), (.72, .30, .11)
 S = lambda c: tuple(int(255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)) for v in c)
@@ -358,47 +360,6 @@ def disco(m):
     return malha('disco', np.r_[[[0, 0, 0]], np.c_[.17 * np.cos(a), 0 * a, .17 * np.sin(a)]], [[0, 1 + i, 1 + (i + 1) % 28] for i in range(28)], [m])
 
 
-def chegada(b):
-    ceu(**CEU); cidade(-28, 75); grades(-26, 60); portico(0, 'CHEGADA'); pintada(0, True)
-    mt = [de_pessoa(mats_num(n)) for n in (27, 142, 305, 418, 586, 731)]; E = elenco(b); r = np.random.default_rng(33); L = []
-    V = 5.7; TV = TC - T1  # o vencedor cruza em TC
-    for (x, y, f), h, c in zip([(.12, 0, .1), (.74, 1.0, .55), (-.55, 3.3, .3), (2.7, 3.7, .8), (.6, 4.7, .05)], H, HC):
-        L.append(dict(p=G.Pessoa(b, numero=1, semente=60, sorriso=.8 if not L else .2, **h), x=x, y=y, f=f, cor=c, v=V))
-    cr = cadeirante(b, mt[4], 1.52, .8); dp = Dupla(b, -1.32, .7)
-    while len(L) < 92:
-        x, y = r.uniform(-4.7, 4.7), 7 + 40 * r.random() ** 1.15
-        if all((x - q['x']) ** 2 + ((y - q['y']) / 1.35) ** 2 > .72 for q in L):
-            L.append(dict(p=E[int(r.integers(0, 12))], x=x, y=y, f=r.random(), cor=CORES[int(r.integers(0, 12))], v=V + r.uniform(-.5, .2)))
-    for i, q in enumerate(L):
-        q['o'] = pessoa(f'c{i}', q['p'], mt[i % 6], q['cor'])
-    pub = plateia(b, mt[0], [(s * (6.15 + .62 * j + r.uniform(-.1, .1)), y + r.uniform(-.2, .2) + .3 * j, .12) for s in (-1, 1) for j in range(2) for y in np.arange(-17, 22, .8)], lambda x, y: (-math.pi / 2 if x > 0 else math.pi / 2) + (.4 if x > 0 else -.4))
-    n = 60; xs = np.linspace(-2.6, 2.6, n); F = np.array([[i, i + 1, n + i + 1, n + i] for i in range(n - 1)])
-    fita = obj('fita', malha('fita', np.zeros((2 * n, 3)), F, [liso('fita', ROSA, .5)]))
-    for s in (-1, 1): tubo('poste', [(s * 2.6, 0, 0), (s * 2.6, 0, 1.25)], .025, liso('poste', (.8, .8, .8), .4))
-    conf = [Confete(260, lambda r, s=s: (s * 4.6, .2, 2.2), lambda r, s=s: (-s * r.uniform(1, 8), r.uniform(-7, 2), r.uniform(3, 9)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 4 + s, TV) for s in (-1, 1)]
-    cam = camera((0, -10, 2), (0, 0, 2), 27)
-
-    def em(t):
-        t -= T1; w = t if t < TV else TV + (t - TV) * .5  # câmera lenta depois da fita
-        lid = V * (TV - w) + .22
-        for i, q in enumerate(L):
-            y = q['y'] + lid + (V - q['v']) * w; a = G.correndo(q['f'] + w / .70 * q['v'] / V, 1., i % 3)
-            if i == 0:
-                k = G.sm(TV - .12, TV + .22, t); v = G.vetores(a); a = G.mistura(v, {**v, 'brl': (.52, .84, .1), 'anl': (.30, .95, .05), 'brr': (-.52, .84, .1), 'anr': (-.30, .95, .05), 'ombl': 20, 'ombr': 20, 'inc': 0, 'cab': -10, 'punho': 1.}, k) if k > 0 else a
-            X = q['p'].pose(a, raiz=(q['x'], 0, -y)); move(q['o'], X)
-            if i == 0: pe = -X[(X[:, 1] > 1.12) & (X[:, 1] < 1.3) & (abs(X[:, 0] - q['x']) < .12), 2].max() - .015
-        rola(cr, -(2.0 + lid), V * w, w / .58 + .1); dp.em(-(2.0 + lid), lambda i: G.correndo(w / .70 + .5 * i))
-        if pe < 0:  # fita no peito, com as pontas soltas voando para trás
-            dx = np.abs(xs - L[0]['x']); m = np.clip(dx - .17, 0, None); so = min(1, -pe / .5)
-            yy = pe + np.where(m > 0, m * (1 - .5 * so) * so + (1 - so) * np.minimum(m * .9, -pe), 0); xx = L[0]['x'] + np.sign(xs - L[0]['x']) * np.minimum(dx, .17 + m * (1 - .7 * so)); zz = 1.2 - .12 * so * m + .035 * so * np.sin(m * 4 - t * 16) * np.minimum(1, m * 3)
-        else: xx, yy, zz = xs, 0 * xs, 1.2 + 0 * xs
-        fita.data.vertices.foreach_set('co', np.r_[np.c_[xx, yy, zz], np.c_[xx, yy, zz + .1]].astype('f4').ravel()); fita.data.update()
-        for c in conf: c.em(t if t < TV else TV + (t - TV) * .7)
-        pub(t); k = G.sm(0, T2 - T1, t)
-        mira(cam, (-.9 + 1.0 * k, lid - 9.2 + 4.3 * k, 2.5 - .9 * k), (.1 * k, lid + 1.5, 2.25 + .1 * k))
-    return em
-
-
 def trofeu(mat, base, e):
     """taça com duas alças e base; altura de 0,42 m em escala 1; (0,0,0) no meio da haste, onde a mão segura"""
     p = [(.001, .30), (.085, .30), (.092, .295), (.088, .22), (.070, .12), (.040, .055), (.018, .03), (.014, -.02), (.020, -.035), (.014, -.05), (.018, -.07), (.045, -.09), (.05, -.10)]
@@ -407,43 +368,6 @@ def trofeu(mat, base, e):
         t = tubo('alca', [(s * (.082 + .055 * math.sin(a) ** .8), 0, .27 - .15 * a / math.pi) for a in np.linspace(0.001, math.pi - .001, 14)], .008, mat); t.scale = (e,) * 3; L.append(t)
     for o in L: o.modifiers.new('n', 'SUBSURF').levels = 0 if o.type == 'MESH' else 0
     return L
-
-
-def podio(b):
-    """cinco degraus: 1º no meio, 2º e 3º ao lado, 4º e 5º nas pontas; todos com medalha e troféu"""
-    ceu(**CEU); cidade(-14, 45); caixa('palco', 0, 1.0, 0, 7, 5.6, .30, liso('palco', (.03, .012, .09), .35)); caixa('fio', 0, -1.82, .24, 7, .05, .06, brilho('fio', LIMA, 1.6))
-    im = faixa('fundo', 1300, 860, ROXO, [('logo', 220 + 430 * (c % 3) - (215 if l % 2 else 0), 90 + 170 * l, 260, (.42, .28, .9), (.45, .7, .1)) for l in range(5) for c in range(4)])
-    quadro('fundo', im, 5.6, 3.7, (0, 2.35, .3)); caixa('moldura', 0, 2.42, .3, 5.76, .1, 3.8, liso('moldura', LILAS, .4))
-    mets = [OURO, PRATA, BRONZE, (.62, .66, .74), (.62, .66, .74)]
-    alt, xs, W = [1.05, .80, .60, .42, .28], [0, -.76, .76, -1.52, 1.52], .75
-    frente = [LIMA, ROSA, LILAS, (.32, .16, .95), (.32, .16, .95)]; r = np.random.default_rng(8); L = []; mt = [de_pessoa(mats_num(n)) for n in (27, 142, 305, 418, 586)]
-    for i, h in enumerate(H):
-        x, z = xs[i], .30 + alt[i]
-        caixa('degrau', x, .1, .30, W, .95, alt[i], liso('degrau', (.88, .87, .92), .35), canto=.015)
-        im = Image.new('RGB', (300, 300), S(frente[i])); ImageDraw.Draw(im).text((150, 142), str(i + 1), font=fonte(250), fill=S(NOITE if i == 0 else (1, 1, 1)), anchor='mm'); quadro('n', imagem(f'pos{i}', im), min(.62, alt[i] * .86), min(.62, alt[i] * .86), (x, -.381, .30 + alt[i] * .5 - min(.62, alt[i] * .86) / 2))
-        p = G.Pessoa(b, numero=1, semente=60, sorriso=.95, medalha=mets[i], **h); e = [1.15, 1.0, .92, .8, .8][i]
-        m = No('metal', Base_Color=(*mets[i], 1), Metallic=1., Roughness=.27).m
-        L.append((p, pessoa(f'h{i}', p, mt[i], HC[i]), x, z, trofeu(m, liso('base', (.012, .010, .014), .25), e), i))
-    pub = plateia(b, mt[0], [(x, y, 0) for y in np.arange(4.2, 12, 1.1) for x in np.arange(-5, 5.1, .75)], lambda x, y: 0)
-    conf = [Confete(420, lambda r: (r.uniform(-2.6, 2.6), r.uniform(-1.6, 1.6), r.uniform(4.2, 8.2)), lambda r: (r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1.5, .5)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 12, -.6), *[Confete(150, lambda r, s=s: (s * 2.9, -.6, .4), lambda r, s=s: (-s * r.uniform(.5, 4.5), r.uniform(-1.5, 1.5), r.uniform(6, 13)), [LIMA, ROSA, OURO, (1, 1, 1)], 14 + s, .05) for s in (-1, 1)]]
-    cam = camera((0, -7, 2), (0, 0, 2), 30)
-    a0 = dict(cxl=2, jol=2, tol=0, cxr=-1, jor=3, tor=0, inc=0, pel=0, cab=-4, punho=.85, voo=0, abl=4, abr=4)
-
-    def em(t):
-        t -= T2
-        for p, o, x, z, tr, i in L:
-            s = math.sin(t * 6 + i * 1.3); sobe = float(G.sm(-.1 + .08 * i, .45 + .08 * i, t)); a = {**a0, 'tor': 3 * s, 'cxl': 2 + 2 * s, 'olha': [0, 8, -8, 12, -12][i], 'tomba': 3 * s}
-            baixo = dict(brl=(.42, -.80, .35), anl=(-.55, .15, .8), brr=(-.42, -.80, .35), anr=(.55, .15, .8))
-            if i == 0: alto = dict(brl=(.55, .80, .25), anl=(-.60, .78, .15), brr=(-.55, .80, .25), anr=(.60, .78, .15), ombl=22, ombr=22, cab=-9)
-            else:  # troféu na mão de dentro, outra mão acena
-                d, f = ('l', 'r') if i in (1, 3) else ('r', 'l'); g = 1 if d == 'l' else -1
-                alto = {'br' + d: (g * .40, -.55, .60), 'an' + d: (g * -.12, .90, .38), 'br' + f: (-g * .62, .72, .2), 'an' + f: (-g * (.28 + .16 * s), .95, .15), 'omb' + f: 16, 'punho' + f: .15}
-            a = G.mistura({**a, **baixo}, {**a, **alto}, sobe); X = p.pose(a, raiz=(x, z, -.05)); move(o, X)
-            q = (p.mao('l') + p.mao('r')) / 2 if i == 0 else p.mao('l' if i in (1, 3) else 'r')
-            for k in tr: k.location = (q[0], -q[2] - .035, q[1] + (.03 if i else -.03))
-        pub(t); [c.em(t) for c in conf]; k = 1 - (1 - min(1, t / 1.7)) ** 3
-        mira(cam, (.7 * (1 - k), -3.9 - 3.6 * k - .1 * t, 2.7 - .55 * k), (0, 0, 2.85 - .2 * k))
-    return em
 
 
 # ---- no percurso e na chegada: a torcida e o objetivo de cada um ----
@@ -489,7 +413,7 @@ def torcida(b):
             else: a.update(brl=(.55, .55, .55), anl=(.12, .97, .18), brr=(-.55, .55, .55), anr=(-.12, .97, .18), ombl=14, ombr=14)
             g = -1.35 if q['k'] else q['g']; move(q['o'], q['p'].pose(a, raiz=(q['x'], .12, -q['y']), giro=g))
             if 's' in q: h = (q['p'].mao('l') + q['p'].mao('r')) / 2; q['s'].location = (h[0] - .05, -h[2] - .06, h[1] - .06)
-        pub(t); k = float(G.sm(0, T2 - T1, t)); mira(cam, (.35 + .5 * k, -6.0 + .5 * k, 1.8), (4.28, 1, 1.62))
+        pub(t); k = float(G.sm(0, TF - T1, t)); mira(cam, (.35 + .5 * k, -6.0 + .5 * k, 1.8), (4.28, 1, 1.62))
     return em
 
 
@@ -506,11 +430,11 @@ def conquistas(b):
     for i, q in enumerate(L): q['o'] = pessoa(f'c{i}', q['p'], mt[i % 6], q['cor'])
     cr = cadeirante(b, mt[4], 2.2, .9); dp = Dupla(b, -2.35, .9)
     pub = plateia(b, mt[0], [(s * (6.15 + .62 * j + r.uniform(-.1, .1)), y + r.uniform(-.2, .2) + .3 * j, .12) for s in (-1, 1) for j in range(2) for y in np.arange(-13, 22, .8)], lambda x, y: (-math.pi / 2 if x > 0 else math.pi / 2) + (.4 if x > 0 else -.4))
-    conf = [Confete(260, lambda r, s=s: (s * 4.6, .2, 2.2), lambda r, s=s: (-s * r.uniform(1, 8), r.uniform(-7, 2), r.uniform(3, 9)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 4 + s, .45) for s in (-1, 1)]
+    conf = [Confete(260, lambda r, s=s: (s * 4.6, .2, 2.2), lambda r, s=s: (-s * r.uniform(1, 8), r.uniform(-7, 2), r.uniform(3, 9)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 4 + s, TC - TF - .1) for s in (-1, 1)]
     cam = camera((0, -10, 2), (0, 0, 2), 27)
 
     def em(t):
-        t -= T1; w = t if t < .8 else .8 + (t - .8) * .5; lid = 3.6 * (.8 - w); V = 3.6
+        t -= TF; w = t if t < .8 else .8 + (t - .8) * .5; lid = 3.6 * (.8 - w); V = 3.6
         for i, q in enumerate(L):
             a = G.correndo(q['f'] + w / .74, .85, i % 3)
             if i < 4:
@@ -524,24 +448,26 @@ def conquistas(b):
         def par(i):
             v = G.vetores(G.correndo(w / .74 + .5 * i, .85)); d, g = ('l', 1) if i == 0 else ('r', -1)
             return G.mistura(v, {**v, 'br' + d: (g * .30, .85, .25), 'an' + d: (g * .20, .97, .1), 'omb' + d: 14}, f)
-        dp.em(-(2.7 + lid), par); [c.em(t) for c in conf]; pub(t); k = float(G.sm(0, 1.8, t))
+        dp.em(-(2.7 + lid), par); [c.em(t) for c in conf]; pub(t); k = float(G.sm(0, T2 - TF, t))
         mira(cam, (-.5 + .5 * k, lid - 8.8 + 2.7 * k, 2.1 - .35 * k), (0, lid + 1.5, 2.15))
     em.gente = [(q['o'], q['tx'], q['dy']) for q in L[:4] if q['tx']] + [(cr['o'], 'EU COMPLETEI!', None), (dp.o[1], 'SEMPRE JUNTOS', 1.75)]
     return em
 
 
-def rotulos(im, gente, forca=1.):
-    """balões com o objetivo de cada um, acima da cabeça; gente = [(objeto, texto, folga em metros)]"""
+def rotulos(im, gente, t=9.):
+    """balões com o objetivo de cada um, acima da cabeça; gente = [(objeto, texto, folga em metros)]. Entram um a um, a partir de 0,45 s da cena"""
     from bpy_extras.object_utils import world_to_camera_view
     from mathutils import Vector
-    im = im.convert('RGBA'); k = im.width / 540; T = Image.new('RGBA', im.size); d = ImageDraw.Draw(T); a = round(255 * forca); B = []
+    im = im.convert('RGBA'); k = im.width / 540; T = Image.new('RGBA', im.size); d = ImageDraw.Draw(T); B = []
     ponto = lambda x, y, z: (lambda v: (v.x * im.width, (1 - v.y) * im.height))(world_to_camera_view(C.scene, C.scene.camera, Vector((float(x), float(y), float(z)))))
-    for o, tx, dy in gente:
+    for i, (o, tx, dy) in enumerate(gente):
+        e = float(G.sm(0, .16, t - .45 - .17 * i)); a = round(255 * e)
+        if not a: continue
         co = np.zeros(len(o.data.vertices) * 3, 'f4'); o.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); m = [i for i, x in enumerate(o.data.materials) if x.name.startswith('cabelo')][0]
         mi = np.zeros(len(o.data.polygons), 'i4'); o.data.polygons.foreach_get('material_index', mi); vi = np.array([v for p in np.nonzero(mi == m)[0][:400] for v in o.data.polygons[int(p)].vertices]); c = co[vi].mean(0)
-        f = fonte(round(19 * k)); w = f.getlength(tx) / 2 + 12 * k; px, y = ponto(c[0], c[1], c[2] + .16 + dy if dy is not None else -.42); x = min(max(px, w + 6 * k), im.width - w - 6 * k); B.append((x, y, w, tx, f))
+        f = fonte(round(19 * k)); w = f.getlength(tx) / 2 + 12 * k; px, y = ponto(c[0], c[1], c[2] + .16 + dy if dy is not None else -.42); x = min(max(px, w + 6 * k), im.width - w - 6 * k); y += 14 * k * (1 - e); B.append((x, y, w, tx, f, a))
         if dy is not None: d.line((px, y, px, ponto(c[0], c[1], c[2] + .24)[1]), fill=(*S(LIMA), a), width=round(3 * k))
-    for x, y, w, tx, f in B: d.rounded_rectangle((x - w, y - 15 * k, x + w, y + 15 * k), 15 * k, fill=(*S(LIMA), a)); d.text((x, y), tx, font=f, fill=(*S(NOITE), a), anchor='mm')
+    for x, y, w, tx, f, a in B: d.rounded_rectangle((x - w, y - 15 * k, x + w, y + 15 * k), 15 * k, fill=(*S(LIMA), a)); d.text((x, y), tx, font=f, fill=(*S(NOITE), a), anchor='mm')
     return Image.alpha_composite(im, T).convert('RGB')
 
 
@@ -603,28 +529,38 @@ def categoria(b, nome):
     return em
 
 
-def monta(quadros):
-    """junta as imagens das categorias em uma só, com cantos arredondados e o nome de cada uma"""
+def monta(quadros, t=9.):
+    """junta as imagens das categorias em uma só, com cantos arredondados e o nome de cada uma; elas entram uma a uma, com um leve salto"""
     k = A.largura / 540; T = Image.new('RGB', (A.largura, round(A.largura * 13 / 12) * 2), S(NOITE)); d = ImageDraw.Draw(T)
     for y in range(T.height): d.line((0, y, T.width, y), fill=tuple(int(a + (b - a) * y / T.height) for a, b in zip((74, 28, 150), (20, 4, 52))))
-    for nome, im in quadros.items():
-        x, y, w, h = (round(v * k) for v in QUADROS[nome][0]); m = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 28 * k, fill=255)
+    for i, (nome, im) in enumerate(quadros.items()):
+        u = (t - .09 * i) / .3
+        if u <= 0: continue
+        u = min(1, u) - 1; e = 1 + 2.4 * u ** 3 + 1.4 * u ** 2; x, y, w, h = QUADROS[nome][0]; e = .7 + .3 * e; x, y, w, h = (round(v * k) for v in (x + w * (1 - e) / 2, y + h * (1 - e) / 2, w * e, h * e)); m = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 28 * k, fill=255)
         T.paste(im.convert('RGB').resize((w, h), Image.LANCZOS), (x, y), m.resize((w, h))); f = fonte(round(19 * k)); tw = d.textlength(nome, font=f)
         a = round(26 * k); cx, cy = x + 20 * k + tw / 2, y + 8 * k + a / 2
         d.rounded_rectangle((cx - tw / 2 - 12 * k, cy - a / 2, cx + tw / 2 + 12 * k, cy + a / 2), a / 2, fill=S(LIMA)); d.text((cx, cy), nome, font=f, fill=S(NOITE), anchor='mm')
     return T
 
 
-CENAS = [(0, T1, largada), (T1, T2, chegada), (T2, FIM + 1, podio)]
+CENAS = [(0, T1, largada), (T1, TF, torcida), (TF, T2, conquistas)]
 if __name__ == '__main__':
-    a, z, *p = map(int, A.quadros.split(':')); qs = range(a, z, *(p or [1])); base = G.Base(A.pasta)
-    if A.categoria:  # um quadro do mosaico: SAIDA/NOME_000.png
-        w, h = QUADROS[A.categoria][0][2:]; k = A.largura / 540; s = limpa(round(w * k), round(h * k), A.amostras); em = categoria(base, A.categoria)
-        for q in qs: em(q / FPS); s.render.filepath = str(SAI / f'{A.categoria}_{q:03d}.png'); bpy.ops.render.render(write_still=True)
+    a, z, *p = map(int, A.quadros.split(':')); qs = range(a, z, *(p or [1])); mos = [q for q in qs if q >= T2 * FPS - 1e-6]; t2 = round(T2 * FPS)
+    if A.montar:
+        for q in mos:  # os pódios têm 15 quadros por segundo
+            monta({n: Image.open(SAI / f'{n}_{q - (q - t2) % 2:03d}.png') for n in QUADROS}, q / FPS - T2).save(SAI / f'{q:03d}.png')
         sys.exit()
-    for t0, t1, faz in CENAS:
+    base = G.Base(A.pasta)
+    for nome in ([] if not A.categoria else QUADROS if A.categoria == 'todas' else [A.categoria]):  # um pódio do mosaico: SAIDA/NOME_174.png
+        meus = [q for q in mos if (q - t2) % 2 == 0 and not (SAI / f'{nome}_{q:03d}.png').exists()]
+        if not meus: continue
+        w, h = QUADROS[nome][0][2:]; k = A.largura / 540; s = limpa(round(w * k), round(h * k), A.amostras); em = categoria(base, nome)
+        for q in meus: em(q / FPS - T2); s.cycles.seed = 1; s.render.filepath = str(SAI / f'{nome}_{q:03d}.png'); bpy.ops.render.render(write_still=True)
+    for t0, t1, faz in [] if A.categoria else CENAS:
         meus = [q for q in qs if t0 <= q / FPS + 1e-6 < t1 and not (SAI / f'{q:03d}.png').exists()]
         if not meus: continue
         s = limpa(A.largura, round(A.largura * 13 / 6 / 2) * 2, A.amostras); em = faz(base)
         for q in meus:
-            i = time.time(); em(q / FPS); s.cycles.seed = 1; s.render.filepath = str(SAI / f'{q:03d}.png'); bpy.ops.render.render(write_still=True); print(f'quadro {q}: {time.time() - i:.1f} s', flush=True)
+            i = time.time(); em(q / FPS); s.cycles.seed = 1; f = SAI / f'{q:03d}.png'; s.render.filepath = str(f); bpy.ops.render.render(write_still=True)
+            if hasattr(em, 'gente'): rotulos(Image.open(f), em.gente, q / FPS - t0).save(f)
+            print(f'quadro {q}: {time.time() - i:.1f} s', flush=True)
