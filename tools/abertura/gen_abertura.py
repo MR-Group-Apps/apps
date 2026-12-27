@@ -446,6 +446,105 @@ def podio(b):
     return em
 
 
+# ---- no percurso e na chegada: a torcida e o objetivo de cada um ----
+ALTO = dict(brl=(.52, .84, .1), anl=(.30, .95, .05), brr=(-.52, .84, .1), anr=(-.30, .95, .05), ombl=20, ombr=20, inc=0, cab=-8, punho=1.)
+
+
+def torcida(b):
+    """no meio da prova: cartazes, palmas e a mão estendida na grade para quem passa"""
+    ceu(**CEU); cidade(-16, 75); grades(-14, 60); r = np.random.default_rng(41); E = elenco(b); L = []
+    mt = [de_pessoa(mats_num(n)) for n in (27, 142, 305, 418, 586, 731)]
+    for (h, c), x, y, f in ((TURMA[1], 4.72, 0, .1), (TURMA[3], 3.95, 2.3, .45), (TURMA[4], 4.6, 4.2, .7)):
+        L.append(dict(p=G.Pessoa(b, numero=1, semente=90 + len(L), sorriso=.8, **h), x=x, y=y, f=f, cor=c))
+    while len(L) < 34:
+        x, y = r.uniform(-3.5, 4.7), 4.6 + 26 * r.random()
+        if all((x - q['x']) ** 2 + ((y - q['y']) / 1.35) ** 2 > .72 for q in L) and not (.6 < x < 3.6 and y < 7): L.append(dict(p=E[int(r.integers(0, 12))], x=x, y=y, f=r.random(), cor=CORES[int(r.integers(0, 12))]))
+    for i, q in enumerate(L): q['o'] = pessoa(f'c{i}', q['p'], mt[i % 6], q['cor'])
+    cr = cadeirante(b, mt[4], 3.28, .8); dp = Dupla(b, 2.75, .6); F = []
+    pub = plateia(b, mt[0], [(6.75 + .62 * j + r.uniform(-.1, .1), y + r.uniform(-.2, .2), .12) for j in range(3) for y in np.arange(-3, 24, .75)], lambda x, y: -math.pi / 2 + .5)
+    def frente(h, c, y, placa=None, cor=None, x=6.02, k=0, g=-1.0):
+        p = G.Pessoa(b, semente=120 + len(F), sorriso=.95, **{**h, 'comp': .98, 'roupa': 'rua'}); q = dict(p=p, o=pessoa('t', p, mt[0], c), y=y, x=x, k=k, g=g)
+        if placa:
+            im = Image.new('RGB', (620, 400), S(cor)); d = ImageDraw.Draw(im); ln = placa.split('/'); tam = min(230 if len(ln) == 1 else 170, int(560 / max(fonte(100).getlength(l) for l in ln) * 100))
+            for i, l in enumerate(ln): d.text((310, 200 + (i - (len(ln) - 1) / 2) * tam * 1.02), l, font=fonte(tam), fill=S(NOITE if cor in (LIMA, (1, 1, 1)) else (1, 1, 1)), anchor='mm')
+            q['s'] = quadro('placa', imagem(f'placa{len(F)}', im), .80, .52, (0, 0, 0), -.45)
+        F.append(q)
+    frente(*TURMA[7], -.35, k=1); frente(*TURMA[5], .45, 'VAI,/VOVÓ!', LIMA, k=0)
+    frente(dict(sexo='female', etnia=(0, 0, 1), pele=1, cabelo=1, corte='preso', altura=1.66, camisa='manga', magro=.3, calcao=(.03, .05, .12)), (.85, .85, .85), 1.75, 'VOCÊ/CONSEGUE', ROSA)
+    frente(dict(sexo='male', etnia=(.9, 0, .1), pele=3, corte='curto', altura=1.80, camisa='manga', magro=.3, calcao=(.02, .02, .02)), (.32, .16, .95), 3.3, 'FALTA/POUCO!', (1, 1, 1), x=6.1)
+    frente(dict(sexo='male', etnia=(0, .9, .1), pele=5, corte='volumoso', altura=1.72, camisa='manga', magro=.3, calcao=(.02, .02, .02)), LIMA, 5.0, 'BORA!', ROXO, x=6.1)
+    cam = camera((0, -10, 2), (0, 0, 2), 32)
+
+    def em(t):
+        t -= T1; V = 5.2; an = 5.2 * (t - .5)  # a mão encosta em 0,5 s
+        for i, q in enumerate(L):
+            a = G.correndo(q['f'] + t / .72, 1., i % 3)
+            if i == 0:
+                k = float(G.sm(.05, .4, t) * (1 - G.sm(.62, .9, t))); v = G.vetores(a); a = G.mistura(v, {**v, 'brl': (.86, .12, .50), 'anl': (.80, .50, .30), 'punhol': 0., 'olha': 22}, k) if k > 0 else a
+            move(q['o'], q['p'].pose(a, raiz=(q['x'], 0, -q['y'] + an)))
+        rola(cr, -.9 + an, V * t, t / .6 + .1); dp.em(-4.6 + an, lambda i: G.correndo(t / .72 + .5 * i))
+        for q in F:
+            s = math.sin(t * 9 + q['y'] * 2); a = dict(cxl=3, jol=5, tol=2, cxr=-2, jor=5, inc=4, tor=3 * s, pel=0, cab=0, punho=.8, voo=.03 * abs(s), abl=5, abr=5)
+            if q['k']: a.update(inc=14, brr=(-.10, .30, .95), anr=(.05, .50, .86), punhor=0., brl=(.5, .8, .2), anl=(.2, .97, .1), ombl=16, tor=12)
+            else: a.update(brl=(.55, .55, .55), anl=(.12, .97, .18), brr=(-.55, .55, .55), anr=(-.12, .97, .18), ombl=14, ombr=14)
+            g = -1.35 if q['k'] else q['g']; move(q['o'], q['p'].pose(a, raiz=(q['x'], .12, -q['y']), giro=g))
+            if 's' in q: h = (q['p'].mao('l') + q['p'].mao('r')) / 2; q['s'].location = (h[0] - .05, -h[2] - .06, h[1] - .06)
+        pub(t); k = float(G.sm(0, T2 - T1, t)); mira(cam, (.35 + .5 * k, -6.0 + .5 * k, 1.8), (4.28, 1, 1.62))
+    return em
+
+
+def conquistas(b):
+    """chegada sem fita: cada um comemora o próprio objetivo; os nomes vêm de rotulos()"""
+    ceu(**CEU); cidade(-28, 75); grades(-26, 60); portico(0, 'CHEGADA'); pintada(0, True); E = elenco(b); r = np.random.default_rng(52); L = []
+    mt = [de_pessoa(mats_num(n)) for n in (27, 142, 305, 418, 586, 731)]
+    PAI = P_('male', (0, 0, 1), 1, 1.79, (.02, .42, .85), cabelo=1, corte='curto', barba=.7, camisa='manga', comp=.6, magro=.4, tenis=(1, .35, .02))
+    for (h, c), x, y, f, tx, dy in ((PAI, -.42, 0, .1, 'CORRI COM MEU FILHO', .92), (TURMA[5], .17, .05, .6, '', 0), (TURMA[3], 1.18, .55, .35, 'MEU PRIMEIRO 5 KM', .62), (TURMA[1], -1.38, .8, .8, 'VOLTEI A CORRER', .62)):
+        L.append(dict(p=G.Pessoa(b, numero=1, semente=140 + len(L), sorriso=.95, **h), x=x, y=y, f=f, cor=c, tx=tx, dy=dy))
+    while len(L) < 60:
+        x, y = r.uniform(-4.7, 4.7), 6.6 + 34 * r.random() ** 1.15
+        if all((x - q['x']) ** 2 + ((y - q['y']) / 1.35) ** 2 > .72 for q in L): L.append(dict(p=E[int(r.integers(0, 12))], x=x, y=y, f=r.random(), cor=CORES[int(r.integers(0, 12))]))
+    for i, q in enumerate(L): q['o'] = pessoa(f'c{i}', q['p'], mt[i % 6], q['cor'])
+    cr = cadeirante(b, mt[4], 2.2, .9); dp = Dupla(b, -2.35, .9)
+    pub = plateia(b, mt[0], [(s * (6.15 + .62 * j + r.uniform(-.1, .1)), y + r.uniform(-.2, .2) + .3 * j, .12) for s in (-1, 1) for j in range(2) for y in np.arange(-13, 22, .8)], lambda x, y: (-math.pi / 2 if x > 0 else math.pi / 2) + (.4 if x > 0 else -.4))
+    conf = [Confete(260, lambda r, s=s: (s * 4.6, .2, 2.2), lambda r, s=s: (-s * r.uniform(1, 8), r.uniform(-7, 2), r.uniform(3, 9)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 4 + s, .45) for s in (-1, 1)]
+    cam = camera((0, -10, 2), (0, 0, 2), 27)
+
+    def em(t):
+        t -= T1; w = t if t < .8 else .8 + (t - .8) * .5; lid = 3.6 * (.8 - w); V = 3.6
+        for i, q in enumerate(L):
+            a = G.correndo(q['f'] + w / .74, .85, i % 3)
+            if i < 4:
+                v = G.vetores(a); s = {**v, **ALTO}
+                if i == 0: s.update(brl=(.42, -.90, .1), anl=(.36, -.92, .16), ombl=0, punhol=.6)   # de mãos dadas com o filho
+                if i == 1: s.update(brr=(-.50, .55, .1), anr=(-.42, .90, .1), ombr=10)
+                a = G.mistura(v, s, float(G.sm(.35, .75, t)))
+            move(q['o'], q['p'].pose(a, raiz=(q['x'], 0, -(q['y'] + lid))))
+        rola(cr, -(2.6 + lid), V * w, w / .62 + .1); f = float(G.sm(.4, .8, t))
+
+        def par(i):
+            v = G.vetores(G.correndo(w / .74 + .5 * i, .85)); d, g = ('l', 1) if i == 0 else ('r', -1)
+            return G.mistura(v, {**v, 'br' + d: (g * .30, .85, .25), 'an' + d: (g * .20, .97, .1), 'omb' + d: 14}, f)
+        dp.em(-(2.7 + lid), par); [c.em(t) for c in conf]; pub(t); k = float(G.sm(0, 1.8, t))
+        mira(cam, (-.5 + .5 * k, lid - 8.8 + 2.7 * k, 2.1 - .35 * k), (0, lid + 1.5, 2.15))
+    em.gente = [(q['o'], q['tx'], q['dy']) for q in L[:4] if q['tx']] + [(cr['o'], 'EU COMPLETEI!', None), (dp.o[1], 'SEMPRE JUNTOS', 1.75)]
+    return em
+
+
+def rotulos(im, gente, forca=1.):
+    """balões com o objetivo de cada um, acima da cabeça; gente = [(objeto, texto, folga em metros)]"""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    im = im.convert('RGBA'); k = im.width / 540; T = Image.new('RGBA', im.size); d = ImageDraw.Draw(T); a = round(255 * forca); B = []
+    ponto = lambda x, y, z: (lambda v: (v.x * im.width, (1 - v.y) * im.height))(world_to_camera_view(C.scene, C.scene.camera, Vector((float(x), float(y), float(z)))))
+    for o, tx, dy in gente:
+        co = np.zeros(len(o.data.vertices) * 3, 'f4'); o.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); m = [i for i, x in enumerate(o.data.materials) if x.name.startswith('cabelo')][0]
+        mi = np.zeros(len(o.data.polygons), 'i4'); o.data.polygons.foreach_get('material_index', mi); vi = np.array([v for p in np.nonzero(mi == m)[0][:400] for v in o.data.polygons[int(p)].vertices]); c = co[vi].mean(0)
+        f = fonte(round(19 * k)); w = f.getlength(tx) / 2 + 12 * k; px, y = ponto(c[0], c[1], c[2] + .16 + dy if dy is not None else -.42); x = min(max(px, w + 6 * k), im.width - w - 6 * k); B.append((x, y, w, tx, f))
+        if dy is not None: d.line((px, y, px, ponto(c[0], c[1], c[2] + .24)[1]), fill=(*S(LIMA), a), width=round(3 * k))
+    for x, y, w, tx, f in B: d.rounded_rectangle((x - w, y - 15 * k, x + w, y + 15 * k), 15 * k, fill=(*S(LIMA), a)); d.text((x, y), tx, font=f, fill=(*S(NOITE), a), anchor='mm')
+    return Image.alpha_composite(im, T).convert('RGB')
+
+
 # ---- mosaico: um pódio por categoria, cada um renderizado no seu quadro e montado por monta() ----
 def _par(i):
     a, g = [(GUIADA, GUIA), (dict(sexo='male', etnia=(0, .2, .8), pele=5, corte='curto', altura=1.77, magro=.6, tenis=(.65, 1, .05), oculos=True), dict(sexo='female', etnia=(0, 0, 1), pele=0, cabelo=3, corte='preso', altura=1.68, magro=.6, tenis=ROSA)),
