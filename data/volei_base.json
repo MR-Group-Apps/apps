@@ -1,0 +1,262 @@
+{
+ "revisado": "2026-12-27",
+ "torneios": [
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Superliga feminina: volta dos jogos",
+   "data": "2027-01-07",
+   "fim": "2027-01-09",
+   "pais": "BR",
+   "obs": "Primeira rodada do returno, em várias cidades.",
+   "origem": [
+    {
+     "nome": "O Tempo",
+     "url": "https://www.otempo.com.br/sports/volei/2026/12/25/quando-o-volei-volta-em-2027-veja-calendario-da-superliga"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "jogar",
+   "mod": "praia",
+   "nome": "Copa Intermunicipal de Vôlei de Praia",
+   "data": "2027-01-09",
+   "fim": "2027-01-10",
+   "pais": "BR",
+   "uf": "SC",
+   "cidade": "Balneário Piçarras",
+   "local": "CT da Praia, Arena do Projeto Verão",
+   "inscricao": {
+    "status": "abertas",
+    "prazo": "2027-01-06"
+   },
+   "obs": "Duplas femininas e masculinas. Inscrição pelo Instagram da Associação de Voleibol de Piçarras (AVP).",
+   "origem": [
+    {
+     "nome": "Folha do Estado SC",
+     "url": "https://folhadoestadosc.com.br/balneario-picarras-recebe-copa-intermunicipal-de-volei-de-praia-em-janeiro/"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Superliga masculina: volta dos jogos",
+   "data": "2027-01-11",
+   "fim": "2027-01-14",
+   "pais": "BR",
+   "obs": "Primeira rodada do returno, em várias cidades.",
+   "origem": [
+    {
+     "nome": "O Tempo",
+     "url": "https://www.otempo.com.br/sports/volei/2026/12/25/quando-o-volei-volta-em-2027-veja-calendario-da-superliga"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Copa Brasil feminina: quartas de final",
+   "data": "2027-01-22",
+   "fim": "2027-01-23",
+   "pais": "BR",
+   "obs": "Jogos em Bauru, Belo Horizonte, Osasco e Rio de Janeiro.",
+   "origem": [
+    {
+     "nome": "Tribuna do Sertão",
+     "url": "https://www.tribunadosertao.com.br/esportes/2026/12/22/1051390-copa-brasil-feminina-de-volei-tem-quartas-marcadas-para-22-e-23-de-janeiro"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "jogar",
+   "mod": "praia",
+   "nome": "Circuito Verão Sesc de Esportes: etapa Pelotas",
+   "data": "2027-02-21",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Pelotas",
+   "hora": "9h",
+   "local": "Arena Casa da Praia, Praia do Laranjal",
+   "site": "https://www.sesc-rs.com.br/circuito/",
+   "inscricao": {
+    "status": "abertas",
+    "prazo": "2027-02-15"
+   },
+   "preco": {
+    "de": 120,
+    "moeda": "BRL",
+    "unidade": "por dupla"
+   },
+   "obs": "Vôlei masculino e feminino, a partir de 14 anos.",
+   "origem": [
+    {
+     "nome": "Fecomércio-RS",
+     "url": "https://www.fecomercio-rs.org.br/noticiadetalhe/2026/12/14/Sesc-Pelotas-abre-inscricoes-para-torneios-do-Circuito-Verao-de-Esportes-e-Rustica-de-Verao/7e8a04b4-bf33-4304-b8a6-3360d56c4cd2"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "jogar",
+   "mod": "praia",
+   "nome": "Circuito Verão Sesc de Esportes: final estadual",
+   "data": "2027-03-13",
+   "fim": "2027-03-14",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Torres",
+   "site": "https://www.sesc-rs.com.br/circuito/",
+   "entrada": "Vaga pelas etapas municipais",
+   "obs": "As etapas vão até março, em dezenas de cidades gaúchas. Consulte a data da sua no Sesc.",
+   "origem": [
+    {
+     "nome": "Sesc/RS",
+     "url": "https://www.sesc-rs.com.br/noticias/verao-2027-sesc-anuncia-programacao-de-esporte-lazer-e-cultura-nas-praias-gauchas/"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Liga das Nações feminina: 1ª semana",
+   "data": "2027-06-02",
+   "fim": "2027-06-06",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "obs": "Ginásio ainda não divulgado.",
+   "origem": [
+    {
+     "nome": "FIVB",
+     "url": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/"
+    },
+    {
+     "nome": "Lance!",
+     "url": "https://www.lance.com.br/volei/brasil-recebe-quatro-etapas-da-vnl-em-2027-veja-grupos.html"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Liga das Nações masculina: 1ª semana",
+   "data": "2027-06-09",
+   "fim": "2027-06-13",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "obs": "Ginásio ainda não divulgado.",
+   "origem": [
+    {
+     "nome": "FIVB",
+     "url": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/"
+    },
+    {
+     "nome": "Lance!",
+     "url": "https://www.lance.com.br/volei/brasil-recebe-quatro-etapas-da-vnl-em-2027-veja-grupos.html"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Liga das Nações feminina: 3ª semana",
+   "data": "2027-07-07",
+   "fim": "2027-07-11",
+   "pais": "BR",
+   "obs": "No Brasil, em cidade ainda não divulgada.",
+   "origem": [
+    {
+     "nome": "FIVB",
+     "url": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/"
+    },
+    {
+     "nome": "Lance!",
+     "url": "https://www.lance.com.br/volei/brasil-recebe-quatro-etapas-da-vnl-em-2027-veja-grupos.html"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Liga das Nações masculina: 3ª semana",
+   "data": "2027-07-14",
+   "fim": "2027-07-18",
+   "pais": "BR",
+   "obs": "No Brasil, em cidade ainda não divulgada.",
+   "origem": [
+    {
+     "nome": "FIVB",
+     "url": "https://www.fivb.com/vnl-2027-host-countries-revealed-and-the-must-see-matchups-set/"
+    },
+    {
+     "nome": "Lance!",
+     "url": "https://www.lance.com.br/volei/brasil-recebe-quatro-etapas-da-vnl-em-2027-veja-grupos.html"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "jogar",
+   "mod": "quadra",
+   "nome": "Festival Super Ace",
+   "data": "2027-07-17",
+   "fim": "2027-07-20",
+   "pais": "BR",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "local": "Riocentro",
+   "obs": "Categorias sub-15, sub-17, sub-19, aberta e master (35 anos ou mais).",
+   "origem": [
+    {
+     "nome": "Máquina do Esporte",
+     "url": "https://maquinadoesporte.com.br/volei/inspirado-no-modelo-norte-americano-festival-super-ace-leva-20-quadras-de-volei-ao-rj-em-2027/"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Mundial feminino de vôlei",
+   "data": "2027-08-19",
+   "fim": "2027-09-05",
+   "pais": "US",
+   "paisNome": "Estados Unidos e Canadá",
+   "obs": "O Brasil joga a primeira fase em Orlando.",
+   "origem": [
+    {
+     "nome": "USA Volleyball",
+     "url": "https://usavolleyball.org/story/u-s-womens-national-team-to-face-greece-on-august-19-in-opening-match-of-the-fivb-womens-volleyball-world-cup-2027/"
+    }
+   ],
+   "visto": "2026-12-27"
+  },
+  {
+   "tipo": "assistir",
+   "mod": "quadra",
+   "nome": "Mundial masculino de vôlei",
+   "data": "2027-09-10",
+   "fim": "2027-09-26",
+   "pais": "PL",
+   "paisNome": "Polônia",
+   "obs": "Datas ainda sem confirmação em fonte oficial.",
+   "origem": [
+    {
+     "nome": "Wikipédia",
+     "url": "https://en.wikipedia.org/wiki/2027_FIVB_Men%27s_Volleyball_World_Championship"
+    }
+   ],
+   "visto": "2026-12-27"
+  }
+ ]
+}

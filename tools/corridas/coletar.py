@@ -23,6 +23,7 @@ from lugar import lugares
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / 'data' / 'corridas_base.json'
 OUT = ROOT / 'data' / 'corridas.json'
+VOLEI = ROOT / 'data' / 'volei_base.json'  # torneios de vôlei, conferidos à mão
 TEMAS = ROOT / 'data' / 'temas.json'
 UA = 'MR-calendario-corridas/1.0 (+https://www.instagram.com/mrgroup.ia; mrgroup.hub@gmail.com)'
 MAX_REQ = 80          # pedidos por execução, somando todos os sites
@@ -747,6 +748,30 @@ def temas(data):
     return len(L)
 
 
+def volei(data, hoje=None):
+    """Leva ao calendário os torneios de vôlei conferidos à mão (data/volei_base.json), sem os que já terminaram.
+
+    Ficam na chave 'volei', separados das corridas: as versões antigas do app simplesmente não a leem.
+    """
+    hoje = (hoje or dt.date.today()).isoformat()
+    out = []
+    for r in json.loads(VOLEI.read_text(encoding='utf-8'))['torneios']:
+        r = dict(r)
+        r['id'] = 'volei-' + ident(r)
+        assert r['tipo'] in ('jogar', 'assistir') and r['mod'] in ('quadra', 'praia'), r
+        assert r['origem'] and all(o['nome'] and ok_url(o['url']) for o in r['origem']) and dt.date.fromisoformat(r['visto']), r
+        validar(r)
+        if (r.get('fim') or r['data']) < hoje:
+            continue
+        c = r.get('uf') and r.get('cidade') and coords(r['uf'], r['cidade'])
+        if c:
+            r['lat'], r['lon'] = c
+        out.append(r)
+    assert len({r['id'] for r in out}) == len(out), 'torneio de vôlei repetido'
+    data['volei'] = sorted(out, key=lambda r: (r['data'], r['nome']))
+    return len(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--offline', action='store_true')
@@ -755,11 +780,17 @@ def main():
     ap.add_argument('--so-inscricoes', action='store_true', help='só atualiza a situação das inscrições no calendário atual, sem coletar')
     ap.add_argument('--so-valores', action='store_true', help='só atualiza os valores das inscrições no calendário atual, sem coletar')
     ap.add_argument('--so-temas', action='store_true', help='só atualiza os temas de datas no calendário atual, sem coletar')
+    ap.add_argument('--so-volei', action='store_true', help='só atualiza os torneios de vôlei no calendário atual, sem coletar')
     a = ap.parse_args()
     hoje = dt.date.fromisoformat(a.hoje) if a.hoje else None
     if a.so_temas:
         data = json.loads(OUT.read_text(encoding='utf-8'))
         print(f"{temas(data)} temas de datas")
+        OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+        return
+    if a.so_volei:
+        data = json.loads(OUT.read_text(encoding='utf-8'))
+        print(f"{volei(data, hoje)} torneios de vôlei")
         OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
         return
     if a.so_valores:
@@ -781,6 +812,7 @@ def main():
     data, log = coletar(a.offline, hoje)
     leva_tempo(antes, data['corridas'])
     print(f"{temas(data)} temas de datas")
+    print(f"{volei(data, hoje)} torneios de vôlei")
     print(f"{percursos(data['corridas'])} percursos")
     print(f"{valores(data['corridas'], hoje)} provas com valor")
     print(f"{inscricoes(data['corridas'], hoje or dt.date.today())} provas com a situação da inscrição")

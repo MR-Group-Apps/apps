@@ -19,7 +19,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from coletar import situacao
+from coletar import situacao, volei
 from lugar import lugares
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -121,6 +121,7 @@ def main():
     d = json.loads(f.read_text(encoding='utf-8'))
     n, erros = juntar(d['corridas'], hoje, agora)
     lugares(d['corridas'])
+    volei(d, hoje)  # torneios de vôlei: os novos entram e os que terminaram saem, duas vezes por dia
     for r in d['corridas']:
         situacao(r, hoje)
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')

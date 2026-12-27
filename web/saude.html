@@ -1653,8 +1653,10 @@ const chosen=()=>P(state)?.mods.map(m=>m.sp)||null;
 const ARQ=s=>Array.isArray(s?.arq84)?s.arq84:[],arc=sp=>ARQ(state).includes(sp);
 // Provas é um lugar do app, não um treino: fica à vista de quem corre, caminha ou faz trilha, mesmo com outra modalidade escolhida no topo
 const provas=()=>{const c=chosen();return c?c.some(k=>['run','walk','hike','wheel','hand'].includes(k)):!arc('run')};
+// a aba Provas também é de quem joga vôlei; as dicas de prova e de tempo continuam só para quem corre
+const agenda=()=>provas()||!!chosen()?.some(k=>k==='volley'||k==='bvolley');
 // Ciclo 165 — show: o que oferecer (dicas, ferramentas, desafios), só do perfil. feito: o que a pessoa já fez, de qualquer esporte, menos o arquivado e respeitando o filtro do topo.
-window.MOD84={provas,unit:UNITDEF,arc,show:sp=>{if(arc(sp))return false;const c=chosen();if(!c)return true;if(foco&&c.includes(foco))return sp===foco;return c.includes(sp)},feito:sp=>!arc(sp)&&(!foco||!chosen()?.includes(foco)||sp===foco),chosen,prof:()=>P(state),LV,objs};
+window.MOD84={provas,agenda,unit:UNITDEF,arc,show:sp=>{if(arc(sp))return false;const c=chosen();if(!c)return true;if(foco&&c.includes(foco))return sp===foco;return c.includes(sp)},feito:sp=>!arc(sp)&&(!foco||!chosen()?.includes(foco)||sp===foco),chosen,prof:()=>P(state),LV,objs};
 function checkArq(s){const v=s?.arq84;if(v===undefined)return;if(!Array.isArray(v)||v.length>30||new Set(v).size!==v.length||v.some(k=>typeof k!=='string'||!Object.hasOwn(S,k))||s.prof84?.mods?.some?.(m=>v.includes(m?.sp)))throw Error('Modalidades arquivadas inválidas.')}
 function check(s){checkArq(s);if(s?.prof84===undefined)return;const v=s.prof84,bad=()=>{throw Error('Perfil esportivo inválido.')};if(!v||!Array.isArray(v.mods)||!v.mods.length||v.mods.length>30)bad();const seen=new Set();for(const m of v.mods){if(!m||!S[m.sp]||seen.has(m.sp)||!LV[m.lvl]||!objs(m.sp)[m.obj]||(m.mv!==undefined&&(!Number.isInteger(m.mv)||m.mv<1||m.mv>10000||!['km','min','x'].includes(m.mu)||(m.mp!==undefined&&!['w','m','y'].includes(m.mp)))))bad();seen.add(m.sp)}}
 {const v=validate;validate=function(s){check(s);return v(s)}}
@@ -1694,7 +1696,7 @@ let sem143=false;// o perfil chegou por uma cópia: fecha o formulário do prime
 function paint(){const h=host();if(!h)return;const p=P(state),ab=h.querySelector('.pf84o');if(ab)opc=ab.open;if(p){mexeu=false;if(sem143)edit=null}sem143=!p;if(!p&&(!edit||!edit.length&&!mexeu))edit=[...new Set([...(state.wo69?.custom||[]),...(state.act64?.acts||[])].map(w=>w.sport))].slice(0,5).filter(k=>!arc(k)).map(novoMod);h.classList.toggle('pf84new',!p);h.innerHTML=edit?form():(window.VC356?.()||'')+bar();gate()}
 function gate(){const p=P(state),c=chosen(),vis=sp=>!c||MOD84.show(sp);document.body.classList.toggle('pf84pend',!p);
  const find=sel=>sel[0]==='#'?[$(sel.slice(1))].filter(Boolean):[...document.querySelectorAll('main details.card > summary, main details > summary')].filter(x=>x.textContent.trim()===sel.slice(1)).map(x=>x.parentElement);
- for(const [sp,list] of Object.entries(SEC))for(const sel of list)for(const e of find(sel)){const on=!c||(sel==='#run81'?provas():vis(sp));e.classList.toggle('pf84off',!on)}
+ for(const [sp,list] of Object.entries(SEC))for(const sel of list)for(const e of find(sel)){const on=!c||(sel==='#run81'?agenda():vis(sp));e.classList.toggle('pf84off',!on)}
  for(const s of ['@Calculadora de ritmo e velocidade','@Distância e ritmo por atividade'])for(const e of find(s))e.classList.toggle('pf84off',!!c&&!c.some(k=>MOD84.show(k)&&!S[k].nodist));
  const lv=p?(foco?p.mods.find(x=>x.sp===foco):p.mods[0])?.lvl:'';for(const sel of ADV)for(const e of find(sel))e.classList.toggle('pf84lvl',lv==='ini')}
 document.addEventListener('change',e=>{const t=e.target.closest('[data-p84]');if(!t||!edit)return;const m=edit.find(x=>x.sp===t.dataset.sp);if(!m)return;m[t.dataset.p84]=t.value;if(t.dataset.p84!=='mv')paint()});
@@ -1714,7 +1716,7 @@ setTimeout(()=>{try{render()}catch{}},0);
 // Ciclo 84 — Calendário de corridas fácil de achar: fica logo abaixo de Atividades e ganha um atalho no painel.
 (function(){const $=id=>document.getElementById(id);
 function place(){const cal=$('run81'),act=$('act64');if(!cal||!act)return;if(act.nextElementSibling!==cal)act.after(cal);
- let b=$('cal84');if(!b){b=document.createElement('button');b.type='button';b.id='cal84';b.className='cal84';b.innerHTML='<span aria-hidden="true">🏁</span><span><b>Calendário de provas</b><small>Corridas perto de você, inscrições e resultados</small></span>';b.onclick=()=>{cal.open=true;cal.dispatchEvent(new Event('toggle'));cal.scrollIntoView({behavior:document.body.classList.contains('still89')||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};const anchor=$('a64recent');anchor?anchor.before(b):act.append(b)}
+ let b=$('cal84');if(!b){b=document.createElement('button');b.type='button';b.id='cal84';b.className='cal84';b.innerHTML='<span aria-hidden="true">🏁</span><span><b>Calendário de provas</b><small>Corridas e vôlei: datas e inscrições</small></span>';b.onclick=()=>{cal.open=true;cal.dispatchEvent(new Event('toggle'));cal.scrollIntoView({behavior:document.body.classList.contains('still89')||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};const anchor=$('a64recent');anchor?anchor.before(b):act.append(b)}
  b.hidden=cal.classList.contains('pf84off')}
 {const r=render;render=function(){r();try{place()}catch(e){console.error('cal84',e)}}}
 const st=document.createElement('style');st.textContent='.cal84[hidden]{display:none!important}.cal84:not([hidden]){display:flex}.cal84{align-items:center;gap:12px;width:100%;text-align:left;margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--mr-tint);border:1px solid color-mix(in srgb,var(--mr-link) 25%,transparent)}.cal84>span:first-child{font-size:26px}.cal84 span:last-child{display:grid}.cal84 small{color:var(--muted,#5a6570);font-weight:400}@media (prefers-color-scheme:dark){.cal84 small{color:#c3ccd4}.cal84{background:rgba(240,176,122,.1)}}';document.head.append(st);
@@ -2072,7 +2074,7 @@ const DW=['dom','seg','ter','qua','qui','sex','sáb'],dm=d=>`${DW[new Date(d+'T1
 const TABS={inicio:['Início','home'],provas:['Provas','flag'],treinos:['Treinos','run'],voce:['Você','user']};
 const TR=['a69strip','gd91','fc97','pr85h','chal78','loc112'],VC=['w73','mm86h'],TOP=['fd510','upd98','atlas-greet','summary','rit89','dia94','rec108','hoje90','ini115','mis122','sem370','cv156','ano141','mais122','ig410','tm470'];
 let tab='inicio';const pos={};
-const run=()=>MOD84.show('run'),pv=()=>MOD84.provas();
+const run=()=>MOD84.show('run'),pv=()=>MOD84.agenda();
 function tabOf(e){const m=document.querySelector('main');if(!m||!m.contains(e)||e===m)return null;const a=e.closest('#act64');if(a){if(e===a)return tab==='provas'?'inicio':tab;let k=e;while(k.parentElement!==a)k=k.parentElement;return TR.includes(k.id)?'treinos':VC.includes(k.id)||k.classList.contains('x84')?'voce':k.id==='cal84'?'provas':'inicio'}
  let k=e;while(k.parentElement!==m)k=k.parentElement;return k.id==='run81'?'provas':k.id==='atlas-tools'?'treinos':TOP.includes(k.id)||k.id==='prof84'&&!MOD84.prof()?'inicio':'voce'}
 function go(t,o={}){if(!TABS[t]||t==='provas'&&!pv())t='inicio';const old=tab;if(old!==t)pos[old]=scrollY;tab=t;paint();if(t==='provas'){const c=$('run81');if(c&&!c.open)c.open=true}
@@ -6694,4 +6696,46 @@ const falta=(a,troca)=>{if(!a)return false;const b=S().ajustes?.();if(!b)return 
 async function poe(a,troca,t){if(!falta(a,troca))return;localStorage.setItem(QUIETO,t);await S().poeAjustes(a,troca);await S().flush();location.reload()}
 window.MV411={leva,tira,vazio,cheio,falta,poe};
 try{const t=localStorage.getItem(QUIETO);if(t){localStorage.removeItem(QUIETO);setTimeout(()=>S().aviso?.(t),600)}}catch{}})();
+// Ciclo 520 — vôlei na aba Provas: torneios para jogar e jogos para assistir, em listas separadas das corridas.
+// • Vêm no mesmo arquivo do calendário (chave "volei"), conferidos à mão e com o link da fonte. Nenhum endereço novo, nada é enviado.
+(function(){const R=window.RUN81,host=document.getElementById('run81');if(!R||!host)return;const $=id=>document.getElementById(id),K='atlas.v520';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u),dia=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&dateOK(d),txt=(v,n)=>v===undefined||typeof v==='string'&&v.length<=n,dm=d=>`${d.slice(8)}/${d.slice(5,7)}`;
+const ok=r=>!!(r&&typeof r.id==='string'&&r.id.length<=140&&typeof r.nome==='string'&&r.nome&&r.nome.length<=160&&dia(r.data)&&(r.fim===undefined||dia(r.fim)&&r.fim>=r.data)&&['jogar','assistir'].includes(r.tipo)&&/^[A-Z]{2}$/.test(r.pais)&&(r.uf===undefined||/^[A-Z]{2}$/.test(r.uf))&&txt(r.cidade,80)&&txt(r.local,160)&&txt(r.hora,20)&&txt(r.obs,300)&&txt(r.entrada,80)&&txt(r.paisNome,60)&&(r.site===undefined||url(r.site))&&dia(r.visto)&&Array.isArray(r.origem)&&r.origem.length&&r.origem.every(o=>o&&typeof o.nome==='string'&&url(o.url)));
+const todos=()=>{const v=R.pack()?.d?.volei;return Array.isArray(v)?v.filter(ok):null};
+let E={};try{E=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch{}
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(E))}catch{}};
+// quem só joga vôlei já abre no vôlei; depois vale a última escolha
+const modo=()=>E.m==='volei'||E.m==='corrida'?E.m:window.MOD84?.prof()&&MOD84.agenda()&&!MOD84.provas()?'volei':'corrida';
+const tipo=()=>E.t==='assistir'?'assistir':'jogar';
+function lista(t=tipo(),h=today()){return (todos()||[]).filter(r=>r.tipo===t&&(r.fim||r.data)>=h).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome,'pt-BR'))}
+const DOW=['dom','seg','ter','qua','qui','sex','sáb'];
+function cartao(r){const j=r.tipo==='jogar',st=j&&!r.entrada?R.sit(r):null,p=r.preco,d=new Date(r.data+'T12:00:00'),km=R.away(r);
+ const onde=[r.cidade,r.uf,r.pais==='BR'?'':r.paisNome].filter(Boolean).join(' · '),quando=[r.fim&&r.fim!==r.data?`${dm(r.data)} a ${dm(r.fim)}`:'',r.hora?esc(r.hora):''].filter(Boolean).join(' · ');
+ const preco=p&&typeof p.de==='number'&&p.de>0?`Inscrição: <b>${esc(p.de.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}))}</b>${typeof p.unidade==='string'?' '+esc(p.unidade.slice(0,30)):''}`:'';
+ return `<li class="rc81 vc520" data-v520="${esc(r.id)}"><div class="rcd81" role="img" aria-roledescription="data" aria-label="${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}"><b>${r.data.slice(8)}</b><small>${DOW[d.getDay()]}</small></div><div class="rcb81"><b class="rcn81" role="heading" aria-level="4">${esc(r.nome)}</b>${onde?`<small>${esc(onde)}${km!==null?` · <b class="rkm81">${km<3?'perto de você':`a ${Math.round(km).toLocaleString('pt-BR')} km`}</b>`:''}</small>`:''}${quando?`<small>${quando}</small>`:''}
+ <div class="rck81"><span>${r.mod==='praia'?'Vôlei de praia':'Vôlei de quadra'}</span></div>${r.local?`<p>${esc(r.local)}</p>`:''}${r.obs?`<p>${esc(r.obs)}</p>`:''}${j?`<p class="rcp81">${preco}<span class="rcs81 ${st?st.k:'mid'}">${st?st.t:esc(r.entrada)}</span></p>`:''}
+ <div class="rca81"><button type="button" class="primary" data-k520="site" aria-label="${j&&r.site?'Ir para a inscrição':'Ver detalhes'}: ${esc(r.nome)}">${j&&r.site?'Ir para a inscrição':'Ver detalhes'}</button><button type="button" class="rcic81" data-k520="ics" aria-label="Adicionar ${esc(r.nome)} à agenda" title="Adicionar à agenda">📅</button></div>
+ <small class="rcf81">Fonte: ${r.origem.map(o=>`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.nome)}</a>`).join(' e ')} · visto em ${dm(r.visto)}</small></div></li>`}
+const porMes=L=>{let m='';return L.map(r=>{const k=r.data.slice(0,7),d=new Date(r.data+'T12:00:00'),n=d.toLocaleDateString('pt-BR',{month:'long'}),h=k===m?'':`<li class="rmh81"><span role="heading" aria-level="3">${n[0].toUpperCase()+n.slice(1)} de ${d.getFullYear()}</span></li>`;m=k;return h+cartao(r)}).join('')};
+function agenda(r){const t=R.ics(r).replace('SUMMARY:🏃','SUMMARY:🏐').replace('Falta uma semana para a prova',r.tipo==='jogar'?'Falta uma semana para o torneio':'Falta uma semana para os jogos'),nome=(normalize(r.nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'volei')+'.ics',n=window.AtlasNative;
+ if(n&&n.saveFile){n.saveFile(nome,'text/calendar',btoa(unescape(encodeURIComponent(t))));return}const a=document.createElement('a');a.download=nome;a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+let pediu=false;
+function paint(){let s=$('sg520'),v=$('vp520');if(!s){s=document.createElement('div');s.id='sg520';s.className='sg520';s.setAttribute('role','group');s.setAttribute('aria-label','Esporte do calendário');s.innerHTML='<button type="button" data-m520="corrida">Corridas</button><button type="button" data-m520="volei">Vôlei</button>';host.querySelector('summary').after(s);v=document.createElement('div');v.id='vp520';s.after(v)}
+ const m=modo();host.classList.toggle('on520',m==='volei');for(const b of s.children)b.setAttribute('aria-pressed',b.dataset.m520===m);
+ if(m!=='volei'){if(v.innerHTML)v.innerHTML='';delete v.dataset.h;return}
+ // a cópia guardada pode ser de antes do vôlei: busca de novo uma vez
+ if(host.open&&R.pack()&&!todos()&&!pediu){pediu=true;setTimeout(()=>R.load(true),0)}
+ const t=tipo(),L=lista(t),tem=todos(),h=`<div class="sg520" role="group" aria-label="Jogar ou assistir">${[['jogar','Para jogar'],['assistir','Para assistir']].map(([k,n])=>`<button type="button" data-t520="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>${L.length?`<ul class="rl81">${porMes(L)}</ul>`:`<p class="re81" role="status">${!tem?'Conecte-se à internet e toque em Atualizar para ver os torneios.':t==='jogar'?'Nenhum torneio com data confirmada agora.':'Nenhum jogo com data confirmada agora.'}</p>`}${tem?'':'<button type="button" data-k520="atualiza">Atualizar</button>'}<p class="rn81">Mostramos só o que já tem data publicada. Datas, locais e inscrições podem mudar: confira na fonte antes de ir.</p>`;
+ if(v.dataset.h===h)return;const f=v.contains(document.activeElement)?document.activeElement.dataset.t520:'';v.dataset.h=h;v.innerHTML=h;if(f)v.querySelector(`[data-t520="${f}"]`)?.focus({preventScroll:true})}
+host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.m520){E.m=D.m520;guarda();return paint()}if(D.t520){E.t=D.t520;guarda();return paint()}if(D.k520==='atualiza')return void R.load(true);
+ const r=D.k520&&(todos()||[]).find(x=>x.id===b.closest('[data-v520]')?.dataset.v520);if(!r)return;
+ if(D.k520==='ics')agenda(r);else window.open(r.tipo==='jogar'&&r.site||r.origem[0].url,'_blank','noopener,noreferrer')});
+host.addEventListener('toggle',()=>paint());
+// o calendário avisa que terminou de carregar redesenhando a linha de situação
+new MutationObserver(()=>paint()).observe($('rs81'),{childList:true,characterData:true,subtree:true});
+{const r=render;render=function(){r.apply(this,arguments);try{paint()}catch(e){console.error('v520',e)}}}
+const A='html body.mr88 main #run81',st=document.createElement('style');st.textContent=`#run81.on520>:not(summary):not(#sg520):not(#vp520){display:none!important}.sg520{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}${A} .sg520 button{width:100%;min-height:44px;margin:0;padding:0 8px;font-size:15px}${A} .sg520 button[aria-pressed=true]{background:var(--accent);color:var(--mr-on,#fff);border-color:transparent;font-weight:700}${A} .vc520 .rcs81:first-child{margin-left:0}${A} .vc520 p{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}${A} .vc520 .rcf81 a{display:inline-block;padding:4px 0}`;document.head.append(st);
+window.V520={lista,modo,tipo,ok,paint};paint()})();
 </script></body></html>

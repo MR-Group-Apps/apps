@@ -44,6 +44,12 @@
 - Foram 97 provas, sendo 20 da base e 77 de Porto Alegre.
 - Os sites da São Silvestre, da Maratona de SP e da NYRR não permitiram a conferência automática; para essas provas valem os dados da base curada.
 
+## Torneios de vôlei
+Na aba Provas, **Corridas | Vôlei** troca a lista. Em Vôlei, **Para jogar** traz torneios com inscrição e **Para assistir**, os profissionais e as seleções. Quem tem só vôlei no perfil também vê a aba e já abre nele.
+- **Base:** `data/volei_base.json`, conferida à mão, cada torneio com a fonte (`origem`) e o dia em que foi visto (`visto`). Não há coleta automática: não achamos calendário público único com datas. A página do Circuito Sesc lista as cidades sem as datas, e o robots.txt da CBV bloqueia robôs de IA.
+- **Levar ao app:** `python tools/corridas/coletar.py --so-volei`. A previsão do tempo (duas vezes por dia) e a coleta semanal também levam os novos e tiram os que já terminaram, então basta editar a base. Antes de gerar uma versão com torneios novos, rode o workflow do tempo, para a cópia que vai junto com o app já trazê-los. Vai no mesmo `data/corridas.json`, na chave `volei`; versões antigas do app a ignoram.
+- **Só entra com data publicada.** Cidade ou ginásio não divulgado é dito em `obs`. `entrada` substitui a situação da inscrição quando a vaga vem de outra etapa.
+
 ## Todas as cidades, distância e etiquetas
 - **Municípios:** `data/municipios.json` traz os 5.571 municípios do IBGE com coordenadas (compilação MIT, ver `data/municipios.LICENSE.txt`). O coletor usa a lista para pôr latitude e longitude em cada prova. Quem envia uma prova escolhe o município nessa lista.
 - **Distância de você:** no app, a pessoa escolhe a cidade dela ou usa a localização atual, e filtra por até 50, 100, 150 ou 300 km, em linha reta. O cálculo é feito no aparelho e nada é enviado.
