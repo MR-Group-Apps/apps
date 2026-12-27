@@ -95,6 +95,28 @@ def crashed(pkg):
     return hit
 
 
+def fechado_pelo_google(pkg):
+    """O Google Play Services se reinicia pouco depois de ligar o emulador, e o Android fecha junto quem usou as fontes dele. Não é falha do app: abre de novo."""
+    if not re.search(rf'Killing \d+:{re.escape(pkg)}/.*depends on provider com\.google\.android\.gms', adb('logcat', '-d', check=False)):
+        return False
+    print(f'{pkg}: fechado pelo Android junto com o Google Play Services; abrindo de novo', flush=True)
+    launch(pkg)
+    return True
+
+
+def google_calmo():
+    """Espera o Google Play Services ficar 40 s sem reiniciar (até 3 minutos)."""
+    antes, desde, fim = None, time.time(), time.time() + 180
+    while time.time() < fim:
+        agora = adb('shell', 'pidof', 'com.google.android.gms.persistent', check=False).strip()
+        if agora != antes:
+            antes, desde = agora, time.time()
+        elif agora and time.time() - desde >= 40:
+            return
+        time.sleep(4)
+    print('o Google Play Services continuou reiniciando', flush=True)
+
+
 def diag(pkg):
     """Mostra no log do CI o que o Android registrou sobre o app (para diagnosticar falhas)."""
     log = adb('logcat', '-d', '-t', '3000', check=False)
@@ -167,6 +189,8 @@ def smoke(app):
     found = wait_for(expect, 60)
     if found is None or not alive(pkg):  # o primeiro lançamento logo após instalar às vezes é descartado pelo emulador
         diag(pkg); launch(pkg); found = wait_for(expect, 60)
+    if fechado_pelo_google(pkg):
+        found = wait_for(expect, 60)
     shot(f'{app}-1-abertura')
     if crashed(pkg):
         bad(f'{app}: o app travou ao abrir'); return
@@ -175,10 +199,15 @@ def smoke(app):
     if found is None:
         bad(f'{app}: tela inicial esperada ({expect}) não apareceu em 60 s'); return
     if app == 'hub':
-        start = next((n for n in nodes() if label(n).strip() == 'Começar'), None)
-        if start is not None:
-            tap(start)
-        if wait_for('Seus aplicativos', 20) is None:
+        for _ in range(2):
+            start = wait_for('Começar', 5)
+            if start is not None:
+                tap(start)
+            if wait_for('Seus aplicativos', 20) is not None:
+                break
+            if not fechado_pelo_google(pkg):
+                bad(f'{app}: o catálogo não abriu'); return
+        else:
             bad(f'{app}: o catálogo não abriu'); return
     if any('Armazenamento indisponível' in label(n) for n in nodes()):
         bad(f'{app}: cofre de dados indisponível'); return
@@ -1106,6 +1135,7 @@ def main():
     if not home_ready():  # nada do que viesse depois diria algo sobre o app
         shot('emulador-travado'); print('FALHA o emulador não ficou pronto: a tela inicial do Android continuou travada', flush=True)
         sys.exit(1)
+    google_calmo()
     only = os.environ.get('SMOKE_ONLY', '').strip()  # teste rápido de um app só
     if only == 'atualizar-hub':  # repete só a atualização do MR, que às vezes não fica aberto no Android 14, até achar a causa
         for i in range(12):
