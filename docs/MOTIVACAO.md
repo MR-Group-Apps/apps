@@ -16,6 +16,12 @@
   - Com 10 e com 21 dias sem abrir o app, um convite leve para voltar. Depois, silêncio até a pessoa abrir de novo.
   - Quem liga o lembrete pelo plano em 4 perguntas continua recebendo só os treinos do plano.
 
+- **Frase do dia (ciclo 510):** uma linha no alto do Início, sem notificação e sem internet. Nada sai do aparelho.
+  - Primeiro vem a frase que combina com o dia da pessoa: prova hoje, chegada nos últimos três dias, véspera, contagem (30, 14, 7 e 3 dias), primeira atividade, treino já feito, volta depois de 14 dias, descanso marcado, treino do plano, três dias seguidos, dia seguinte a um treino longo.
+  - A frase geral só aparece quando não há nada próprio a dizer. Todas passam uma vez antes de repetir. As de corrida só aparecem para quem corre.
+  - No quadro de uma data especial, a frase da data fica no lugar.
+  - Ao escrever novas: frase nossa, sem autor citado, sem peso, culpa, comparação ou "aguente a dor", e que sirva também para quem usa cadeira de rodas. Até 90 letras.
+
 ## Referências e escolhas
 | Referência | O que mostra | Como usamos |
 |---|---|---|

@@ -2054,7 +2054,7 @@ const p2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p2(d.getMonth
 const DW=['dom','seg','ter','qua','qui','sex','sáb'],dm=d=>`${DW[new Date(d+'T12:00:00').getDay()]}, ${d.slice(8,10)}/${d.slice(5,7)}`;
 // ---------- abas ----------
 const TABS={inicio:['Início','home'],provas:['Provas','flag'],treinos:['Treinos','run'],voce:['Você','user']};
-const TR=['a69strip','gd91','fc97','pr85h','chal78','loc112'],VC=['w73','mm86h'],TOP=['upd98','atlas-greet','summary','rit89','dia94','rec108','hoje90','ini115','mis122','sem370','cv156','ano141','mais122','ig410','tm470'];
+const TR=['a69strip','gd91','fc97','pr85h','chal78','loc112'],VC=['w73','mm86h'],TOP=['fd510','upd98','atlas-greet','summary','rit89','dia94','rec108','hoje90','ini115','mis122','sem370','cv156','ano141','mais122','ig410','tm470'];
 let tab='inicio';const pos={};
 const run=()=>MOD84.show('run'),pv=()=>MOD84.provas();
 function tabOf(e){const m=document.querySelector('main');if(!m||!m.contains(e)||e===m)return null;const a=e.closest('#act64');if(a){if(e===a)return tab==='provas'?'inicio':tab;let k=e;while(k.parentElement!==a)k=k.parentElement;return TR.includes(k.id)?'treinos':VC.includes(k.id)||k.classList.contains('x84')?'voce':k.id==='cal84'?'provas':'inicio'}
@@ -6210,6 +6210,72 @@ const reveillon=()=>agora().faixa?.tema==='anonovo';
 const traje=a=>!a||!reveillon()||['time','quimono','foto'].includes(a.cima)?a:{...a,ccima:'branco',cbaixo:'branco'};
 function moldura(x,W,H){if(!reveillon())return;x.save();const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffd866');g.addColorStop(.5,'#fff3c4');g.addColorStop(1,'#f2b632');x.strokeStyle=g;x.fillStyle=g;x.lineWidth=10;x.strokeRect(22,22,W-44,H-44);for(const [a,b] of [[22,22],[W-22,22],[22,H-22],[W-22,H-22]]){const r=34;x.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,k=i%2?r*.3:r;x.lineTo(a+Math.cos(q)*k*.8,b+Math.sin(q)*k*.8)}x.closePath();x.fill()}x.restore()}
 window.DT380={traje,moldura,agora,pinta,fixas,pascoa,TE,CI,opcao:()=>`<h3>Temas de datas</h3><div class="sg89"><button type="button" data-dt380="on" aria-pressed="${!P.off}">Ligados</button><button type="button" data-dt380="off" aria-pressed="${P.off}">Desligados</button></div>`,ano:()=>at?.ano&&!!document.querySelector('#dt380 [data-dt380=ano]')};pinta()})();
+// Ciclo 510 — frase do dia: uma linha no alto do Início. Primeiro vem a que combina com o dia da pessoa; a geral só aparece quando não há nada próprio a dizer.
+// • Frases nossas, sem autor citado. Não falam de peso, culpa, ritmo dos outros nem de aguentar dor. C são as de corrida: só para quem corre.
+// • Muda à meia-noite e quando a pessoa registra um treino. No quadro de uma data especial (Ciclo 380), a frase da data vale mais. Nada sai do aparelho nem vira notificação.
+(()=>{'use strict';const X=window.A64;if(!X||!window.R89||!window.NAV90)return;const $=id=>document.getElementById(id);
+const G=['Cada pessoa tem a sua linha de chegada.','O seu ritmo é o ritmo certo para hoje.','Quem começou devagar também começou.','Ninguém nasce pronto. O caminho prepara.','Pequeno também conta.','Dez minutos hoje valem mais que uma hora que ficou para depois.','O melhor treino é o que cabe no seu dia.','Você não precisa de um dia perfeito. Precisa só de um começo.','Faça por você. Isso já é motivo de sobra.','O difícil de ontem vira o aquecimento de amanhã.',
+'Seu corpo é a sua casa. Cuide dela com carinho.','Um dia de cada vez também leva longe.','Compare-se só com quem você era quando começou.','A sua história é sua. O tempo dela também.','Progresso nem sempre aparece no relógio.','Há dias de voar e dias de só ir. Os dois contam.','Constância é voltar, e não acertar sempre.','Se hoje for pouco, que seja um pouco seu.','Movimento também é descanso para a cabeça.','O primeiro minuto é o mais difícil. Depois, você já está indo.',
+'Que hoje sobre um tempinho só para você.','Você já fez coisas que um dia pareceram impossíveis.','Celebre o que o seu corpo consegue hoje.','Recomeçar também é avançar.','Mudar de plano não é desistir.','Seu esforço conta mesmo quando ninguém vê.','Boas histórias começam em dias comuns.','Leveza também é força.','Uma coisa de cada vez, do seu jeito.','O caminho fica mais bonito quando a gente olha em volta.',
+'Convide alguém. Em boa companhia, o tempo passa diferente.','Respire fundo. Hoje é um bom dia para ir com calma.','Quem se move por prazer volta amanhã.','Não precisa ser rápido para ser importante.','Toda conquista grande já foi uma pequena repetida.','Você conhece o seu corpo melhor do que ninguém. Escute.','O que você faz hoje, você de amanhã agradece.','Coragem às vezes é só abrir a porta e ir.','Vá do jeito que der. O jeito que der já é muito.','Orgulhe-se do caminho, e não só da chegada.',
+'Sua meta é sua. Não precisa caber na de ninguém.','Um treino não define você. Nem o bom, nem o ruim.','Tem conquista que não cabe em medalha.','Hoje pode ser simples. Simples funciona.','Todo mundo que você admira já foi iniciante.','Quando faltar vontade, combine só cinco minutos.','O corpo aprende. A cabeça também.','Tudo bem parar para olhar o céu.','Faça as pazes com o seu tempo.','A alegria também é um bom resultado.',
+'Você está construindo algo, mesmo nos dias em que não parece.','Gentileza com você também é treino.','Um dia difícil não apaga os dias bons.','Vá até onde fizer bem.','Tem espaço para todo mundo na largada.','O mais bonito da chegada é tudo o que veio antes.'];
+const C=['Não importa o tempo. Você chegou.','A corrida muda vidas. A sua também conta.','Cruzar a linha de chegada é uma conquista em qualquer tempo.','Correr é um encontro com você.','Quem corre devagar corre.','Caminhar um trecho faz parte. A corrida continua sendo sua.','Cada quilômetro guarda uma história.','A rua é de todo mundo. Inclusive sua.','Do primeiro ao último lugar, todos correm a mesma distância.','A medalha é de quem chega. O tempo é detalhe.',
+'Correr não resolve tudo, mas ajuda a pensar melhor.','O quilômetro mais importante é o que você corre hoje.','Toda maratona já foi uma volta no quarteirão.','Tem corrida que é treino, e tem corrida que é abraço.','Corra pela vista, pelo vento, pelo silêncio. Corra por você.','Você não corre contra ninguém. Você corre com todo mundo.','Quem larga já venceu a parte mais difícil.','O último a chegar e o primeiro cruzaram a mesma linha.','Cada corredor carrega um motivo. O seu é o bastante.','Uma boa corrida termina com vontade de voltar.',
+'O aplauso na chegada é igual para todos.','Seu primeiro quilômetro e o seu milésimo valem a mesma alegria.','Entre a largada e a chegada, cabe uma vida inteira.','Corra no ritmo de quem quer correr por muitos anos.'];
+const D={
+ prova:['Hoje é o seu dia. Largue com calma e aproveite cada quilômetro.','Chegou a hora. Você já fez a parte mais longa.','Hoje, a chegada é a conquista. O tempo é detalhe.'],
+ chegou:['Você cruzou a linha. Aproveite essa conquista.','Você largou, seguiu e chegou. Guarde esse momento.','Essa chegada é sua, em qualquer tempo.'],
+ vespera:['O treino já está feito. Amanhã é dia de aproveitar.','Separe tudo hoje e durma sem pressa. Amanhã é a sua festa.'],
+ perto:['Faltam {n} dias para a sua prova. Confie no que você já fez.','Faltam {n} dias para a sua prova. Agora é cuidar de você.','Faltam {n} dias. A linha de chegada já sabe que você vem.'],
+ estreia:['Sua primeira atividade está registrada. Que bom ter você aqui.'],
+ estreiaC:['Sua primeira corrida está registrada. Isso ninguém tira de você.'],
+ estreiaO:['Ontem você começou. O mais difícil já foi.'],
+ estreiaOC:['Ontem foi a sua primeira corrida aqui. Isso ninguém tira de você.'],
+ volta:['Que bom te ver de novo. Vamos no seu ritmo.','Você voltou, e isso já é muito.','Nada se perdeu. Recomece leve, sem compensar.','Quinze minutos bastam para voltar.'],
+ feito:['Treino de hoje feito. Agora é aproveitar o resto do dia.','Você foi. É isso que fica.','Hoje você cuidou de você.','Feito é feito. Orgulhe-se.','Mais um para a sua história.','Agora é água, comida boa e descanso.'],
+ puxado:['Ontem foi puxado. Hoje o seu corpo agradece a calma.','Depois de um dia longo, ir leve também é treinar.','Ontem você foi longe. Hoje pode ser perto.'],
+ descanso:['Descansar também faz parte da corrida.','É no descanso que o corpo aprende o treino.','Hoje o treino é não treinar.','Sem culpa: descanso também é plano.'],
+ descansoN:['Descansar também faz parte do treino.','É no descanso que o corpo aprende o treino.','Hoje o treino é não treinar.','Sem culpa: descanso também é plano.'],
+ tres:['Três dias seguidos. Hoje o descanso é merecido.','Você veio três dias seguidos. Que tal um dia de calma?'],
+ plano:['Hoje tem treino do seu plano. Vá no seu ritmo.','Hoje é dia de treino. Comece leve e deixe o corpo acordar.','Seu plano espera por você hoje, na hora que der.','Dia de treino. Um bom aquecimento já é meio caminho.'],
+ longo:['Hoje é dia de treino longo. Sem pressa, com paciência.','No treino longo, a pressa atrapalha. Vá no ritmo de conversar.']};
+const dias=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5),soma=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const corre=()=>{try{return MOD84.show('run')}catch{return true}};
+// o que o dia tem de próprio, do mais marcante ao mais comum
+function dia(t){const by={};for(const a of R89.calc().L)(by[a.d]=by[a.d]||[]).push(a);const K=Object.keys(by).filter(d=>d<=t).sort(),hoje=!!by[t],R=window.RUN81,cr=corre(),ult=K.filter(d=>d<t).pop(),sum=d=>(by[d]||[]).reduce((s,a)=>s+a.min,0),ru=d=>(by[d]||[]).some(a=>a.sp==='run');
+ if(cr&&R){const L=R.myList(state).map(x=>({x,n:dias(t,x.data)}));
+  if(L.some(({x,n})=>n<=0&&n>=-3&&!DIA94.D(x.id).nf&&DIA94.ran(x)))return 'chegou';
+  const P=L.filter(({x,n})=>n>=0).sort((a,b)=>a.n-b.n)[0];
+  if(P?.n===0&&!hoje)return 'prova';if(P?.n===1)return 'vespera';if(P&&!hoje&&[3,7,14,30].includes(P.n))return ['perto',P.n]}
+ if(K.length===1&&hoje)return ru(t)?'estreiaC':'estreia';
+ if(hoje)return 'feito';
+ if(K.length===1&&ult===soma(t,-1))return ru(ult)?'estreiaOC':'estreiaO';
+ // depois de um mês parado, alterna com as gerais, para não repetir as mesmas quatro
+ if(ult&&dias(ult,t)>=14&&(dias(ult,t)<=30||num(t)%2))return 'volta';
+ const sossego=cr?'descanso':'descansoN';
+ if(state.eng89?.d?.[t]==='rest')return sossego;
+ let ps=null;try{ps=window.WO69?.planState(state)}catch{}
+ const tr=ps?.all?.find(x=>x.date===t&&!x.done&&!x.skip);
+ if(tr)return /long/i.test(tr.name)?'longo':'plano';
+ if([1,2,3].every(i=>by[soma(t,-i)]))return 'tres';
+ if(sum(soma(t,-1))>=75)return 'puxado';
+ // com plano, os dias sem treino alternam entre o descanso e as gerais
+ if(ps?.next&&num(t)%2)return sossego;
+ return ''}
+const num=t=>Math.floor(Date.parse(t+'T12:00:00Z')/864e5);
+function frase(t=today()){const n=num(t),k=dia(t),[c,v]=Array.isArray(k)?k:[k];if(c){const L=D[c];return L[n%L.length].replace('{n}',v)}
+ // passo de 37: percorre a lista inteira antes de repetir
+ const L=corre()?[...G,...C]:G;return L[n*37%L.length]}
+function pinta(){const m=document.querySelector('main');let p=$('fd510');if(!m||!MOD84.prof()||$('dt380')){p?.remove();return}
+ if(!p){p=document.createElement('p');p.id='fd510'}const f=frase();if(p.textContent!==f)p.textContent=f;
+ const a=$('prof84'),alvo=a?.parentElement===m?a:null;if(alvo?alvo.nextElementSibling!==p:m.firstElementChild!==p)alvo?alvo.after(p):m.prepend(p)}
+const seguro=()=>{try{pinta()}catch(e){console.error('fd510',e)}};
+{const r=render;render=function(){r();seguro()}}
+// o quadro da data entra e sai por conta própria, sem passar pelo render
+if(window.DT380)new MutationObserver(seguro).observe(document.querySelector('main'),{childList:true});
+const st=document.createElement('style');st.textContent=`#fd510{display:none}html body.nav90[data-t=inicio] main>#fd510{display:block!important}body.nav90[data-t=inicio]:not([data-g=hoje]) main>#fd510{display:none!important}html body.mr88 #fd510{margin:2px 4px 14px;font-size:18px;line-height:1.35;font-weight:600;color:var(--mr-text);overflow-wrap:break-word;text-wrap:balance}@media print{#fd510{display:none!important}}`;document.head.append(st);
+window.FD510={frase,dia,G,C,D,pinta};seguro()})();
 // Ciclo 234 — novidades: depois de atualizar, um quadro diz em frases curtas o que mudou. Aparece uma vez por versão; quem pulou versões vê todas.
 // Cada versão publicada ganha uma entrada em L (a mais nova primeiro). Só entra aqui o que a pessoa percebe ao usar.
 (function(){const X=window.A64;if(!X||!window.NAV90)return;const $=id=>document.getElementById(id),K='atlas.nov234';
