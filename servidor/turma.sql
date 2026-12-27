@@ -66,6 +66,16 @@ create table if not exists turma.denuncias(
   unique (publicacao, quem));
 create table if not exists turma.tentativas(conta uuid not null, em timestamptz not null default now());
 create index if not exists tentativas_conta on turma.tentativas(conta, em);
+-- Mensagens de "Problema ou sugestão": sem conta e sem ligação com a Turma. "ref" vem do app e evita gravar duas vezes a mesma tentativa.
+create table if not exists turma.mensagens(
+  ref uuid primary key,
+  tipo text not null check (tipo in ('problema','ideia','duvida')),
+  texto text not null check (char_length(texto) between 1 and 1500),
+  contato text not null default '' check (char_length(contato) <= 80),
+  aparelho text not null default '' check (char_length(aparelho) <= 300),
+  lida boolean not null default false,
+  criado timestamptz not null default now());
+create index if not exists mensagens_criado on turma.mensagens(criado);
 
 -- As políticas de linha ficam ligadas e vazias: mesmo que alguém publique o esquema por engano, nada aparece.
 do $$ declare t record; begin
@@ -381,6 +391,20 @@ declare v uuid := turma.eu(); begin
     where m.grupo = tm_semana.grupo and m.ranking and not turma.bloqueado(v, p.id)) x), '[]'::jsonb);
 end $$;
 
+-- ---------- mensagens para o responsável pelo app ----------
+-- No máximo 300 por dia, somando todo mundo, para ninguém encher o banco. Somem depois de 1 ano, conforme o uso.
+create or replace function public.tm_mensagem(ref uuid, tipo text, texto text, contato text default '', aparelho text default '') returns void
+language plpgsql security definer set search_path = '' as $$
+declare t text := left(btrim(regexp_replace(coalesce(texto, ''), '[\u0001-\u0009\u000b-\u001f\u007f]+', ' ', 'g'), E' \n'), 1500); begin
+  if ref is null or tipo is null or tipo not in ('problema','ideia','duvida') then raise exception 'tipo'; end if;
+  if t = '' then raise exception 'vazia'; end if;
+  delete from turma.mensagens m where m.criado < now() - interval '1 year';
+  if exists (select 1 from turma.mensagens m where m.ref = tm_mensagem.ref) then return; end if;
+  if (select count(*) from turma.mensagens m where m.criado > now() - interval '1 day') >= 300 then raise exception 'limite_dia'; end if;
+  insert into turma.mensagens(ref, tipo, texto, contato, aparelho)
+    values (tm_mensagem.ref, tm_mensagem.tipo, t, turma.limpo(contato, 80), turma.limpo(aparelho, 300)) on conflict do nothing;
+end $$;
+
 -- ---------- quem pode chamar ----------
 revoke all on all tables in schema turma from public, anon, authenticated;
 revoke all on all functions in schema turma from public, anon, authenticated;
@@ -390,4 +414,6 @@ do $$ declare f record; begin
     execute format('grant execute on function %s to authenticated', f.nome);
   end loop;
 end $$;
+-- a única função aberta a quem não tem conta: só grava, nunca lê
+grant execute on function public.tm_mensagem(uuid, text, text, text, text) to anon;
 notify pgrst, 'reload schema';

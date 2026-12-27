@@ -40,7 +40,7 @@ def regras(B):
     for t in ('pessoas', 'publicacoes', 'denuncias'):
         nega('permission denied', lambda: B.sql(f'set role authenticated; select * from turma.{t};'), f'acesso: a tabela {t} não abre direto')
     nega('permission denied', lambda: B.sql("set role authenticated; select turma.resumo('a');"), 'acesso: função interna não abre')
-    check(B.sql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname like 'tm\\_%' and (has_function_privilege('anon',p.oid,'execute') or not prosecdef or not 'search_path=\"\"'=any(proconfig))") == '0', 'acesso: toda função tem dono, caminho fixo e nega visitante')
+    check(B.sql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname like 'tm\\_%' and ((has_function_privilege('anon',p.oid,'execute') and proname<>'tm_mensagem') or not prosecdef or not 'search_path=\"\"'=any(proconfig))") == '0', 'acesso: toda função tem dono, caminho fixo e nega visitante, menos a de mensagens')
     # grupo e convite
     g = R('ana', 'tm_grupo', nome='  Amigos \n do Parque ')
     G = R('ana', 'tm_estado')['grupos'][0]
@@ -135,6 +135,23 @@ def regras(B):
     for i in range(4):
         R('eva', 'tm_grupo', nome=f'G{i}')
     nega('limite_grupos', lambda: R('eva', 'tm_grupo', nome='G5'), 'limite: 5 grupos por pessoa')
+
+    # mensagens de "Problema ou sugestão": qualquer um grava, ninguém lê pela API
+    M = lambda ref, **a: B.rpc(None, 'tm_mensagem', papel='anon', ref=ref, **{'tipo': 'ideia', 'texto': 'Oi', **a})
+    r1 = '11111111-1111-4111-8111-111111111111'
+    for _ in range(2):
+        M(r1, texto=' Linha 1\nLinha\t2 ', contato='a@b.c\n', aparelho='App: x')
+    check(B.sql("select count(*)||max(texto)||max(contato) from turma.mensagens") == '1Linha 1\nLinha 2a@b.c', 'mensagem: grava sem conta, e repetir a tentativa não duplica')
+    nega('permission denied', lambda: B.sql('set role anon; select * from turma.mensagens;'), 'mensagem: ninguém lê pela API')
+    nega('vazia', lambda: M('22222222-2222-4222-8222-222222222222', texto=' \n '), 'mensagem: vazia não passa')
+    nega('tipo', lambda: M('22222222-2222-4222-8222-222222222222', tipo='outro'), 'mensagem: tipo desconhecido não passa')
+    M('33333333-3333-4333-8333-333333333333', texto='a' * 5000)
+    check(B.sql('select max(char_length(texto)) from turma.mensagens') == '1500', 'mensagem: texto longo é cortado')
+    B.sql("update turma.mensagens set criado = now() - interval '400 days'; insert into turma.mensagens(ref, tipo, texto) select gen_random_uuid(), 'ideia', 'x' from generate_series(1, 299);")
+    M('44444444-4444-4444-8444-444444444444')
+    check(B.sql('select count(*) from turma.mensagens') == '300', 'mensagem: as de mais de 1 ano somem')
+    nega('limite_dia', lambda: M('55555555-5555-4555-8555-555555555555'), 'mensagem: no máximo 300 por dia')
+    B.sql('delete from turma.mensagens')
 
 
 B = Banco()
