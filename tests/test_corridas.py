@@ -196,6 +196,16 @@ nova = [{'id': 'a', 'data': '2026-12-24'}, {'id': 'b', 'data': '2026-12-25'}]
 C.leva_tempo([{'id': 'a', 'data': '2026-12-24', 'tempo': antigo}, {'id': 'b', 'data': '2026-12-24', 'tempo': antigo}], nova)
 ok(nova[0].get('tempo') == antigo and 'tempo' not in nova[1], 'tempo: a coleta semanal não apaga a previsão; prova que mudou de data perde a antiga')
 
+# torneios de vôlei conferidos à mão (data/volei_base.json)
+d = {'corridas': []}
+n = C.volei(d, dt.date(2026, 12, 27))
+total = len(json.loads(C.VOLEI.read_text(encoding='utf-8'))['torneios'])
+ok(n == len(d['volei']) == total and {r['tipo'] for r in d['volei']} == {'jogar', 'assistir'} and d['corridas'] == [], 'vôlei: todos os torneios entram, sem se misturar às corridas')
+ok(all(r['origem'] and r['visto'] for r in d['volei']), 'vôlei: todo torneio tem a fonte e o dia em que foi visto')
+ok(next(r for r in d['volei'] if r.get('cidade') == 'Pelotas')['lat'] < -31, 'vôlei: a cidade ganha a posição, para a distância')
+C.volei(d, dt.date(2027, 1, 10))
+ok(any(r.get('fim') == '2027-01-10' for r in d['volei']) and not any((r.get('fim') or r['data']) < '2027-01-10' for r in d['volei']), 'vôlei: o torneio fica até o último dia e depois sai')
+
 # clima típico do mês e relevo da cidade (tools/corridas/lugar.py)
 import lugar as G
 b = {'m': {'RS': {'X': [[10] * 6 + [8] + [10] * 5, [14] * 12, [20] * 12, [49, 50, 130] + [100] * 9, 1.4]}, 'AC': {'Y': [[1] * 12, [2] * 12, [3] * 12, [0] * 12, 4.0]}}}
