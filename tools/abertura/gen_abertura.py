@@ -227,7 +227,11 @@ TURMA = [P_('male', (0, 0, 1), 0, 1.72, (.02, .42, .85), idade='old', cabelo=5, 
          P_('female', (.7, 0, .3), 2, 1.66, (.32, .16, .95), peso=.85, magro=0, forca=.3, corte='preso', camisa='manga', comp=.9, tenis=ROSA),
          P_('male', (0, .9, .1), 5, 1.36, (.02, .42, .85), idade='child', corte='volumoso', camisa='manga', comp=.6, tenis=(1, .35, .02), magro=.2),
          P_('female', (.8, 0, .2), 3, 1.30, (.95, .7, .05), idade='child', corte='preso', camisa='manga', comp=.6, tenis=ROSA, magro=.2),
-         P_('male', (0, 0, 1), 0, 1.28, LIMA, idade='child', cabelo=3, corte='curto', camisa='manga', comp=.6, tenis=(.1, .8, 1), magro=.2, bone=(.75, .03, .05))]
+         P_('male', (0, 0, 1), 0, 1.28, LIMA, idade='child', cabelo=3, corte='curto', camisa='manga', comp=.6, tenis=(.1, .8, 1), magro=.2, bone=(.75, .03, .05)),
+         P_('female', (.9, 0, .1), 3, 1.62, (.95, .7, .05), idade='old', cabelo=5, corte='preso', comp=.7, tenis=(.9, .9, .9), magro=.3),
+         P_('male', (0, 1, 0), 5, 1.68, (.03, .45, .2), idade='old', cabelo=5, corte='curto', bone=(.9, .9, .9), comp=.6, tenis=(.1, .8, 1), magro=.5),
+         P_('female', (0, .1, .9), 1, 1.33, ROSA, idade='child', cabelo=2, corte='preso', camisa='manga', comp=.6, tenis=(.65, 1, .05), magro=.2),
+         P_('male', (1, 0, 0), 4, 1.31, (.32, .16, .95), idade='child', corte='raspado', camisa='manga', comp=.6, tenis=(.9, .9, .9), magro=.3)]
 
 
 class Dupla:
@@ -445,24 +449,27 @@ def podio(b):
 # ---- mosaico: um pódio por categoria, cada um renderizado no seu quadro e montado por monta() ----
 def _par(i):
     a, g = [(GUIADA, GUIA), (dict(sexo='male', etnia=(0, .2, .8), pele=5, corte='curto', altura=1.77, magro=.6, tenis=(.65, 1, .05), oculos=True), dict(sexo='female', etnia=(0, 0, 1), pele=0, cabelo=3, corte='preso', altura=1.68, magro=.6, tenis=ROSA)),
-            (dict(sexo='male', etnia=(1, 0, 0), pele=4, corte='raspado', altura=1.75, magro=.7, tenis=(1, .35, .02), oculos=True), dict(sexo='male', etnia=(0, 0, 1), pele=1, cabelo=1, corte='curto', altura=1.79, magro=.5, tenis=(.9, .9, .9)))][i]
-    return [(a, [(.75, .03, .05), (.02, .42, .85), LIMA][i]), (g, (.95, .62, .03))]
+            (dict(sexo='male', etnia=(1, 0, 0), pele=4, corte='raspado', altura=1.75, magro=.7, tenis=(1, .35, .02), oculos=True), dict(sexo='male', etnia=(0, 0, 1), pele=1, cabelo=1, corte='curto', altura=1.79, magro=.5, tenis=(.9, .9, .9))),
+            (dict(sexo='female', etnia=(.8, 0, .2), pele=3, corte='preso', altura=1.65, magro=.5, tenis=ROSA, oculos=True), dict(sexo='female', etnia=(0, .8, .2), pele=5, corte='preso', altura=1.66, magro=.5, tenis=(.1, .8, 1))),
+            (dict(sexo='male', etnia=(0, 0, 1), pele=0, cabelo=5, idade='old', corte='curto', altura=1.73, magro=.4, tenis=(.1, .8, 1), oculos=True), dict(sexo='male', etnia=(.6, 0, .4), pele=2, corte='curto', altura=1.78, magro=.5, tenis=(.65, 1, .05)))][i]
+    return [(a, [(.75, .03, .05), (.02, .42, .85), LIMA, (.32, .16, .95), ROSA][i]), (g, (.95, .62, .03))]
 
 
-CADS = [(CAD, CCOR), (dict(CAD, sexo='female', etnia=(0, 0, 1), pele=1, cabelo=3, corte='preso', barba=0, altura=1.64, bone=(1, .08, .37), camisa='regata'), LIMA), (dict(CAD, etnia=(1, 0, 0), pele=4, barba=0, bone=(.03, .03, .05)), (1, .28, .02))]
-QUADROS = {  # nome: (posição e tamanho no vídeo de 540 x 1170, cor do fundo, quem sobe em cada degrau, largura e altura dos degraus, largura da vista)
-    'GERAL': ((6, 212, 528, 392), ROXO, [[(h, c)] for h, c in zip(H, HC)], .75, [1.05, .80, .60, .42, .28], 5.35),
-    '60+': ((6, 610, 261, 236), (.02, .20, .55), [[TURMA[1]], [TURMA[2]], [TURMA[0]]], .85, [.62, .42, .26], 3.7),
-    'KIDS': ((273, 610, 261, 236), (.62, .22, .01), [[TURMA[6]], [TURMA[5]], [TURMA[7]]], .75, [.55, .36, .22], 3.3),
-    'CADEIRANTES': ((6, 852, 261, 236), (.55, .02, .17), [[c] for c in CADS], 1.12, [.55, .34, .18], 3.75),
-    'DEFICIÊNCIA VISUAL': ((273, 852, 261, 236), (.01, .26, .22), [_par(i) for i in range(3)], 1.24, [.55, .36, .20], 4.05)}
+CADS = [(CAD, CCOR), (dict(CAD, sexo='female', etnia=(0, 0, 1), pele=1, cabelo=3, corte='preso', barba=0, altura=1.64, bone=(1, .08, .37), camisa='regata'), LIMA), (dict(CAD, etnia=(1, 0, 0), pele=4, barba=0, bone=(.03, .03, .05)), (1, .28, .02)),
+        (dict(CAD, etnia=(0, 1, 0), pele=5, barba=0, bone=(.65, 1, .05), camisa='regata'), (.32, .16, .95)), (dict(CAD, sexo='female', etnia=(.9, 0, .1), pele=3, corte='preso', barba=0, altura=1.62, bone=(.95, .7, .05)), ROSA)]
+QUADROS = {  # nome: (posição e tamanho no vídeo de 540 x 1170, cor do fundo, quem sobe em cada degrau, largura e altura dos degraus, altura da vista em metros)
+    'GERAL': ((6, 178, 528, 252), ROXO, [[(h, c)] for h, c in zip(H, HC)], .80, [.90, .68, .52, .36, .24], 3.75),
+    '60+': ((6, 436, 261, 208), (.02, .20, .55), [[TURMA[i]] for i in (1, 2, 0, 8, 9)], .74, [.58, .44, .33, .23, .15], 3.24),
+    'KIDS': ((273, 436, 261, 208), (.62, .22, .01), [[TURMA[i]] for i in (6, 5, 7, 10, 11)], .68, [.52, .40, .30, .21, .14], 2.92),
+    'CADEIRANTES': ((6, 650, 528, 222), (.55, .02, .17), [[c] for c in CADS], 1.16, [.55, .42, .31, .21, .13], 3.3),
+    'DEFICIÊNCIA VISUAL': ((6, 878, 528, 222), (.01, .26, .22), [_par(i) for i in range(5)], 1.26, [.55, .42, .31, .21, .13], 3.28)}
 
 
 def categoria(b, nome):
     (_, _, tw, th), fundo, gente, W, alt, vista = QUADROS[nome]; cad, dupla = nome == 'CADEIRANTES', nome == 'DEFICIÊNCIA VISUAL'
     ceu(**CEU); caixa('palco', 0, 1, -.1, 12, 9, .1, liso('palco', tuple(.25 * v for v in fundo), .35))
     im = faixa('f' + str(len(nome)), 1300, 860, fundo, [('logo', 220 + 430 * (c % 3) - (215 if l % 2 else 0), 90 + 170 * l, 250, tuple(min(1, v + .22) for v in fundo), tuple(min(1, v + .3) for v in fundo)) for l in range(5) for c in range(4)])
-    quadro('fundo', im, 7.4, 4.9, (0, 2.4, 0)); n = len(gente); mets = [OURO, PRATA, BRONZE, (.62, .66, .74), (.62, .66, .74)]; xs = [0, -W * 1.01, W * 1.01, -W * 2.02, W * 2.02]; L = []
+    [quadro('fundo', im, 7.4, 4.9, (x, 2.4, 0)) for x in (-7.4, 0, 7.4)]; n = len(gente); mets = [OURO, PRATA, BRONZE, (.62, .66, .74), (.62, .66, .74)]; xs = [0, -W * 1.01, W * 1.01, -W * 2.02, W * 2.02]; L = []
     for i, g in enumerate(gente):
         prof = 1.9 if cad else .95; caixa('degrau', xs[i], .1 - (.3 if cad else 0), 0, W, prof, alt[i], liso('degrau', (.88, .87, .92), .35), canto=.015)
         pl = Image.new('RGB', (300, 300), S(LIMA if i == 0 else fundo)); ImageDraw.Draw(pl).text((150, 142), str(i + 1), font=fonte(250), fill=S(NOITE if i == 0 else (1, 1, 1)), anchor='mm'); t = min(.62, alt[i] * .86)
@@ -470,11 +477,11 @@ def categoria(b, nome):
         for j, (h, c) in enumerate(g):
             guia = dupla and j == 1; p = G.Pessoa(b, **{**h, 'numero': 1, 'semente': 60 + i + 5 * j, 'sorriso': .95, 'medalha': mets[i]}); q = dict(p=p, x=xs[i] + ((-.29, .29)[j] if dupla else 0), z=alt[i], i=i, j=j, guia=guia)
             q['o'] = pessoa('p', p, de_pessoa(mats_num('GUIA' if guia else [27, 142, 305, 418, 586][i] + j)), c)
-            if cad: q['c'] = Cadeira((LIMA, ROSA, (.32, .16, .95))[i], (LIMA, ROSA, LILAS)[i])
+            if cad: q['c'] = Cadeira((LIMA, ROSA, (.32, .16, .95), (.02, .42, .85), (.9, .9, .9))[i], (LIMA, ROSA, LILAS, (.1, .8, 1), OURO)[i])
             if not guia: q['t'] = trofeu(m, liso('base', (.012, .010, .014), .25), [1.1, .95, .88, .8, .8][i] * (.8 if nome == 'KIDS' else 1))
             L.append(q)
-    conf = Confete(220, lambda r: (r.uniform(-2.6, 2.6), r.uniform(-1.4, 1.8), r.uniform(2.5, 6)), lambda r: (r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1.5, .5)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 12, -.6)
-    asp = tw / th; alvo = {'GERAL': 1.50, 'KIDS': .98, '60+': 1.15, 'CADEIRANTES': 1.05, 'DEFICIÊNCIA VISUAL': 1.20}[nome]; dist = 8.; cam = camera((0, -dist, alvo + .75), (0, 0, alvo), 36 * dist / (vista / asp))
+    conf = Confete(220, lambda r: (r.uniform(-1.6, 1.6) * vista * tw / th / 3, r.uniform(-1.4, 1.8), r.uniform(2.5, 6)), lambda r: (r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1.5, .5)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 12, -.6)
+    alvo = vista / 2 - .42; dist = 8.; cam = camera((0, -dist, alvo + .75), (0, 0, alvo), 36 * dist / vista)
     a0 = dict(cxl=2, jol=2, tol=0, cxr=-1, jor=3, tor=0, inc=0, pel=0, cab=-4, punho=.85, voo=0, abl=4, abr=4)
 
     def em(t):
@@ -503,8 +510,8 @@ def monta(quadros):
     for y in range(T.height): d.line((0, y, T.width, y), fill=tuple(int(a + (b - a) * y / T.height) for a, b in zip((74, 28, 150), (20, 4, 52))))
     for nome, im in quadros.items():
         x, y, w, h = (round(v * k) for v in QUADROS[nome][0]); m = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 28 * k, fill=255)
-        T.paste(im.convert('RGB').resize((w, h), Image.LANCZOS), (x, y), m.resize((w, h))); f = fonte(round((25 if nome == 'GERAL' else 19) * k)); tw = d.textlength(nome, font=f)
-        a = round((34 if nome == 'GERAL' else 26) * k); cx, cy = x + w / 2, y + h - 6 * k - a / 2
+        T.paste(im.convert('RGB').resize((w, h), Image.LANCZOS), (x, y), m.resize((w, h))); f = fonte(round(19 * k)); tw = d.textlength(nome, font=f)
+        a = round(26 * k); cx, cy = x + 20 * k + tw / 2, y + 8 * k + a / 2
         d.rounded_rectangle((cx - tw / 2 - 12 * k, cy - a / 2, cx + tw / 2 + 12 * k, cy + a / 2), a / 2, fill=S(LIMA)); d.text((cx, cy), nome, font=f, fill=S(NOITE), anchor='mm')
     return T
 
