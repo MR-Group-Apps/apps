@@ -213,7 +213,7 @@ def rola(q, z, andou, fase, forca=1.):
     X = q['p'].pose(G.tocando(q['p'], fase, forca), raiz=(q['x'], 0, z)); move(q['o'], X); q['c'].move(q['x'], z, andou)
 
 
-# atleta com baixa visão, de óculos escuros, e guia: lado a lado, com a passada espelhada e a cordinha entre as mãos de dentro
+# atleta com deficiência visual, de óculos escuros, e guia: lado a lado, com a passada espelhada e a cordinha entre as mãos de dentro
 GUIADA = dict(sexo='female', etnia=(.1, 0, .9), pele=1, cabelo=2, corte='preso', altura=1.68, magro=.6, tenis=(.1, .8, 1), oculos=True, numero=1, semente=81)
 GUIA = dict(sexo='male', etnia=(.7, 0, .3), pele=3, corte='curto', altura=1.77, magro=.6, forca=.5, tenis=(1, .35, .02), numero=1, semente=82)
 
@@ -455,11 +455,11 @@ QUADROS = {  # nome: (posição e tamanho no vídeo de 540 x 1170, cor do fundo,
     '60+': ((6, 610, 261, 236), (.02, .20, .55), [[TURMA[1]], [TURMA[2]], [TURMA[0]]], .85, [.62, .42, .26], 3.7),
     'KIDS': ((273, 610, 261, 236), (.62, .22, .01), [[TURMA[6]], [TURMA[5]], [TURMA[7]]], .75, [.55, .36, .22], 3.3),
     'CADEIRANTES': ((6, 852, 261, 236), (.55, .02, .17), [[c] for c in CADS], 1.12, [.55, .34, .18], 3.75),
-    'BAIXA VISÃO': ((273, 852, 261, 236), (.01, .26, .22), [_par(i) for i in range(3)], 1.24, [.55, .36, .20], 4.05)}
+    'DEFICIÊNCIA VISUAL': ((273, 852, 261, 236), (.01, .26, .22), [_par(i) for i in range(3)], 1.24, [.55, .36, .20], 4.05)}
 
 
 def categoria(b, nome):
-    (_, _, tw, th), fundo, gente, W, alt, vista = QUADROS[nome]; cad, dupla = nome == 'CADEIRANTES', nome == 'BAIXA VISÃO'
+    (_, _, tw, th), fundo, gente, W, alt, vista = QUADROS[nome]; cad, dupla = nome == 'CADEIRANTES', nome == 'DEFICIÊNCIA VISUAL'
     ceu(**CEU); caixa('palco', 0, 1, -.1, 12, 9, .1, liso('palco', tuple(.25 * v for v in fundo), .35))
     im = faixa('f' + str(len(nome)), 1300, 860, fundo, [('logo', 220 + 430 * (c % 3) - (215 if l % 2 else 0), 90 + 170 * l, 250, tuple(min(1, v + .22) for v in fundo), tuple(min(1, v + .3) for v in fundo)) for l in range(5) for c in range(4)])
     quadro('fundo', im, 7.4, 4.9, (0, 2.4, 0)); n = len(gente); mets = [OURO, PRATA, BRONZE, (.62, .66, .74), (.62, .66, .74)]; xs = [0, -W * 1.01, W * 1.01, -W * 2.02, W * 2.02]; L = []
@@ -474,7 +474,7 @@ def categoria(b, nome):
             if not guia: q['t'] = trofeu(m, liso('base', (.012, .010, .014), .25), [1.1, .95, .88, .8, .8][i] * (.8 if nome == 'KIDS' else 1))
             L.append(q)
     conf = Confete(220, lambda r: (r.uniform(-2.6, 2.6), r.uniform(-1.4, 1.8), r.uniform(2.5, 6)), lambda r: (r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1.5, .5)), [LIMA, ROSA, LILAS, (1, 1, 1), OURO], 12, -.6)
-    asp = tw / th; alvo = {'GERAL': 1.50, 'KIDS': .98, '60+': 1.15, 'CADEIRANTES': 1.05, 'BAIXA VISÃO': 1.20}[nome]; dist = 8.; cam = camera((0, -dist, alvo + .75), (0, 0, alvo), 36 * dist / (vista / asp))
+    asp = tw / th; alvo = {'GERAL': 1.50, 'KIDS': .98, '60+': 1.15, 'CADEIRANTES': 1.05, 'DEFICIÊNCIA VISUAL': 1.20}[nome]; dist = 8.; cam = camera((0, -dist, alvo + .75), (0, 0, alvo), 36 * dist / (vista / asp))
     a0 = dict(cxl=2, jol=2, tol=0, cxr=-1, jor=3, tor=0, inc=0, pel=0, cab=-4, punho=.85, voo=0, abl=4, abr=4)
 
     def em(t):
