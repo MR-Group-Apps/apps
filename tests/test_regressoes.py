@@ -9541,6 +9541,9 @@ def avatar_inclusivo(b):
     check(r == [True] * 5, f'avatar inclusivo: a roda gira, o pedal vira handbike, e bengala e braço aparecem {r}')
     r = p.evaluate("""()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g'),Z=AV360.boneco(g,{apoio:'guia'},false,'São Silvestre');let longe=0;for(let i=0;i<20;i++){Z.anda(i/12,1);const n=g.lastChild.getAttribute('d').match(/-?[\\d.]+/g).map(Number);longe=Math.max(longe,Math.hypot(n[0]-n[4],n[1]-n[5]))}return [g.querySelectorAll('[data-z=c2]').length,[...g.querySelectorAll('text')].map(t=>t.textContent).join('|'),Math.round(longe)]}""")
     check(r[0] == 2 and r[1] == 'Guia|São|Silvestre' and r[2] < 170, f'avatar inclusivo: o guia corre junto, com a corda curta {r}')
+    r = p.evaluate("""()=>{const M=1/111320,L=[];for(let i=0;i<=300;i++)L.push([-29.68+Math.sin(i/300*6.283)*400*M,-53.8+Math.cos(i/300*6.283)*400*M,Date.now()-864e5+i*3000,50]);const a=A64.buildAct(L,{sport:'run',name:'Volta',src:'gps'});
+      const b=sp=>!!ZP350.bt({...a,sport:sp});const antes=[b('wheel'),b('hand'),b('run')];mutate(s=>{s.av360=AV360.limpa({})});return [antes,[b('wheel'),b('hand')],AV360.noEsporte('wheel').apoio,AV360.noEsporte('run').apoio]}""")
+    check(r == [[False, False, True], [True, True], 'cadeira', 'nada'], f'avatar inclusivo: atividade em cadeira ou handbike anima o avatar na cadeira {r}')
     p.evaluate("()=>{mutate(s=>{s.av360=AV360.limpa({})});AV360.abre()}")
     for k in ('corpo][data-v=maior', 'altura][data-v=baixa', 'braco][data-v=protese', 'apoio][data-v=cadeira', 'cx][data-k=apoio][data-v=limao'):
         p.click(f'#av360d [data-c={k}]')
