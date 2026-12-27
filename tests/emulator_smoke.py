@@ -315,12 +315,12 @@ def walk(first, count):
         time.sleep(1)
 
 
-def tap_visible(match, tries=9):
-    """Rola a tela até o botão ficar na área visível e toca nele."""
+def tap_visible(match, tries=9, qualquer=False):
+    """Rola a tela até o botão ficar na área visível e toca nele. qualquer=True aceita o que não é botão, como o título de uma parte recolhida."""
     for _ in range(tries):
         for n in nodes():
             # um botão de ligar e desligar (aria-pressed) chega ao Android como ToggleButton
-            if n.get('class') in ('android.widget.Button', 'android.widget.ToggleButton') and match(label(n).strip()):
+            if (qualquer or n.get('class') in ('android.widget.Button', 'android.widget.ToggleButton')) and match(label(n).strip()):
                 _, top, _, end = map(int, re.findall(r'\d+', n.get('bounds')))
                 # o botão da barra de baixo é fixo: está sempre visível, mesmo perto da borda
                 if end - top > 40 and top > 250 and (end < 2150 or label(n).strip() == 'Gravar atividade'):
@@ -548,6 +548,9 @@ def report_problem():
     shot('saude-8-relatar'); print('prévia do relato:', re.findall(r'(?:App|Android|Aparelho|Aba aberta): [^\n]{1,60}', text)[:5], want, flush=True)
     if missing:
         bad(f'saude: prévia do relato incompleta, falta {missing}'); return
+    # o botão Enviar manda ao servidor de verdade: o teste nunca toca nele, só abre as outras formas
+    if not tap_visible(lambda t: t == 'Enviar de outro jeito', qualquer=True):
+        shot('saude-8-sem-outro-jeito'); bad('saude: "Enviar de outro jeito" não apareceu'); return
     if not tap_visible(lambda t: t == 'Enviar por outro aplicativo'):
         shot('saude-8-sem-enviar'); bad('saude: não deu para tocar em "Enviar por outro aplicativo"'); return
     top = ''
