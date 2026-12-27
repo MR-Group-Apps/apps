@@ -121,7 +121,7 @@ def main():
     d = json.loads(f.read_text(encoding='utf-8'))
     n, erros = juntar(d['corridas'], hoje, agora)
     lugares(d['corridas'])
-    volei(d)  # torneios de vôlei: os novos entram e os que terminaram saem, duas vezes por dia
+    volei(d, hoje)  # torneios de vôlei: os novos entram e os que terminaram saem, duas vezes por dia
     for r in d['corridas']:
         situacao(r, hoje)
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
