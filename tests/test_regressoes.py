@@ -808,17 +808,18 @@ def abertura(b):
     check(True, 'abertura: some sozinha e dá lugar ao app')
     p.reload(wait_until='domcontentloaded')
     check(not p.evaluate("!!document.getElementById('ab95')"), 'abertura: não repete ao recarregar')
-    # inteira na primeira vez de cada versão; depois, só o final
+    # inteira na primeira vez de cada versão; depois, uma cena por vez e o final
     inicio = '''()=>new Promise(r=>{const f=()=>{const v=document.querySelector('#ab95.vai95 video');v&&v.currentTime>0?r(v.currentTime):requestAnimationFrame(f)};f()})'''
-    for nome, ini, curta in (('na mesma versão, só o final', '', True), ('em versão nova, inteira de novo', "localStorage.setItem('atlas.abertura.vista','antiga')", False)):
+    for nome, ini, de, ate in (('começa pela largada', '', .3, 1), ('na vez seguinte, pela torcida', '', 1.9, 2.6), ('depois, pelos esportes', '', 3.6, 4.3), ('depois, pela chegada', '', 5.8, 6.5), ('e volta à largada', '', .3, 1),
+                               ('em versão nova, inteira de novo', "localStorage.setItem('atlas.abertura.vista','antiga')", 0, .3)):
         p.evaluate('sessionStorage.clear()')
         c.add_init_script(ini)  # antes do app, que troca o localStorage pelo cofre
         p.reload(wait_until='commit')
         t = p.evaluate(inicio)
-        check(t >= 8.7 if curta else t < 3, f'abertura: {nome} ({t:.1f} s)')
-        if curta:
-            until(p, "!document.getElementById('ab95')", 5)
-            check(p.evaluate('window.__pod') == 1, 'abertura: a versão curta mostra os pódios e o logo')
+        check(de <= t < ate, f'abertura: {nome} ({t:.1f} s)')
+        if not ini:
+            until(p, "!document.getElementById('ab95')", 7)
+            check(p.evaluate('window.__pod') == 1, 'abertura: a versão curta termina nos pódios, com o logo')
     c.close()
     c = b.new_context(reduced_motion='no-preference')
     p = c.new_page()
@@ -875,6 +876,13 @@ def som_abertura(b):
             until(p, 'window.__fim')
         n = p.evaluate('__s.length')
         check(n > 15 if toca else n == 0, f'som da abertura: {"toca" if toca else "mudo"} {nome} ({n})')
+        for vez in range(4) if toca and not ini else ():  # a versão curta também tem som, da cena até os pódios
+            p.evaluate('sessionStorage.clear()')
+            p.reload(wait_until='commit')
+            until(p, "document.querySelector('#ab95.tro95')")
+            antes = p.evaluate('__s.length')
+            until(p, "!document.getElementById('ab95')", 7)
+            check(antes > 3 and p.evaluate('__s.length') >= antes + 5, f'som da abertura: a versão curta tem som na cena e nos pódios ({vez + 1}: {antes}, {p.evaluate("__s.length")})')
         c.close()
     c = b.new_context(reduced_motion='no-preference')
     c.add_init_script(espia + "sessionStorage.setItem('tour170','1');")

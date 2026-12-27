@@ -4,8 +4,8 @@ Uso (Python da versão pedida pelo bpy):
   python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA [--quadros 0:312] [--largura 540] [--amostras 12]
   python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --categoria todas   (os esportes e os pódios, antes ou depois das cenas)
   python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --montar   (junta os dois mosaicos)
-  ffmpeg -framerate 30 -i SAIDA/%03d.png -vf eq=saturation=1.2:contrast=1.04 -c:v libvpx-vp9 -b:v 0 -crf 47 -cpu-used 2 -row-mt 1 -tile-columns 1 -auto-alt-ref 1 -lag-in-frames 25 -force_key_frames 8,8.8 -pix_fmt yuv420p web/abertura.webm
-O tempo de cada cena precisa bater com o som, em web/saude.html (abertura95): tiro em TIRO, chegada em TC e mosaico em T2. A versão curta começa em 8,8 s, que precisa ser quadro-chave."""
+  ffmpeg -framerate 30 -i SAIDA/%03d.png -vf eq=saturation=1.2:contrast=1.04 -c:v libvpx-vp9 -b:v 0 -crf 47 -cpu-used 2 -row-mt 1 -tile-columns 1 -auto-alt-ref 1 -lag-in-frames 25 -force_key_frames 1.9,3.6,5.8,8 -pix_fmt yuv420p web/abertura.webm
+O tempo de cada cena precisa bater com o som, em web/saude.html (abertura95): tiro em TIRO, chegada em TC e mosaico em T2. A versão curta começa em T1, TE ou TF e salta para T2: os quatro precisam ser quadros-chave."""
 import argparse, base64, io, math, re, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
