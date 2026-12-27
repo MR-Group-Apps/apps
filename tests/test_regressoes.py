@@ -803,7 +803,7 @@ def abertura(b):
     p.goto(B + SAUDE, wait_until='commit')
     until(p, "document.querySelector('#ab95 video')")
     check(p.evaluate("document.getElementById('ab95').getAttribute('aria-hidden')==='true'"), 'abertura: a corrida aparece e o leitor de tela não a anuncia')
-    until(p, "document.querySelector('#atlas-overlay h1')&&!document.getElementById('ab95')", 14)
+    until(p, "document.querySelector('#atlas-overlay h1')&&!document.getElementById('ab95')", 17)
     check(p.evaluate('window.__pod') == 1, 'abertura: o vídeo toca até o mosaico de pódios, e o logo aparece')
     check(True, 'abertura: some sozinha e dá lugar ao app')
     p.reload(wait_until='domcontentloaded')
@@ -815,7 +815,7 @@ def abertura(b):
         c.add_init_script(ini)  # antes do app, que troca o localStorage pelo cofre
         p.reload(wait_until='commit')
         t = p.evaluate(inicio)
-        check(t >= 6.5 if curta else t < 3, f'abertura: {nome} ({t:.1f} s)')
+        check(t >= 8.7 if curta else t < 3, f'abertura: {nome} ({t:.1f} s)')
         if curta:
             until(p, "!document.getElementById('ab95')", 5)
             check(p.evaluate('window.__pod') == 1, 'abertura: a versão curta mostra os pódios e o logo')
@@ -870,7 +870,7 @@ def som_abertura(b):
         p = c.new_page()
         p.goto(B + SAUDE, wait_until='commit')
         until(p, "document.getElementById('ab95')")
-        until(p, "!document.getElementById('ab95')", 14)
+        until(p, "!document.getElementById('ab95')", 17)
         if toca:
             until(p, 'window.__fim')
         n = p.evaluate('__s.length')
@@ -897,7 +897,7 @@ def som_abertura(b):
     p.evaluate("sessionStorage.clear()")
     p.reload(wait_until='commit')
     until(p, "document.getElementById('ab95')")
-    until(p, "!document.getElementById('ab95')", 14)
+    until(p, "!document.getElementById('ab95')", 17)
     check(p.evaluate('__s.length') == 0, 'som da abertura: desligado, a próxima abertura fica muda')
     c.close()
     java = (ROOT / 'app/src/main/java/ia/mrgroup/shell/MainActivity.java').read_text(encoding='utf-8')

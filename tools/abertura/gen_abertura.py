@@ -1,11 +1,11 @@
-"""Vídeo da abertura do RUN by MR (Ciclos 490 e 491): largada com todos, torcida, chegada com o objetivo de cada um e mosaico de pódios, em 3D, com tudo gerado aqui.
+"""Vídeo da abertura do RUN by MR (Ciclos 490 e 491): largada com todos, torcida, os outros esportes do app, chegada com o objetivo de cada um e mosaico de pódios, em 3D, com tudo gerado aqui.
 Uso (Python da versão pedida pelo bpy):
   pip install bpy numpy scipy pillow shapely fonttools brotli; pip download --no-deps anny==0.6.2; descompactar
-  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA [--quadros 0:246] [--largura 540] [--amostras 12]
-  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --categoria todas   (os pódios, antes ou depois das cenas)
-  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --montar   (junta os pódios nos quadros do mosaico)
-  ffmpeg -framerate 30 -i SAIDA/%03d.png -vf eq=saturation=1.2:contrast=1.04 -c:v libvpx-vp9 -b:v 0 -crf 47 -cpu-used 2 -row-mt 1 -tile-columns 1 -auto-alt-ref 1 -lag-in-frames 25 -force_key_frames 5.8,6.6 -pix_fmt yuv420p web/abertura.webm
-O tempo de cada cena precisa bater com o som, em web/saude.html (abertura95): tiro em TIRO, chegada em TC e mosaico em T2. A versão curta começa em 6,6 s, que precisa ser quadro-chave."""
+  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA [--quadros 0:312] [--largura 540] [--amostras 12]
+  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --categoria todas   (os esportes e os pódios, antes ou depois das cenas)
+  python tools/abertura/gen_abertura.py PASTA/anny/data/mpfb2 SAIDA --montar   (junta os dois mosaicos)
+  ffmpeg -framerate 30 -i SAIDA/%03d.png -vf eq=saturation=1.2:contrast=1.04 -c:v libvpx-vp9 -b:v 0 -crf 47 -cpu-used 2 -row-mt 1 -tile-columns 1 -auto-alt-ref 1 -lag-in-frames 25 -force_key_frames 8,8.8 -pix_fmt yuv420p web/abertura.webm
+O tempo de cada cena precisa bater com o som, em web/saude.html (abertura95): tiro em TIRO, chegada em TC e mosaico em T2. A versão curta começa em 8,8 s, que precisa ser quadro-chave."""
 import argparse, base64, io, math, re, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -13,12 +13,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import gente as G
 from cena import *
+from esportes import *
 
 ap = argparse.ArgumentParser()
-ap.add_argument('pasta'); ap.add_argument('saida'); ap.add_argument('--quadros', default='0:246'); ap.add_argument('--largura', type=int, default=540); ap.add_argument('--amostras', type=int, default=12); ap.add_argument('--categoria'); ap.add_argument('--montar', action='store_true')
+ap.add_argument('pasta'); ap.add_argument('saida'); ap.add_argument('--quadros', default='0:312'); ap.add_argument('--largura', type=int, default=540); ap.add_argument('--amostras', type=int, default=12); ap.add_argument('--categoria'); ap.add_argument('--montar', action='store_true')
 A = ap.parse_args()
 SAI = Path(A.saida); SAI.mkdir(parents=True, exist_ok=True)
-FPS, TIRO, T1, TF, TC, T2, FIM = 30, .75, 1.9, 3.6, 4.3, 5.8, 8.2  # tiro, torcida, chegada, linha cruzada, mosaico e fim
+FPS, TIRO, T1, TE, TF, TC, T2, FIM = 30, .75, 1.9, 3.6, 5.8, 6.5, 8., 10.4  # tiro, torcida, esportes, chegada, linha cruzada, mosaico e fim
 LIMA, ROSA, ROXO, LILAS, NOITE = (.65, 1, .05), (1, .08, .37), (.15, .02, .48), (.47, .33, 1), (.012, .002, .06)
 OURO, PRATA, BRONZE = (1, .62, .13), (.78, .80, .84), (.72, .30, .11)
 S = lambda c: tuple(int(255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)) for v in c)
@@ -413,7 +414,7 @@ def torcida(b):
             else: a.update(brl=(.55, .55, .55), anl=(.12, .97, .18), brr=(-.55, .55, .55), anr=(-.12, .97, .18), ombl=14, ombr=14)
             g = -1.35 if q['k'] else q['g']; move(q['o'], q['p'].pose(a, raiz=(q['x'], .12, -q['y']), giro=g))
             if 's' in q: h = (q['p'].mao('l') + q['p'].mao('r')) / 2; q['s'].location = (h[0] - .05, -h[2] - .06, h[1] - .06)
-        pub(t); k = float(G.sm(0, TF - T1, t)); mira(cam, (.35 + .5 * k, -6.0 + .5 * k, 1.8), (4.28, 1, 1.62))
+        pub(t); k = float(G.sm(0, TE - T1, t)); mira(cam, (.35 + .5 * k, -6.0 + .5 * k, 1.8), (4.28, 1, 1.62))
     return em
 
 
@@ -529,33 +530,168 @@ def categoria(b, nome):
     return em
 
 
-def monta(quadros, t=9.):
+# ---- os outros esportes do app: um quadro para cada, montados como os pódios ----
+ESPORTES = {  # nome: (posição e tamanho no vídeo, altura da vista em metros, altura do centro da vista, distância e altura da câmera)
+    'FUTEBOL': ((6, 6, 528, 225), 2.75, 1.05, 9., 1.5),
+    'VÔLEI': ((6, 237, 261, 230), 3.1, 1.62, 9., 1.7),
+    'TÊNIS': ((273, 237, 261, 230), 2.35, 1.0, 8., 1.5),
+    'PEDAL': ((6, 473, 528, 225), 2.15, .92, 8., 1.5),
+    'NATAÇÃO': ((6, 704, 261, 230), 1.9, .12, 6., 2.6),
+    'TRILHA': ((273, 704, 261, 230), 2.35, 1.0, 8., 1.3),
+    'LUTAS': ((6, 940, 261, 224), 2.25, 1.0, 8., 1.4),
+    'MUSCULAÇÃO': ((273, 940, 261, 224), 2.6, 1.18, 8., 1.4)}
+ALFA = dict(cxl=2, jol=2, tol=0, cxr=-1, jor=3, tor=0, inc=0, pel=0, cab=0, punho=.5, voo=0, abl=6, abr=6)
+
+
+def esporte(b, nome):
+    _, vista, centro, dist, alto = ESPORTES[nome]; ceu(**CEU); mt = [de_pessoa(mats_num(n)) for n in (10, 7, 23)]
+    gen = lambda h, c, i=0, **k: (lambda p: (p, pessoa('e', p, mt[i], c)))(G.Pessoa(b, **{**h, 'numero': 1, 'semente': 200 + i, 'sorriso': .8, **k}))
+    chao = lambda cor, r=.8: caixa('chao', 0, 30, -.2, 160, 100, .2, liso('chao', cor, r)); fx = lambda x, y, w, d: caixa('faixa', x, y, 0, w, d, .004, liso('tinta', (.85, .85, .85), .6))
+    cam = camera((0, -dist, alto), (0, 0, centro), 36 * dist / vista)
+
+    def mata(y, n, x=9., sem=5, esc=(.8, 1.2), copa_=-1.6):
+        copa, tr, r = arvore(), liso('tronco', (.10, .065, .04), .9), np.random.default_rng(sem)
+        for i in range(n):
+            q, w, e = (i + .5) / n * 2 * x - x + r.uniform(-.5, .5), y + r.uniform(0, 4), r.uniform(*esc); tubo('tronco', [(q, w, 0), (q, w, (6 + copa_) * e)], .11, tr); obj('copa', copa, (q, w, copa_ * e), r.uniform(0, 6), 1.35 * e)
+
+    def parede(cor, y=2.6):
+        caixa('parede', 0, y, 0, 14, .1, 7, liso('parede', cor, .7))
+        for q in (-4.2, 0, 4.2): quadro('fundo', faixa('fe' + nome[:2], 900, 600, cor, [('logo', 210 + 480 * (c % 2) - (240 if l % 2 else 0), 80 + 150 * l, 260, tuple(min(1, v + .16) for v in cor), tuple(min(1, v + .22) for v in cor)) for l in range(4) for c in range(3)]), 4.2, 2.8, (q, y - .06, .4))
+
+    if nome == 'FUTEBOL':
+        chao((.055, .19, .03)); [caixa('listra', x, 30, 0, 1.4, 80, .003, liso('grama', (.085, .26, .045), .85)) for x in np.arange(-8.4, 9, 2.8)]; mata(15, 19, 15, copa_=-3.9); fx(0, 2.2, 30, .1); br = liso('trave', (.9, .9, .9), .4); re = liso('rede', (.8, .8, .8), .7)
+        T = lambda *q: tubo('trave', q, .05, br); T((2.55, 2.0, 0), (2.55, 2.0, 2.0)); T((2.95, -1.0, 0), (2.95, -1.0, 2.0)); T((2.55, 2.0, 2.0), (2.95, -1.0, 2.0))
+        for k in np.linspace(0, 1, 13): tubo('rede', [(2.55 + .4 * k, 2 - 3 * k, 2.), (3.4 + .4 * k, 2 - 3 * k, 1.6), (3.6 + .4 * k, 2 - 3 * k, 0)], .006, re)
+        for z in np.linspace(.1, 1.6, 7): tubo('rede', [(3.4 + (1.6 - z) * .12, 2, z), (3.8 + (1.6 - z) * .12, -1, z)], .006, re)
+        (a, ao), (c, co), (d, do) = gen(TURMA[6][0], LIMA, 0, altura=1.42), gen(H[2], ROSA, 1), gen(H[4], (1, .45, .02), 2); bo = bola(.115, 'futebol')
+
+        def em(t):
+            u = t - .55; f = min(0, u); x = -1.0 + 1.9 * f; v = G.vetores(G.correndo(.30 + f / .62, .8)); k = float(G.sm(-.22, -.04, u) * (1 - G.sm(.35, .7, u))); s = float(G.sm(-.12, .10, u))
+            chute = {**v, 'cxl': -8, 'jol': 14, 'tol': 6, 'cxr': -38 + 105 * s, 'jor': 85 - 72 * s, 'tor': 14 - 24 * s, 'inc': 4, 'brl': (.62, -.35, .55 - .9 * s), 'anl': (.75, -.05, .45), 'brr': (-.62, -.45, -.5 + .9 * s), 'anr': (-.7, -.25, .3), 'tor': 10, 'voo': 0}
+            move(ao, a.pose(G.mistura(v, chute, k), raiz=(x, 0, .3), giro=1.25)); move(co, c.pose(G.correndo(.1 + t / .7, .85), raiz=(-2.75 + .75 * t, 0, -.9), giro=1.3))
+            q = float(G.sm(.15, .5, u)); br = lambda x: ((x * (.75 - .45 * q), -.2 - .25 * q, .5 + .3 * q), (x * (.4 - .62 * q), .5 - .45 * q, .55 + .4 * q)); (bl_, al), (bd, ad) = br(1), br(-1)
+            move(do, d.pose({**ALFA, 'cxl': 22, 'jol': 40, 'tol': 18, 'cxr': 16, 'jor': 40, 'tor': 0, 'abl': 16, 'abr': 16, 'inc': 16 - 6 * q, 'punho': .1, 'brl': bl_, 'anl': al, 'brr': bd, 'anr': ad}, raiz=(2.2, 0, -.35), giro=-1.2))
+            w = min(.66, max(0, u)); poe(bo, (-.62 + 3.6 * w + (.5 * f if u < 0 else 0), .115 + 2.7 * w - 1.9 * w * w, .34 - .5 * w)); bo.rotation_euler = (0, 9 * t, 0)
+    elif nome == 'VÔLEI':
+        chao((.62, .42, .20), .95); caixa('mar', 0, 40, 0, 200, 40, .06, No('mar', Base_Color=(.01, .22, .36, 1), Roughness=.15).m); fita, re = liso('fita', (.95, .75, .02), .5), liso('rede', (.02, .02, .03), .7); lim = (-.35, .25)
+        for z in (1.93, 1.13): caixa('fita', 0, 0, z, 8, .02, .06, fita)
+        for x in np.arange(-3, 3, .1): tubo('rede', [(x, 0, 1.18), (x, 0, 1.94)], .004, re)
+        for z in np.arange(1.23, 1.93, .1): tubo('rede', [(-3, 0, z), (3, 0, z)], .004, re)
+        (a, ao), (c, co) = gen(H[3], (1, .28, .02), 0, bone=None), gen(H[0], (.02, .42, .85), 1); bo = bola(.115, 'volei')
+
+        def em(t):
+            u = (t - .6) / .42; j = max(0, 1 - u * u); s = float(G.sm(-.35, .1, u)); p = dict(ALFA, cxl=-18 * j + 6, jol=62 * j + 8, tol=0, cxr=-6, jor=40 * j + 12, tor=26 - 40 * s, inc=-8 + 18 * s, cab=-14, brl=(.55, .75 - .9 * s, .4), anl=(.2, .95 - .9 * s, .3), brr=(-.45, .85, -.55 + 1. * s), anr=(-.1, .75, -.7 + 1.1 * s), ombr=22, punho=.05)
+            move(ao, a.pose({**p, 'voo': .80 * j}, raiz=(-.38, 0, -.75))); v = max(0, (t - .6)); k = min(0, t - .6)
+            poe(bo, (-.50 + 1.1 * k - .35 * v, 2.62 - 3.2 * k * k - .6 * k - .9 * v, -.42 + 3.4 * v))
+            b2 = max(0, 1 - ((t - .72) / .42) ** 2); move(co, c.pose(dict(ALFA, cxl=10, jol=25 + 10 * b2, tol=5, cxr=6, jor=30 + 10 * b2, brl=(.22, .95, .2), anl=(.05, .97, .12), brr=(-.22, .95, .2), anr=(-.05, .97, .12), ombl=24, ombr=24, inc=2, cab=-10, punho=.05, voo=.42 * b2), raiz=(.62, 0, .55), giro=math.pi - .35))
+    elif nome == 'TÊNIS':
+        chao((.02, .16, .42), .75); caixa('fora', 0, 8, 0, 40, 12.6, .003, liso('fora', (.05, .26, .16), .8)); fx(0, 1.6, 30, .07); fx(-1.5, -10, .06, 23); mata(13, 13, 11, 6, copa_=-3.7); re, br = liso('rede', (.03, .03, .035), .7), liso('fita', (.9, .9, .9), .5); N = 1.42
+        for z in np.arange(.08, .86, .09): tubo('rede', [(N, -4, z), (N, 4, z)], .005, re)
+        for y in np.arange(-4, 4, .11): tubo('rede', [(N, y, 0), (N, y, .88)], .004, re)
+        caixa('fita', N, 0, .86, .03, 8, .06, br); (a, ao) = gen(dict(H[1], comp=.7), ROSA, 0); cd, rq, bo = CadeiraQuadra(LIMA), Raquete(LIMA), bola(.045, 'tenis'); se = dict(cxl=80, jol=92, tol=10, cxr=80, jor=92, abl=4, abr=4, pe=0)
+
+        def em(t):
+            u = t - .7; s = float(G.sm(-.28, .16, u)); g = .72; x = -.45 + .16 * t; q = math.radians(-115 + 170 * s); m = {'r': np.array([-.12 + .46 * math.sin(q) * (1 if q < 0 else .55), .34 + .34 * s ** 2, .10 + .48 * math.cos(q)]), 'l': np.array([.40, .10, .12]) * (1 - .5 * s) + np.array([.34, .42, .20]) * .5 * s}
+            move(ao, posa(a, {**se, 'inc': 12, 'tor': -34 + 62 * s, 'cab': -4, 'olha': 14 - 20 * s}, (x, cd.Q, .1), g, m, None, (.7, -.7, -.3))); cd.move(x, .1, g, .16 * t); h = a.mao('r'); k = a.base.i['lowerarm_r']; d = UN(h - a.leva(a.tm[k])) * .55 + np.array([-.1, .62, .1]) * (1 - s) + np.array([.35, .30, .35]) * s; rq.poe(h, UN(d), np.array([math.sin(g + .2), 0, math.cos(g + .2)]))
+            c = np.array([.46, 1.40, .50]); w = u; poe(bo, c + (np.array([-3.0, -.9, .1]) * w - [0, 1.8 * w * w, 0] if w < 0 else np.array([3.3, 1.0, -.6]) * w - [0, 1.3 * w * w, 0]))
+    elif nome == 'PEDAL':
+        chao((.07, .20, .04)); caixa('pista', 0, 0, 0, 160, 5.2, .012, liso('asfalto', (.055, .055, .06), .85)); mov = [caixa('traco', x, .95, .012, 1.3, .10, .004, liso('tinta', (.85, .85, .85), .6)) for x in np.arange(-14, 15, 2.6)]; mata(9, 19, 15, copa_=-3.9); r = np.random.default_rng(4)
+        (a, ao), (c, co) = gen(dict(H[1], bone=ROSA, capacete=True, comp=.7), ROSA, 0), gen(dict(CAD, bone=(.65, 1, .05), cabelo=0), LIMA, 1); bi, hb = Bicicleta((.02, .42, .85)), Handbike((1, .28, .02)); (d, do) = gen(dict(H[2], bone=(.9, .9, .9), capacete=True), (.32, .16, .95), 2); b2 = Bicicleta((.9, .9, .9))
+
+        def em(t):
+            v = 5.2 * t; g = 1.12
+            for i, o in enumerate(mov): o.location.x = (i * 2.6 - v) % 28.6 - 14.3
+            for p, o, q, x, z, f in ((a, ao, bi, -1.75 + .22 * t, -.35, .1), (d, do, b2, -.10 + .05 * t, -1.35, .55)):
+                y, fr = q.SELIM; move(o, posa(p, dict(inc=66, cab=-16, abl=2, abr=2, ponta=8, pe=0), (x + fr * math.sin(g), y, z + fr * math.cos(g)), g, q.maos(), q.pes(f + t * 1.4), (.5, -.8, -.2))); q.move(x, z, g, v)
+            x, z = .72 + .18 * t, .35; move(co, posa(c, dict(inc=-22, cab=18, cxl=78, jol=4, tol=-70, cxr=78, jor=4, tor=0, abl=5, abr=5), (x, hb.Q, z), g, hb.maos(t * 1.5), None, (.9, -.5, -.1))); hb.move(x, z, g, v)
+    elif nome == 'NATAÇÃO':
+        ag = No('agua', Base_Color=(.005, .30, .48, 1), Roughness=.06, Coat_Weight=.4); w = ag.n('TexNoise', Scale=3.2, Detail=3.); tc = ag.n('TexCoord'); mp = ag.n('Mapping'); ag.l(tc.outputs['Object'], mp.inputs[0]); ag.l(mp.outputs[0], w.inputs['Vector']); ag.relevo(w.outputs[0], .75, .10); caixa('agua', 0, 10, -.2, 60, 60, .2, ag.m)
+        cs = [liso('r1', (.9, .04, .03), .4), liso('r2', (.92, .92, .92), .4)]
+        for x in (-1.05, .0, 1.05):
+            for i, y in enumerate(np.arange(-3, 14, .16)): torno('raia', [(.01, -.07), (.055, -.06), (.06, 0), (.055, .06), (.01, .07)], cs[i // 4 % 2], (x, y, .02), 14, 1., (math.pi / 2, 0, 0))
+        esp = liso('espuma', (.93, .97, 1), .9); (a, ao), (c, co) = gen(dict(H[3], bone=ROSA, capacete=True, oculos=True, tenis=(.50, .27, .17)), (.03, .03, .10), 0), gen(dict(TURMA[2][0], bone=LIMA, capacete=True, oculos=True, tenis=(.13, .06, .03)), (.02, .10, .45), 1); r = np.random.default_rng(6); G0 = [(obj('gota', malha('gota', *ovo(1, 1, 1, 8, 6), [esp])), r.uniform(-1, 1, 3), r.random(), i % 2) for i in range(150)]
+
+        def nado(p, o, x, z, f):
+            m = {}
+            for l, s, q in (('l', 1, f % 1), ('r', -1, (f + .5) % 1)):
+                th = 2 * math.pi * q; m['br' + l] = (s * (.30 + .15 * max(0, math.sin(th))), math.sin(th) * .95 - .02, math.cos(th)); th -= .55 * max(0, math.sin(th)) if math.cos(th) < 0 else -.35 * max(0, math.sin(th)); m['an' + l] = (s * .10, math.sin(th) * .8 - .1, math.cos(th) + .25)
+            k = math.sin(f * 12 * math.pi); X = posa(p, dict(inc=84, cxl=-86 + 9 * k, jol=8 - 6 * k, tol=-60, cxr=-86 - 9 * k, jor=8 + 6 * k, tor=0, cab=-52, punho=.12, tomba=0, ombl=14, ombr=14, **m), (x, -.03, z)); move(o, X)
+
+        def em(t):
+            mp.inputs[1].default_value = (0, .5 * t, .35 * t); nado(a, ao, -.52, -.5 + 1.0 * t, .12 + t * .95); nado(c, co, .55, -1.25 + .9 * t, .55 + t * .9)
+            for o, q, f, i in G0:
+                u = (f + t * 1.7) % 1; zx, zz = ((-.52, -.5 + t) if i == 0 else (.55, -1.25 + .9 * t)); fr = -.95 if f < .6 else .62; o.location = (zx + q[0] * (.18 + .15 * u), -(zz + fr + q[2] * .15), .02 + (.16 + .14 * abs(q[1])) * 4 * u * (1 - u)); o.scale = (.0085 * (1.4 - u),) * 3
+    elif nome == 'TRILHA':
+        chao((.09, .20, .05), .95); r = np.random.default_rng(12); terra = liso('terra', (.30, .17, .08), .95); V = [(s * (.95 + .12 * math.sin(y * 1.3 + s)) + .9 * math.sin(y * .16) * (y > 0) * min(1, y / 4), y, .006) for y in np.linspace(-6, 30, 60) for s in (-1, 1)]; obj('trilha', malha('trilha', V, [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(59)], [terra]))
+        for x, y, h, w, c in ((-14, 60, 17, 20, (.13, .22, .24)), (10, 66, 23, 26, (.17, .25, .30)), (30, 60, 14, 18, (.12, .22, .20)), (-34, 70, 20, 22, (.16, .25, .28))): torno('monte', [(w, 0), (w * .62, h * .35), (w * .3, h * .72), (w * .1, h * .95), (.05, h)], liso('monte', c, 1.), (x, y, 0), 9, 1., x)
+        mata(12, 9, 11, 3, copa_=-3.6); mata(6, 2, 5., 8, (.7, .8), -3.4); pd = liso('pedra', (.34, .32, .30), .9)
+        for i in range(26): o = obj('pedra', malha('pedra', *(lambda V, F: (V * r.uniform(.75, 1.2, (len(V), 1)), F))(*ovo(1, .7, 1, 9, 6)), [pd]), (r.choice((-1, 1)) * r.uniform(1.0, 3.2), r.uniform(-1.6, 7), .02), 0, r.uniform(.05, .17))
+        P = [(*gen(dict(TURMA[1][0], bone=(.9, .85, .7), comp=.95), ROSA, 0, numero=None), -.42, .0, .1), (*gen(dict(TURMA[2][0], comp=.95), (.02, .42, .85), 1, numero=None), .42, -.75, .55)]; aco = No('aco', Base_Color=(.75, .76, .8, 1), Metallic=1., Roughness=.3).m; B = []
+        for i, q in enumerate(P):
+            m = Peca((LIMA, (1, .28, .02))[i]); k = caixa('mochila', 0, .20, -.02, .32, .19, .50, m.q, 0, .06); k.parent = m.p; k = caixa('bolso', 0, .32, .02, .22, .08, .22, m.preto, 0, .03); k.parent = m.p; [m.t([(s * .11, .46, -.10), (s * .115, .50, .02), (s * .12, .40, .125), (s * .13, .22, .13), (s * .15, .06, .02)], .016, m.preto) for s in (-1, 1)]; B.append((m, [tubo('bastao', [(0, 0, 0), (0, 0, -1)], .010, aco) for _ in 'lr']))
+
+        def em(t):
+            from mathutils import Vector
+            for (p, o, x, z, f), (m, bs) in zip(P, B):
+                f = f + t / 1.05; a = G.correndo(f, .52); c = math.cos(2 * math.pi * (f - .92)); a.update(inc=9, voo=0, cab=-4, brl=8 - 18 * c, brr=8 + 18 * c, anl=72 - 14 * c, anr=72 + 14 * c, fel=4, fer=4, bal=16, bar=16, jol=a['jol'] * .62, jor=a['jor'] * .62); zz = z + .85 * t
+                move(o, p.pose(a, raiz=(x, 0, zz))); k = p.base.i['spine_02']; q = p.leva(p.tm[k]); poe(m.p, (q[0], q[1] - .06, q[2])); m.p.rotation_euler = (math.radians(9), 0, 0)
+                for l, e in zip('lr', bs):
+                    h = p.mao(l); pe = np.array([h[0] * 1.0 + (.08 if l == 'l' else -.08), 0, h[2] - .18]); v = Vector((pe[0] - h[0], -(pe[2] - h[2]), pe[1] - h[1])); e.location = (h[0], -h[2], h[1] + .05); e.rotation_euler = v.to_track_quat('-Z', 'Y').to_euler(); e.scale = (1, 1, v.length + .05)
+    elif nome == 'LUTAS':
+        chao((.02, .10, .42), .7); parede((.40, .02, .10)); caixa('tatame', 0, .3, 0, 5, 3.2, .03, liso('tatame', (.95, .68, .05), .8)); caixa('tatame', 0, .3, 0, 3.6, 2.3, .034, liso('tatame2', (.03, .22, .58), .8))
+        L = [(*gen(dict(H[3], bone=None, comp=.6), (.85, .85, .85), 0, numero=None), -.62, 1.25, (.85, .02, .04), 0.), (*gen(dict(H[0], comp=.6), (.03, .03, .05), 1, numero=None), .62, -1.25, (.02, .16, .80), .5)]; lv = [[obj('luva', malha('luva', *ovo(.092, .088, .108), [liso('luva', q[4], .25)])) for _ in 'lr'] for q in L]
+
+        def em(t):
+            for (p, o, x, g, _, f), lu in zip(L, lv):
+                h = math.sin(t * 9 + 6 * f); s = float(np.exp(-((((t + f * 1.0) % 1.0) - .5) / .11) ** 2)); a = dict(cxl=24, jol=32 + 5 * h, tol=8, cxr=-16, jor=24 + 5 * h, tor=0, inc=8, pel=-12, cab=2, punho=1., der=20, abl=6, abr=8); m = dict(l=np.array([.13, .50 + .02 * h, .36]), r=np.array([-.12, .50 - .02 * h, .27]))
+                lado = 'l' if f == 0 else 'r'; m[lado] = m[lado] * (1 - s) + np.array([.05 if lado == 'l' else -.05, .52, .66]) * s; a['tor'] = (-22 if lado == 'l' else 22) * s; X = posa(p, a, (x, .86 + .012 * h, 0), g, m, None, (.35, -.9, -.1)); X[:, 1] -= 0; move(o, X)
+                for l, e in zip('lr', lu): q = p.mao(l); k = p.leva(p.tm[p.base.i['lowerarm_' + l]]); poe(e, q + UN(q - k) * .012); e.rotation_euler = (0, 0, g)
+    else:
+        chao((.05, .05, .065), .5); parede((.02, .30, .26)); caixa('piso', 0, .1, 0, 3.4, 2.0, .02, liso('piso', (.03, .03, .035), .9)); mt2 = No('rack', Base_Color=(.5, .5, .55, 1), Metallic=1., Roughness=.35).m
+        for z in (.42, .88): caixa('rack', 0, 2.05, z, 4.4, .34, .04, mt2)
+        for x in (-2.1, 0, 2.1): caixa('rack', x, 2.05, 0, .06, .34, .92, mt2)
+        for z in (.46, .92):
+            for i, x in enumerate(np.arange(-1.9, 2, .34)): h = peso(.26, .085, 2, [LIMA, ROSA, (.32, .16, .95), (1, .28, .02)][i % 4]); h.p.location = (x, 2.05, z + .085); h.p.rotation_euler = (0, 0, math.pi / 2)
+        (a, ao), (c, co) = gen(dict(TURMA[4][0], calcao=(.02, .02, .03)), (.32, .16, .95), 0, numero=None), gen(dict(TURMA[0][0], calcao=(.02, .02, .07)), LIMA, 1, numero=None); ba = peso(1.35, .19, 2, ROSA); hs = [peso(.27, .075, 2, (1, .28, .02)) for _ in 'lr']
+
+        def em(t):
+            s = .5 - .5 * math.cos(2 * math.pi * (t / 1.5 + .12)); q = dict(cxl=3 + 7 * (1 - s), jol=6 + 14 * (1 - s), tol=0, cxr=3 + 7 * (1 - s), jor=6 + 14 * (1 - s), tor=0, abl=9, abr=9, inc=0, cab=-3, punho=1., ombl=16 * s, ombr=16 * s); q['tol'] = q['tor_'] = q['jol'] - q['cxl']; m = {l: np.array([x * .34, .52 + .46 * s, .20 - .12 * s]) for l, x in (('l', 1), ('r', -1))}
+            a.pose({**q, 'brl': 0, 'anl': 0, 'brr': 0, 'anr': 0}); alt_ = a.leva(a.tm[a.base.i['pelvis']])[1]; move(ao, posa(a, q, (-.50, alt_, .15), .12, m)); h = (a.mao('l') + a.mao('r')) / 2; poe(ba.p, h); ba.p.rotation_euler = (0, 0, .12)
+            for f in (0,):
+                e = {l: .5 - .5 * math.cos(2 * math.pi * (t / 1.3 + d)) for l, d in (('l', 0), ('r', .5))}; k = dict(ALFA, inc=2, cab=-2, punho=1., olha=-8); [k.update({'br' + l: (x * .16, -.97, .05 + .1 * e[l]), 'an' + l: (x * .12, -.75 + 1.45 * e[l], .35 + .9 * e[l] * (1.25 - e[l]))}) for l, x in (('l', 1), ('r', -1))]; move(co, c.pose(k, raiz=(.72, 0, .1), giro=-.2))
+            for l, o in zip('lr', hs): poe(o.p, c.mao(l)); o.p.rotation_euler = (0, 0, -.2)
+    return em
+
+
+def monta(quadros, t=9., lugar=None):
     """junta as imagens das categorias em uma só, com cantos arredondados e o nome de cada uma; elas entram uma a uma, com um leve salto"""
     k = A.largura / 540; T = Image.new('RGB', (A.largura, round(A.largura * 13 / 12) * 2), S(NOITE)); d = ImageDraw.Draw(T)
     for y in range(T.height): d.line((0, y, T.width, y), fill=tuple(int(a + (b - a) * y / T.height) for a, b in zip((74, 28, 150), (20, 4, 52))))
     for i, (nome, im) in enumerate(quadros.items()):
-        u = (t - .09 * i) / .3
+        u = (t - (.09 if lugar is None or lugar is QUADROS else .07) * i) / .3
         if u <= 0: continue
-        u = min(1, u) - 1; e = 1 + 2.4 * u ** 3 + 1.4 * u ** 2; x, y, w, h = QUADROS[nome][0]; e = .7 + .3 * e; x, y, w, h = (round(v * k) for v in (x + w * (1 - e) / 2, y + h * (1 - e) / 2, w * e, h * e)); m = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 28 * k, fill=255)
+        u = min(1, u) - 1; e = 1 + 2.4 * u ** 3 + 1.4 * u ** 2; x, y, w, h = (lugar or QUADROS)[nome][0]; e = .7 + .3 * e; x, y, w, h = (round(v * k) for v in (x + w * (1 - e) / 2, y + h * (1 - e) / 2, w * e, h * e)); m = Image.new('L', (w * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 28 * k, fill=255)
         T.paste(im.convert('RGB').resize((w, h), Image.LANCZOS), (x, y), m.resize((w, h))); f = fonte(round(19 * k)); tw = d.textlength(nome, font=f)
         a = round(26 * k); cx, cy = x + 20 * k + tw / 2, y + 8 * k + a / 2
         d.rounded_rectangle((cx - tw / 2 - 12 * k, cy - a / 2, cx + tw / 2 + 12 * k, cy + a / 2), a / 2, fill=S(LIMA)); d.text((cx, cy), nome, font=f, fill=S(NOITE), anchor='mm')
     return T
 
 
-CENAS = [(0, T1, largada), (T1, TF, torcida), (TF, T2, conquistas)]
+CENAS = [(0, T1, largada), (T1, TE, torcida), (TF, T2, conquistas)]
 if __name__ == '__main__':
-    a, z, *p = map(int, A.quadros.split(':')); qs = range(a, z, *(p or [1])); mos = [q for q in qs if q >= T2 * FPS - 1e-6]; t2 = round(T2 * FPS)
+    a, z, *p = map(int, A.quadros.split(':')); qs = range(a, z, *(p or [1]))
+    MOSAICOS = [(round(TE * FPS), round(TF * FPS), ESPORTES, esporte), (round(T2 * FPS), round(FIM * FPS), QUADROS, categoria)]  # 15 quadros por segundo
     if A.montar:
-        for q in mos:  # os pódios têm 15 quadros por segundo
-            monta({n: Image.open(SAI / f'{n}_{q - (q - t2) % 2:03d}.png') for n in QUADROS}, q / FPS - T2).save(SAI / f'{q:03d}.png')
+        for q0, q1, lugar, _ in MOSAICOS:
+            for q in (q for q in qs if q0 <= q < q1): monta({n: Image.open(SAI / f'{n}_{q - (q - q0) % 2:03d}.png') for n in lugar}, (q - q0) / FPS, lugar).save(SAI / f'{q:03d}.png')
         sys.exit()
     base = G.Base(A.pasta)
-    for nome in ([] if not A.categoria else QUADROS if A.categoria == 'todas' else [A.categoria]):  # um pódio do mosaico: SAIDA/NOME_174.png
-        meus = [q for q in mos if (q - t2) % 2 == 0 and not (SAI / f'{nome}_{q:03d}.png').exists()]
-        if not meus: continue
-        w, h = QUADROS[nome][0][2:]; k = A.largura / 540; s = limpa(round(w * k), round(h * k), A.amostras); em = categoria(base, nome)
-        for q in meus: em(q / FPS - T2); s.cycles.seed = 1; s.render.filepath = str(SAI / f'{nome}_{q:03d}.png'); bpy.ops.render.render(write_still=True)
+    for q0, q1, lugar, faz in MOSAICOS if A.categoria else []:  # um arquivo por quadro de cada esporte ou pódio: SAIDA/NOME_240.png
+        for nome in (n for n in lugar if A.categoria in ('todas', n)):
+            meus = [q for q in qs if q0 <= q < q1 and (q - q0) % 2 == 0 and not (SAI / f'{nome}_{q:03d}.png').exists()]
+            if not meus: continue
+            w, h = lugar[nome][0][2:]; k = A.largura / 540; s = limpa(round(w * k), round(h * k), A.amostras); em = faz(base, nome)
+            for q in meus: em((q - q0) / FPS); s.cycles.seed = 1; s.render.filepath = str(SAI / f'{nome}_{q:03d}.png'); bpy.ops.render.render(write_still=True)
     for t0, t1, faz in [] if A.categoria else CENAS:
         meus = [q for q in qs if t0 <= q / FPS + 1e-6 < t1 and not (SAI / f'{q:03d}.png').exists()]
         if not meus: continue
