@@ -103,6 +103,14 @@ O corredor vê no cartão da prova quanto custa hoje, até quando vale o lote e 
 - **Levar ao app:** `python tools/corridas/coletar.py --so-valores` junta ao calendário atual. A coleta semanal também junta. Valor novo chega sem APK novo.
 - **Prioridade:** o preço lido pelo coletor no próprio site oficial (JSON-LD) não é trocado pelo da lista.
 
+## Camiseta da prova
+Quando o evento já divulgou a camiseta da edição, as informações da prova mostram uma miniatura. Um toque amplia a foto, com a fonte (link) e o dia em que foi vista. Sem camiseta divulgada, nada aparece.
+- **Onde ficam:** a lista em `data/camisetas.json` (`prova`, `cidade`, `data`, `img`, `fonte`, `visto`) e as imagens em `data/camisetas/`, em `.webp`, com até 640 px e 60 KB.
+- **O que entra:** só imagem divulgada pelo próprio evento ou pela página oficial de inscrição, e só da edição que está no calendário. Camiseta de edição anterior não entra.
+- **Peso:** a imagem só é baixada quando a pessoa abre as informações da prova.
+- **Levar ao app:** `python tools/corridas/coletar.py --so-camisetas`. A coleta semanal também junta. Camiseta nova chega sem APK novo.
+- **Retirar:** se alguém pedir, apague o item da lista e a imagem, e rode o mesmo comando.
+
 ## Divulgar uma prova (organizadores, sem login)
 1. No app: Calendário → “Divulgar uma prova”. O organizador preenche os dados e o app prepara um e-mail para mrgroup.hub@gmail.com com um código `MR-PROVA:…`. O envio é feito pelo próprio organizador.
 2. No computador: `python3 tools/corridas/aprovar.py --ver "<texto do e-mail>"` mostra a prova. Depois de conferir no site ou com o organizador, rode sem `--ver` para gravar em `data/corridas_enviadas.json`. A ferramenta descarta links inválidos e o contato, e recusa município fora da lista do IBGE.

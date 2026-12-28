@@ -497,6 +497,8 @@ RESULTADOS = ROOT / 'data/resultados.json'
 PERCURSOS = ROOT / 'data/percursos.json'
 VALORES = ROOT / 'data/valores.json'
 INSCRICOES = ROOT / 'data/inscricoes.json'
+CAMISETAS = ROOT / 'data/camisetas.json'
+CAMISETA_MAX = 60_000  # bytes por imagem: o app precisa abrir rápido na internet do celular
 JANELA_RES = 60   # dias em que um resultado fica em “Resultados recentes”
 RE_RES = re.compile(r'<a\b[^>]*href=["\'](https://[^"\'#\s]{8,300})["\'][^>]*>(.{0,200}?)</a>', re.I | re.S)
 
@@ -528,6 +530,27 @@ def inscricoes(corridas, hoje):
     for r in corridas:
         situacao(r, hoje)
         validar(r)
+    return n
+
+
+def camisetas(corridas):
+    """Junta a camiseta que o próprio evento divulgou (data/camisetas.json), com a fonte e o dia em que foi vista. Fora da lista, a prova fica sem camiseta.
+
+    Vale só para a edição informada (mesma prova, cidade e ano): camiseta de edição anterior não aparece como se fosse a de agora.
+    """
+    itens = json.loads(CAMISETAS.read_text(encoding='utf-8'))['camisetas'] if CAMISETAS.exists() else []
+    for v in itens:
+        arq = CAMISETAS.parent / 'camisetas' / v['img']
+        assert re.fullmatch(r'[a-z0-9-]{2,100}\.webp', v['img']) and arq.is_file() and arq.stat().st_size <= CAMISETA_MAX, v
+        assert v['fonte']['nome'] and ok_url(v['fonte']['url']) and dt.date.fromisoformat(v['visto']), v
+    n = 0
+    for r in corridas:
+        r.pop('camiseta', None)
+        for v in itens:  # a data pode mudar alguns dias; outra edição ou outra cidade não serve
+            if norm(v['prova']) == norm(r['nome']) and norm(v['cidade']) == norm(r.get('cidade')) and abs((dt.date.fromisoformat(v['data']) - dt.date.fromisoformat(r['data'])).days) <= 45:
+                r['camiseta'] = {'img': v['img'], 'origem': v['fonte'], 'visto': v['visto']}
+                n += 1
+                break
     return n
 
 
@@ -779,6 +802,7 @@ def main():
     ap.add_argument('--so-percursos', action='store_true', help='só troca os percursos no calendário atual, sem coletar')
     ap.add_argument('--so-inscricoes', action='store_true', help='só atualiza a situação das inscrições no calendário atual, sem coletar')
     ap.add_argument('--so-valores', action='store_true', help='só atualiza os valores das inscrições no calendário atual, sem coletar')
+    ap.add_argument('--so-camisetas', action='store_true', help='só atualiza as camisetas no calendário atual, sem coletar')
     ap.add_argument('--so-temas', action='store_true', help='só atualiza os temas de datas no calendário atual, sem coletar')
     ap.add_argument('--so-volei', action='store_true', help='só atualiza os torneios de vôlei no calendário atual, sem coletar')
     a = ap.parse_args()
@@ -803,6 +827,11 @@ def main():
         print(f"{inscricoes(data['corridas'], hoje or dt.date.today())} provas com a situação da inscrição")
         OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
         return
+    if a.so_camisetas:
+        data = json.loads(OUT.read_text(encoding='utf-8'))
+        print(f"{camisetas(data['corridas'])} provas com camiseta")
+        OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+        return
     if a.so_percursos:
         data = json.loads(OUT.read_text(encoding='utf-8'))
         print(f"{percursos(data['corridas'])} percursos")
@@ -816,6 +845,7 @@ def main():
     print(f"{percursos(data['corridas'])} percursos")
     print(f"{valores(data['corridas'], hoje)} provas com valor")
     print(f"{inscricoes(data['corridas'], hoje or dt.date.today())} provas com a situação da inscrição")
+    print(f"{camisetas(data['corridas'])} provas com camiseta")
     print(f"{lugares(data['corridas'])} provas com clima e relevo da cidade")
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f"{len(data['corridas'])} corridas · fontes: " + '; '.join(f"{f['nome']}={f['qtd']}{'' if f['ok'] else ' (ERRO)'}" for f in data['fontes']))
