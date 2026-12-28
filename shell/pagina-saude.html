@@ -84,11 +84,14 @@
   </details>
   <details>
     <summary>Tenho iPhone</summary>
-    <p>Ainda não há app para iPhone. Abra o RUN by MR no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Para gravar no navegador, a tela precisa ficar ligada.</p>
+    <p>Ainda não há app para iPhone, mas dá para usar pelo Safari. Crie o ícone antes do primeiro treino: toque em Compartilhar e em Adicionar à Tela de Início. Depois, abra sempre pelo ícone. Aberto só pelo Safari, o iPhone pode apagar seus treinos se você passar alguns dias sem entrar.</p>
+    <p>Já começou no Safari? Guarde uma cópia em Você › Perfil › Dados e backup e restaure pelo ícone. Apagar o ícone apaga os treinos, então guarde uma cópia de vez em quando. Para gravar, deixe a tela ligada.</p>
   </details>
 </section>
 <script>
 if(/iPhone|iPad/.test(navigator.userAgent))document.body.classList.add('pg-iphone');
+// Quem criou o ícone a partir desta página vai direto para o app.
+if(navigator.standalone===true)location.replace('{{WEB}}saude.html');
 // O download não troca de página: leva a pessoa ao passo seguinte.
 document.getElementById('baixar').addEventListener('click',()=>setTimeout(()=>{const s=document.getElementById('instalar');s.scrollIntoView();s.focus({preventScroll:true})},600));
 </script>
