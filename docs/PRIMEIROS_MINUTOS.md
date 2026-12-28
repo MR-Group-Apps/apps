@@ -25,6 +25,7 @@ Quatro desses toques são o aceite (três confirmações e o botão) e não muda
 - Os textos não dizem "único" nem "pioneiro", porque a pesquisa de concorrentes de 23/12/2026 não sustenta isso.
 - Não abre durante uma gravação nem quando o app foi aberto por link ou atalho.
 - Função nova que mereça destaque: acrescentar em `T`, dentro do bloco do ciclo 170, só depois de ela estar no app.
+- **Convite do avatar (ciclo 540):** quando o tour da primeira vez termina ou é pulado, o app pergunta uma vez "Quer criar o seu avatar?", com foto, escolhendo tudo, ou "Agora não". Quem sai do tour por "Ver as provas" é convidado na próxima abertura. Quem já tem avatar não é perguntado. Fica em `localStorage['atlas.av540']` (`p` é pendente, `1` é já perguntado).
 
 ## Abertura em vídeo (ciclo 490)
 

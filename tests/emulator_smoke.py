@@ -144,6 +144,13 @@ def skip_tour():
             if n is None:
                 break
             tap(n); time.sleep(2)
+        if wait_for('Quer criar o seu avatar', 6) is not None:  # convite depois do tour (ciclo 540); não existe em versões antigas
+            shot('saude-1-avatar')
+            for _ in range(3):
+                n = next((n for n in nodes() if label(n).strip() == 'Agora não'), None)
+                if n is None:
+                    break
+                tap(n); time.sleep(2)
 
 
 def accept_consent(pkg=PKG['saude']):
