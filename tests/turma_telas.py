@@ -85,6 +85,36 @@ def telas(S, check):
             p = abre(b, ligada=False)
             check(p.locator('[data-s101="inicio.turma"]').count() == 0 and p.locator('#tm470').count() == 0 and 'supabase' not in (ROOT / 'site/privacidade.html').read_text(encoding='utf-8').lower(), 'desligada: sem servidor, nada aparece no app nem na política')
             p.context.close()
+        # Problema ou sugestão: Enviar vai direto, sem abrir conta
+        m = abre(b)
+        m.evaluate("()=>{window.__mail=0;window.open=()=>{__mail++}}")
+        m.evaluate('RL120.abre()')
+        m.click('[data-r120=ideia]')
+        m.click('[data-r120=direto]')
+        check(not [c for c in S.chamadas if 'tm_mensagem' in c[0]] and m.evaluate("document.activeElement.id==='tx120'"), 'sugestão: vazia não é enviada')
+        m.fill('#tx120', 'Queria ver\na semana toda')
+        m.fill('#ct120', 'ana@exemplo.com')
+        S.fora = True
+        m.click('[data-r120=direto]')
+        ate(m, "document.getElementById('ds120').textContent.includes('Sem conexão')&&document.getElementById('ou120').open")
+        check(m.input_value('#tx120') == 'Queria ver\na semana toda' and m.locator('[data-r120=mail]').is_visible(), 'sugestão: sem internet, mantém o texto e oferece o e-mail')
+        S.fora = False
+        check(not m.evaluate(AUDIT) and m.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'sugestão: tela acessível')
+        if os.environ.get('FOTOS'):
+            m.screenshot(path=os.environ['FOTOS'] + '/falha.png')
+        m.click('[data-r120=direto]')
+        ate(m, "document.getElementById('a64dlg').innerText.includes('Recebemos a sua mensagem')")
+        if os.environ.get('FOTOS'):
+            m.screenshot(path=os.environ['FOTOS'] + '/enviada.png')
+        env = [c for c in S.chamadas if 'tm_mensagem' in c[0]]
+        check(len(env) == 1 and set(env[0][1]) == {'ref', 'tipo', 'texto', 'contato', 'aparelho'} and env[0][1]['aparelho'].startswith('App: RUN by MR'), 'sugestão: só saem os campos mostrados na tela')
+        check(S.banco.sql("select tipo||'|'||texto||'|'||contato from turma.mensagens") == 'ideia|Queria ver\na semana toda|ana@exemplo.com' and not [c for c in S.chamadas if '/auth/' in c[0]], 'sugestão: chega ao banco, sem criar conta')
+        m.click('#a64dlg [data-r120=abre]')
+        check(m.input_value('#tx120') == '' and m.evaluate('__mail===0'), 'sugestão: depois de enviar, a tela volta limpa')
+        if os.environ.get('FOTOS'):
+            m.fill('#tx120', 'Queria ver a semana inteira em uma tela só.')
+            m.screenshot(path=os.environ['FOTOS'] + '/tela.png')
+        m.context.close()
         n = len(S.chamadas)
         a = abre(b, largura=320)
         turma(a)

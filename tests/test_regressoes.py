@@ -228,6 +228,7 @@ def relatar(b):
     p = begin(goto(c, SAUDE))
     p.evaluate("()=>{const P=[],t0=Date.now()-864e5;for(let i=0;i<400;i++)P.push([-10.1234+i*8e-5,-30.4321,t0+i*3000,50,5]);const a=A64.buildAct(P,{sport:'run',src:'gps'});a.name='Corrida secreta';A64.saveAct(a);render();NAV90.go('provas')}")
     p.click('.ft120')
+    p.evaluate("()=>{const d=document.getElementById('ou120');if(d)d.open=true}")
     p.click('[data-r120=envia]')
     check(p.evaluate("__env.length===0&&document.activeElement.id==='tx120'&&document.getElementById('a64msg').textContent!==''"), 'relatar: mensagem vazia não é enviada')
     p.click('[data-r120=ideia]')

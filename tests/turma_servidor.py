@@ -101,6 +101,11 @@ class Servidor:
                 if self.path == '/auth/v1/token?grant_type=refresh_token':
                     c = este.renova.pop(corpo.get('refresh_token'), None)
                     return self.manda(200, este.sessao(c)) if c else self.manda(400, {'error_code': 'refresh_token_not_found'})
+                if not self.headers.get('Authorization'):  # sem conta, o Supabase usa o papel anon
+                    try:
+                        return self.manda(200, este.banco.rpc(None, self.path.rsplit('/', 1)[1], papel='anon', **corpo))
+                    except RuntimeError as e:
+                        return self.manda(401 if 'permission denied' in str(e) else 400, {'message': str(e)})
                 c = este.sessoes.get((self.headers.get('Authorization') or '')[7:])
                 if not c:
                     return self.manda(401, {'message': 'JWT expired'})
