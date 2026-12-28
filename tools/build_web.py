@@ -228,7 +228,7 @@ def public_site(out, site, cfg, public_cfg, site_url, apk_base, hub_apk_url, pub
         source = site / "web" / name
         if source.exists():
             shutil.copy(source, web)
-    for name in ("academias", "abertura"):
+    for name in ("academias", "abertura", "novidades"):
         if (site / "web" / name).is_dir():
             shutil.copytree(site / "web" / name, web / name)
     for name in ("mr.svg", "mr-convite.png"):
@@ -298,6 +298,7 @@ def main():
             if p["id"] == "saude":
                 shutil.copy(ROOT / "web/abertura.webm", d)  # vídeo da abertura (tools/abertura)
                 shutil.copytree(ROOT / "web/abertura", d / "abertura", dirs_exist_ok=True)  # telas da abertura curta
+                shutil.copytree(ROOT / "web/novidades", d / "novidades", dirs_exist_ok=True)  # telas do quadro de novidades
             if p["id"] == "saude" and (ROOT / "data/corridas.json").exists():
                 shutil.copy(ROOT / "data/corridas.json", d / "corridas.json")  # cópia inicial para o primeiro uso sem internet
             if p["id"] == "saude" and (ROOT / "data/municipios.json").exists():

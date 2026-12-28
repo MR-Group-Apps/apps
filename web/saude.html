@@ -6371,14 +6371,15 @@ if(window.DT380)new MutationObserver(seguro).observe(document.querySelector('mai
 const st=document.createElement('style');st.textContent=`#fd510{display:none}html body.nav90[data-t=inicio] main>#fd510{display:block!important}body.nav90[data-t=inicio]:not([data-g=hoje]) main>#fd510{display:none!important}html body.mr88 #fd510{margin:2px 4px 14px;font-size:18px;line-height:1.35;font-weight:600;color:var(--mr-text);overflow-wrap:break-word;text-wrap:balance}@media print{#fd510{display:none!important}}`;document.head.append(st);
 window.FD510={frase,dia,G,C,D,pinta};seguro()})();
 // Ciclo 234 — novidades: depois de atualizar, um quadro diz em frases curtas o que mudou. Aparece uma vez por versão; quem pulou versões vê todas.
-// Cada versão publicada ganha uma entrada em L (a mais nova primeiro). Só entra aqui o que a pessoa percebe ao usar.
+// Cada versão publicada ganha uma entrada em L (a mais nova primeiro). O que a pessoa vê na tela leva o nome da imagem no fim (web/novidades/NOME.webp, feita
+// por tools/novidades/telas.js) e aparece em cartões que passam para o lado (Ciclo 533). O que é só interno fica sem imagem e entra como nota. Só a versão atual mostra imagens.
 (function(){const X=window.A64;if(!X||!window.NAV90)return;const $=id=>document.getElementById(id),K='atlas.nov234';
 const L=[
 ['1.0.0-beta.88',[
- ['Álbum de provas','Cada prova salva e concluída vira uma figurinha com o seu avatar, para guardar e compartilhar.'],
- ['Avatar na tela inicial','Ligue em Você › Perfil › Widget na tela inicial. Ele muda com o seu dia.'],
- ['Abertura com som e movimento','A cada vez que você abre o app, ela mostra uma função diferente.'],
- ['Camiseta da prova','Quando o evento já divulgou, a foto aparece nas informações da prova.']]],
+ ['Álbum de provas','Cada prova salva e concluída vira uma figurinha com o seu avatar, para guardar e compartilhar.','album'],
+ ['Avatar na tela inicial','Ligue em Você › Perfil › Widget na tela inicial. Ele muda com o seu dia.','widget'],
+ ['Abertura com som e movimento','A cada vez que você abre o app, ela mostra uma função diferente.','abertura'],
+ ['Camiseta da prova','Quando o evento já divulgou, a foto aparece nas informações da prova.','camiseta']]],
 ['1.0.0-beta.87',[
  ['Sugestões direto pelo app','Escreva em Menu › Relatar problema ou sugestão e toque em Enviar. Não precisa mais de e-mail.'],
  ['Quer resposta?','Deixe um contato na mensagem. É opcional.'],
@@ -6432,8 +6433,11 @@ const guarda=()=>{try{localStorage.setItem(K,cur)}catch{}},ate=L.filter(([v])=>c
 // sem versão guardada: quem já passou pelo tour vem da beta.77 ou de antes dela; os outros acabaram de instalar, e para eles tudo é novo
 let de='';try{de=localStorage.getItem(K)||'';if(!num(de))de=localStorage.getItem('atlas.tour170')==='1'?'1.0.0-beta.77':''}catch{}
 const itens=I=>`<ul class="nl234">${I.map(([t,x])=>`<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul>`;
+// cartões com a tela de cada mudança; se a imagem faltar, fica o texto
+const quadro=I=>{const F=I.filter(x=>x[2]),T=I.filter(x=>!x[2]);return (F.length?`<ul class="nc533"${F.length>1?' tabindex="0" aria-label="Novidades, passe para o lado"':''}>${F.map(([t,x,i],n)=>`<li><img src="novidades/${i}.webp" alt="" width="640" height="720" onerror="this.remove()"><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul>${F.length>1?`<p class="np533" aria-hidden="true">${F.map((_,n)=>`<i${n?'':' class="on"'}></i>`).join('')}</p>`:''}`:'')+(T.length?itens(T):'')};
+const pontos=()=>{const u=document.querySelector('.nc533'),P=document.querySelectorAll('.np533 i');if(u&&P.length)u.addEventListener('scroll',()=>{const m=u.scrollWidth-u.clientWidth,k=m>0?Math.round(u.scrollLeft/m*(P.length-1)):0;P.forEach((p,j)=>p.classList.toggle('on',j===k))},{passive:true})};
 function abre(V){V=V?.length?V:ate;if(!V.length)return;X.resetNav();const [a,...b]=V;
- X.show('Novidades',`<div id="nv234"><p class="muted">O que mudou na ${nome(a[0])}</p>${itens(a[1])}${b.map(([v,I])=>`<details><summary>Da ${nome(v)}</summary>${itens(I)}</details>`).join('')}<div class="ok234"><button type="button" class="primary" data-n234="ok">Entendi</button></div></div>`)}
+ X.show('Novidades',`<div id="nv234"><p class="muted">O que mudou na ${nome(a[0])}</p>${quadro(a[1])}${b.map(([v,I])=>`<details><summary>Da ${nome(v)}</summary>${itens(I)}</details>`).join('')}<div class="ok234"><button type="button" class="primary" data-n234="ok">Entendi</button></div></div>`);pontos()}
 // Espera os termos, o desbloqueio, a abertura, um arquivo recebido, outra janela e o fim de um treino. Quem veio por um link ou atalho vê na próxima vez.
 const link=location.hash.length>1;
 function auto(){if(link)return;const N=window.AtlasNative;let chegou=0;try{chegou=N?.sharedCount?.()||0}catch{}
@@ -6442,7 +6446,7 @@ function auto(){if(link)return;const N=window.AtlasNative;let chegou=0;try{chego
 const V=de?ate.filter(([v])=>cmp(v,de)>0):[];if(V.length)setTimeout(auto,900);else guarda();
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-n234]'))$('a64dlg').close()});
 const S=window.atlasShell=window.atlasShell||{};(S.extras=S.extras||[]).push({text:()=>'Novidades da versão',go:()=>abre()});
-const st=document.createElement('style');st.textContent=`#nv234>p{margin:4px 0 0;text-align:center;text-wrap:balance}#a64dlg:has(#nv234){padding-bottom:0}.nl234{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}.nl234 li{display:grid;gap:2px}.nl234 b{font-size:17px}.nl234 span{color:var(--mr-soft);font-size:15px;line-height:1.4}#nv234 details{margin:8px 0;border-top:1px solid var(--mr-line)}#nv234 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}#nv234 summary::after{content:"";width:8px;height:8px;margin:-4px 6px 0 auto;border:solid var(--mr-link);border-width:0 2px 2px 0;transform:rotate(45deg)}#nv234 details[open]>summary::after{margin-top:4px;transform:rotate(225deg)}.ok234{position:sticky;bottom:0;padding:10px 0 calc(16px + env(safe-area-inset-bottom));background:var(--mr-paper)}html body.mr88 #a64dlg #nv234 .primary{width:100%;min-height:52px;margin:0}`;document.head.append(st);
+const st=document.createElement('style');st.textContent=`#nv234>p{margin:4px 0 0;text-align:center;text-wrap:balance}#a64dlg:has(#nv234){padding-bottom:0}.nl234{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}.nl234 li{display:grid;gap:2px}.nl234 b{font-size:17px}.nl234 span{color:var(--mr-soft);font-size:15px;line-height:1.4}#nv234 details{margin:8px 0;border-top:1px solid var(--mr-line)}#nv234 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}#nv234 summary::after{content:"";width:8px;height:8px;margin:-4px 6px 0 auto;border:solid var(--mr-link);border-width:0 2px 2px 0;transform:rotate(45deg)}#nv234 details[open]>summary::after{margin-top:4px;transform:rotate(225deg)}.nc533{list-style:none;display:flex;align-items:flex-start;gap:12px;margin:12px 0 0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.nc533::-webkit-scrollbar{display:none}.nc533 li{flex:0 0 88%;scroll-snap-align:start;display:grid;gap:4px;align-content:start}.nc533 li:only-child{flex-basis:100%}.nc533 li:last-child{scroll-snap-align:end}.nc533 img{display:block;width:100%;height:auto;aspect-ratio:8/9;max-height:52dvh;object-fit:cover;object-position:top;border-radius:18px;margin-bottom:6px;background:var(--mr-tint)}.nc533 b{font-size:19px;line-height:1.25}.nc533 span{font-size:16px;line-height:1.4;color:var(--mr-soft)}#nv234 .np533{display:flex;justify-content:center;gap:8px;margin:12px 0 6px}.np533 i{width:8px;height:8px;border-radius:99px;background:var(--mr-soft);opacity:.45;transition:width .2s}.np533 i.on{width:22px;background:var(--mr-link);opacity:1}.ok234{position:sticky;bottom:0;padding:10px 0 calc(16px + env(safe-area-inset-bottom));background:var(--mr-paper)}html body.mr88 #a64dlg #nv234 .primary{width:100%;min-height:52px;margin:0}`;document.head.append(st);
 window.NOV234={L,cmp,abre}})();
 // Ciclo 370 — a pessoa volta: convite único para o lembrete depois de gravar, e o resumo da semana que passou, de segunda a quarta.
 // Só conta o que foi feito. Semana vazia não vira aviso nem cartão, e comparação só aparece quando é para mais.

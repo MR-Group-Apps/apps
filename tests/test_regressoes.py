@@ -9062,7 +9062,7 @@ def novidades(b):
     check(not p.evaluate(f"!!{aberto}") and p.evaluate("localStorage.getItem('atlas.nov234')") == cur, 'novidades: quem acabou de instalar não vê o quadro')
     L = p.evaluate('NOV234.L')
     check(L[0][0] == cur, f'novidades: a versão {cur} tem a sua lista em NOV234.L (web/saude.html); a mais nova é {L[0][0]}')
-    check(p.evaluate('NOV234.L.every(([v],i,a)=>!i||NOV234.cmp(a[i-1][0],v)>0)') and all(3 <= len(I) <= 7 and all(len(x) <= 110 for _, x in I) for _, I in L), 'novidades: da mais nova para a mais antiga, com 3 a 7 frases curtas')
+    check(p.evaluate('NOV234.L.every(([v],i,a)=>!i||NOV234.cmp(a[i-1][0],v)>0)') and all(3 <= len(I) <= 7 and all(len(x[1]) <= 110 for x in I) for _, I in L), 'novidades: da mais nova para a mais antiga, com 3 a 7 frases curtas')
 
     def volta(antes):
         p.evaluate("v=>{localStorage.setItem('atlas.tour170','1');v?localStorage.setItem('atlas.nov234',v):localStorage.removeItem('atlas.nov234')}", antes)
@@ -9071,8 +9071,18 @@ def novidades(b):
     volta('')
     until(p, aberto)
     p.evaluate("document.documentElement.classList.add('atlas-fs2')")
-    r = p.evaluate("()=>{const d=document.getElementById('a64dlg'),k=d.querySelector('[data-n234]').getBoundingClientRect();return {abertas:d.querySelectorAll('#nv234>ul').length,dobradas:d.querySelectorAll('#nv234 details').length,lado:d.scrollWidth<=d.clientWidth,botao:k.bottom<=innerHeight&&k.height>=44}}")
+    r = p.evaluate("()=>{const d=document.getElementById('a64dlg'),k=d.querySelector('[data-n234]').getBoundingClientRect();return {abertas:d.querySelectorAll('#nv234>.nc533').length||+!!d.querySelector('#nv234>ul'),dobradas:d.querySelectorAll('#nv234 details').length,lado:d.scrollWidth<=d.clientWidth,botao:k.bottom<=innerHeight&&k.height>=44}}")
     check(r == {'abertas': 1, 'dobradas': sum(1 for v, _ in L[1:]), 'lado': True, 'botao': True}, f'novidades: a versão atual aberta, as puladas recolhidas e Entendi à vista em 320 px com letra grande {r}')
+    # Ciclo 533: o que mudou na tela aparece em imagem; o que é interno fica como nota
+    I = [x[2] for x in L[0][1] if len(x) > 2]
+    if I:
+        until(p, "[...document.querySelectorAll('.nc533 img')].every(i=>i.complete)")
+        check(p.evaluate("[...document.querySelectorAll('.nc533 img')].filter(i=>i.naturalWidth===640).length") == len(I) == p.locator('.nc533 li').count(), f'novidades: cada mudança de tela tem a sua imagem {I}')
+        check(p.locator('#nv234>.nl234 li').count() == len(L[0][1]) - len(I) and not p.evaluate(AUDIT), 'novidades: sem imagem, vira nota; o quadro passa na auditoria')
+        if len(I) > 1:
+            p.evaluate("()=>{const u=document.querySelector('.nc533');u.scrollTo({left:u.scrollWidth,behavior:'instant'})}")
+            until(p, "document.querySelector('.np533 i:last-child').classList.contains('on')")
+            check(True, 'novidades: os pontos acompanham o cartão')
     p.click('[data-n234]')
     check(not p.evaluate("document.getElementById('a64dlg').open"), 'novidades: fecha com um toque')
     p.reload()
