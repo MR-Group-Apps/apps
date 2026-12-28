@@ -8,8 +8,12 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.AtomicFile;
+import android.util.Base64;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -18,6 +22,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -27,10 +34,10 @@ import java.util.Map;
 /**
  * Widget do Saúde.ia na tela inicial: tempo de atividade da semana, de segunda a domingo como no Início, próximo treino do plano e botão Gravar.
  * Fica à vista de quem pega o celular: a página só manda tempo, quantidade e o nome do treino, e quem pede digital ou PIN
- * para abrir o app não vê nem isso. Não consulta nada sozinho: muda quando o app salva algo e na virada do dia, sem acordar o celular.
+ * para abrir o app não vê nem isso. Quem quiser liga também o avatar, que muda de pose conforme o dia (Ciclo 531). Não consulta nada sozinho: muda quando o app salva algo e na virada do dia, sem acordar o celular.
  */
 public class WeekWidget extends AppWidgetProvider {
-    private static final String PREFS = "widget_semana", DATA = "dados", FONT = "letra", DAY = "ia.mrgroup.shell.WIDGET_DIA";
+    private static final String PREFS = "widget_semana", DATA = "dados", AVATAR = "avatar", FONT = "letra", DAY = "ia.mrgroup.shell.WIDGET_DIA";
 
     static int[] ids(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
@@ -52,8 +59,51 @@ public class WeekWidget extends AppWidgetProvider {
             if (p.getFloat(FONT, 1f) != font(c)) refresh(c);
             return;
         }
-        if (next == null) p.edit().remove(DATA).apply();
+        if (next == null) {
+            p.edit().remove(DATA).remove(AVATAR).apply();
+            forget(c);
+        }
         else p.edit().putString(DATA, next).apply();
+        refresh(c);
+    }
+
+    // ---------- avatar: quatro desenhos feitos pela página, só para quem ligou ----------
+    private static final String[] POSES = {"pronto", "feito", "descanso", "prova"};
+
+    private static File pose(Context c, String name) { return new File(c.getFilesDir(), "widget_" + name + ".png"); }
+
+    private static void forget(Context c) { for (String n : POSES) new AtomicFile(pose(c, n)).delete(); }
+
+    /** Qual desenho está guardado. Vazio: nenhum. */
+    static String avatarKey(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(AVATAR, ""); }
+
+    /** Guarda os quatro desenhos, ou apaga todos quando a chave vem vazia. */
+    static synchronized void avatar(Context c, String key, JSONObject png) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        p.edit().remove(AVATAR).apply();
+        if (key.isEmpty() || locked(c)) forget(c);
+        else {
+            for (String n : POSES) {
+                AtomicFile f = new AtomicFile(pose(c, n));
+                FileOutputStream out = null;
+                try {
+                    byte[] b = Base64.decode(png.optString(n), Base64.DEFAULT);
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(b, 0, b.length, o);
+                    if (o.outWidth < 1 || o.outHeight < 1 || o.outWidth > 480 || o.outHeight > 640) throw new IOException("tamanho");
+                    out = f.startWrite();
+                    out.write(b);
+                    f.finishWrite(out);
+                } catch (IOException | IllegalArgumentException e) {
+                    if (out != null) f.failWrite(out);
+                    forget(c);
+                    refresh(c);
+                    return;
+                }
+            }
+            p.edit().putString(AVATAR, key).apply();
+        }
         refresh(c);
     }
 
@@ -90,6 +140,7 @@ public class WeekWidget extends AppWidgetProvider {
     @Override
     public void onDisabled(Context c) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+        forget(c);
         midnight(c, false);
     }
 
@@ -113,27 +164,35 @@ public class WeekWidget extends AppWidgetProvider {
         Text t = text(c);
         if (Build.VERSION.SDK_INT >= 31) { // o Android escolhe o maior que couber, inclusive ao girar o celular
             Map<SizeF, RemoteViews> m = new HashMap<>();
-            for (int width : new int[]{110, 230})
-                for (int height : new int[]{40, 66, 84, 110, 140, 170, 210}) m.put(new SizeF(width, height), draw(c, t, width, height));
+            // no máximo 16 tamanhos, limite do Android
+            for (int height : new int[]{40, 66, 84, 110, 140, 170, 210}) {
+                m.put(new SizeF(110, height), draw(c, t, 110, height));
+                if (t.avatar == null || height <= 140) m.put(new SizeF(230, height), draw(c, t, 230, height));
+                if (t.avatar != null && height >= 110) m.put(new SizeF(WIDE, height), draw(c, t, WIDE, height));
+            }
             return new RemoteViews(m);
         }
         int w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
         return draw(c, t, w == 0 ? 230 : w, h == 0 ? 100 : h);
     }
 
-    /** Largo: texto ao lado do botão. Estreito e alto: texto em cima. Estreito e baixo: só o botão. As linhas entram conforme cabem, na ordem de importância. */
+    /** Largura a partir da qual cabe o avatar ao lado do texto. */
+    private static final int WIDE = 280;
+
+    /** Com avatar: ele à esquerda, e o texto em cima do botão. Largo: texto ao lado do botão. Estreito e alto: texto em cima. Estreito e baixo: só o botão. As linhas entram conforme cabem, na ordem de importância. */
     private static RemoteViews draw(Context c, Text t, int w, int h) {
-        boolean wide = w >= 230, data = t.big != null;
-        float room = (wide ? h - 12 : h - 72) / font(c); // altura para o texto: 31 do tempo, 17 de cada linha e 16 do rótulo
+        boolean data = t.big != null, avatar = data && t.avatar != null && w >= WIDE && h >= 110, wide = w >= 230 && !avatar;
+        float room = (wide ? h - 12 : avatar ? h - 62 : h - 72) / font(c); // altura para o texto: 31 do tempo, 17 de cada linha e 16 do rótulo
         boolean block = !wide && room >= 31;
-        RemoteViews v = new RemoteViews(c.getPackageName(), block ? R.layout.widget_bloco : R.layout.widget_linha);
+        RemoteViews v = new RemoteViews(c.getPackageName(), avatar ? R.layout.widget_avatar : block ? R.layout.widget_bloco : R.layout.widget_linha);
         boolean time = data && (wide || block), line = data ? time && room >= 48 : wide || block, title = time && room >= 65;
         v.setViewVisibility(R.id.w_rotulo, title ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.w_tempo, time ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.w_tempo, data ? t.big : "");
         v.setContentDescription(R.id.w_tempo, data ? "Nesta semana: " + t.spoken : "");
         v.setViewVisibility(R.id.w_linha, line ? View.VISIBLE : View.GONE);
-        v.setTextViewText(R.id.w_linha, !data ? t.note : title && t.next != null ? t.next : t.count);
+        v.setTextViewText(R.id.w_linha, !data ? t.note : (title || avatar) && t.next != null ? t.next : t.count);
+        if (avatar) v.setImageViewBitmap(R.id.w_avatar, t.avatar);
         v.setInt(R.id.w_linha, "setMaxLines", (data ? room >= 82 : room >= 34) ? 2 : 1);
         v.setOnClickPendingIntent(android.R.id.background, open(c, null));
         v.setOnClickPendingIntent(R.id.w_gravar, open(c, "gravar"));
@@ -148,7 +207,7 @@ public class WeekWidget extends AppWidgetProvider {
     }
 
     // ---------- textos ----------
-    private static final class Text { String big, spoken, count, next, note; }
+    private static final class Text { String big, spoken, count, next, note; Bitmap avatar; }
 
     private static String day(int plus) {
         Calendar t = Calendar.getInstance();
@@ -167,7 +226,7 @@ public class WeekWidget extends AppWidgetProvider {
             int monday = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7; // dias desde a segunda
             String from = day(-monday), to = day(0);
             long sec = 0;
-            int min = 0, n = 0;
+            int min = 0, n = 0, now = 0;
             for (int i = 0; i < days.length(); i++) {
                 JSONObject d = days.getJSONObject(i);
                 String at = d.getString("d");
@@ -175,6 +234,7 @@ public class WeekWidget extends AppWidgetProvider {
                 sec += d.getLong("s");
                 min += d.getInt("m");
                 n += d.getInt("n");
+                if (at.equals(to)) now = d.getInt("n");
             }
             min += Math.round(sec / 60f); // a mesma conta do Início
             int hours = min / 60, rest = min % 60;
@@ -183,10 +243,22 @@ public class WeekWidget extends AppWidgetProvider {
             t.big = hours > 0 ? hours + " h " + rest + " min" : min + " min";
             JSONObject p = o.optJSONObject("prox");
             if (p != null) t.next = when(p.getString("d"), to) + ": " + p.getString("n");
+            if (avatarKey(c).isEmpty()) return t;
+            int race = until(o.optString("prova"));
+            if (race >= 0) t.next = race == 0 ? "Hoje é dia de prova" : race == 1 ? "Sua prova é amanhã" : "Sua prova: faltam " + race + " dias";
+            String next = p == null ? "" : p.getString("d");
+            t.avatar = BitmapFactory.decodeFile(pose(c, now > 0 ? "feito" : race >= 0 ? "prova"
+                    : to.equals(o.optString("desc")) || next.compareTo(to) > 0 ? "descanso" : "pronto").getPath());
         } catch (JSONException e) {
             t.big = null;
         }
         return t;
+    }
+
+    /** Dias até a data, de 0 a 6; -1 se já passou, se falta mais ou se não há data. */
+    private static int until(String date) {
+        for (int i = 0; i < 7; i++) if (day(i).equals(date)) return i;
+        return -1;
     }
 
     private static String when(String date, String today) {

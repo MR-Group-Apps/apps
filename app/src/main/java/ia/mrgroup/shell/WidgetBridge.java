@@ -46,6 +46,21 @@ class WidgetBridge {
         WeekWidget.save(c, json);
     }
 
+    /** Quais desenhos do avatar já estão aqui: a página só manda de novo quando algo muda. "-": com digital ou PIN, o widget não mostra o avatar. */
+    @JavascriptInterface
+    public String avatarKey() { return !has() || WeekWidget.locked(c) ? "-" : WeekWidget.avatarKey(c); }
+
+    /** Desenhos do avatar, só de quem ligou. Chave vazia: apaga. */
+    @JavascriptInterface
+    public void avatar(String key, String json) {
+        if (!has() || key == null || key.length() > 80 || !key.isEmpty() && (!active() || json == null || json.length() > 2000000)) return;
+        try {
+            WeekWidget.avatar(c, key, key.isEmpty() ? null : new JSONObject(json));
+        } catch (JSONException e) {
+            WeekWidget.avatar(c, "", null);
+        }
+    }
+
     /** Dados do app apagados: o widget também esquece. */
     @JavascriptInterface
     public void clear() { if (has()) WeekWidget.save(c, null); }

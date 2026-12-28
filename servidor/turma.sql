@@ -77,6 +77,27 @@ create table if not exists turma.mensagens(
   criado timestamptz not null default now());
 create index if not exists mensagens_criado on turma.mensagens(criado);
 
+-- Dupla (Ciclo 532): duas pessoas com a mesma meta de dias ativos por semana. Do treino, guarda só quantos dias, por até 5 semanas.
+create table if not exists turma.duplas(
+  id uuid primary key default gen_random_uuid(),
+  codigo text unique, -- some quando a segunda pessoa entra
+  a uuid not null unique references turma.pessoas(id) on delete cascade,
+  b uuid unique references turma.pessoas(id) on delete cascade,
+  meta smallint not null check (meta between 2 and 5),
+  semanas int not null default 0, -- semanas em que as duas cumpriram; nunca diminui
+  inicio date, -- segunda-feira da semana em que a dupla se formou
+  criado timestamptz not null default now(),
+  check (a <> b));
+create table if not exists turma.dupla_semanas(
+  dupla uuid not null references turma.duplas(id) on delete cascade,
+  semana date not null,
+  dias_a smallint not null default 0 check (dias_a between 0 and 7),
+  dias_b smallint not null default 0 check (dias_b between 0 and 7),
+  inc_a smallint check (inc_a between 0 and 3), -- incentivo que a pessoa "a" mandou
+  inc_b smallint check (inc_b between 0 and 3),
+  contada boolean not null default false,
+  primary key (dupla, semana));
+
 -- As políticas de linha ficam ligadas e vazias: mesmo que alguém publique o esquema por engano, nada aparece.
 do $$ declare t record; begin
   for t in select tablename from pg_tables where schemaname = 'turma' loop
@@ -337,9 +358,11 @@ create or replace function public.tm_bloquear(pessoa uuid, sim boolean) returns 
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
   if sim is not true then delete from turma.bloqueios where quem = v and alvo = tm_bloquear.pessoa; return; end if;
-  if pessoa = v or not exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = tm_bloquear.pessoa)
+  if pessoa = v or not (exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = tm_bloquear.pessoa)
+    or exists (select 1 from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa)))
     then raise exception 'nao_achei'; end if;
   insert into turma.bloqueios values (v, tm_bloquear.pessoa) on conflict do nothing;
+  delete from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa);
   delete from turma.incentivos i using turma.publicacoes p where p.id = i.publicacao
     and ((i.pessoa = v and p.autor = tm_bloquear.pessoa) or (i.pessoa = tm_bloquear.pessoa and p.autor = v));
 end $$;
@@ -389,6 +412,89 @@ declare v uuid := turma.eu(); begin
     select p.id, p.apelido, p.avatar, p.id = v as eu, 10 * (select count(*) from turma.dias d where d.pessoa = p.id and d.dia >= turma.segunda()) as pontos
     from turma.membros m join turma.pessoas p on p.id = m.pessoa
     where m.grupo = tm_semana.grupo and m.ranking and not turma.bloqueado(v, p.id)) x), '[]'::jsonb);
+end $$;
+
+-- ---------- dupla: a semana conta quando as duas pessoas cumprem a meta ----------
+create or replace function turma.minha_dupla(v uuid) returns turma.duplas language sql stable set search_path = '' as $$
+  select d.* from turma.duplas d where d.a = v or d.b = v limit 1 $$;
+-- Nulo: sem dupla. Sem "par": convite esperando a outra pessoa.
+create or replace function public.tm_dupla() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duplas := turma.minha_dupla(v); s turma.dupla_semanas; souA boolean; begin
+  if d.id is null then return null; end if;
+  souA := d.a = v;
+  select * into s from turma.dupla_semanas x where x.dupla = d.id and x.semana = turma.segunda();
+  return jsonb_build_object('codigo', d.codigo, 'meta', d.meta, 'semanas', d.semanas, 'semana', turma.segunda(),
+    'dias', coalesce(case when souA then s.dias_a else s.dias_b end, 0), 'dei', case when souA then s.inc_a else s.inc_b end,
+    'par', (select jsonb_build_object('id', p.id, 'apelido', p.apelido, 'avatar', p.avatar,
+        'dias', coalesce(case when souA then s.dias_b else s.dias_a end, 0), 'mandou', case when souA then s.inc_b else s.inc_a end)
+      from turma.pessoas p where p.id = case when souA then d.b else d.a end));
+end $$;
+create or replace function public.tm_dupla_criar(meta int) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); c text := turma.sorteia(8); begin
+  if meta is null or meta not between 2 and 5 then raise exception 'meta'; end if;
+  perform 1 from turma.pessoas where id = v for update;
+  if (turma.minha_dupla(v)).id is not null then raise exception 'ja_tem_dupla'; end if;
+  insert into turma.duplas(codigo, a, meta) values (c, v, tm_dupla_criar.meta);
+  return c;
+end $$;
+-- Mostra quem convidou antes de aceitar. Nulo: código errado ou já usado (contado), ou alguém bloqueou o outro.
+create or replace function public.tm_dupla_convite(codigo text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duplas; begin
+  perform turma.pode_tentar();
+  select * into d from turma.duplas x where x.codigo = upper(regexp_replace(coalesce(tm_dupla_convite.codigo, ''), '[^A-Za-z0-9]', '', 'g'));
+  if d.id is null or turma.bloqueado(d.a, v) then insert into turma.tentativas(conta) values (auth.uid()); return null; end if;
+  if d.a = v then raise exception 'propria'; end if;
+  return (select jsonb_build_object('id', d.id, 'meta', d.meta, 'apelido', p.apelido, 'avatar', p.avatar) from turma.pessoas p where p.id = d.a);
+end $$;
+create or replace function public.tm_dupla_aceitar(codigo text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); c jsonb := public.tm_dupla_convite(codigo); begin
+  if c is null then return false; end if;
+  perform 1 from turma.pessoas where id = v for update;
+  if (turma.minha_dupla(v)).b is not null then raise exception 'ja_tem_dupla'; end if;
+  delete from turma.duplas d where d.a = v; -- o próprio convite, que ninguém aceitou
+  update turma.duplas d set b = v, codigo = null, inicio = turma.segunda() where d.id = (c->>'id')::uuid and d.b is null;
+  return found;
+end $$;
+create or replace function public.tm_dupla_meta(meta int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  if meta is null or meta not between 2 and 5 then raise exception 'meta'; end if;
+  update turma.duplas d set meta = tm_dupla_meta.meta where d.a = v or d.b = v;
+end $$;
+-- O app manda quantos dias teve atividade nesta semana e na anterior, para o domingo contar mesmo se o app só abrir na segunda.
+create or replace function public.tm_dupla_dias(semana date, dias int, antes int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duplas; s date; n int; begin
+  select * into d from turma.duplas x where (x.a = v or x.b = v) and x.b is not null for update;
+  if d.id is null or semana is distinct from turma.segunda() then return; end if;
+  foreach s in array array[semana, semana - 7] loop
+    continue when s < d.inicio;
+    n := least(greatest(coalesce(case when s = semana then dias else antes end, 0), 0), 7);
+    insert into turma.dupla_semanas as x (dupla, semana, dias_a, dias_b) values (d.id, s, case when d.a = v then n else 0 end, case when d.b = v then n else 0 end)
+      on conflict on constraint dupla_semanas_pkey do update set
+        dias_a = case when d.a = v then n else x.dias_a end, dias_b = case when d.b = v then n else x.dias_b end;
+    update turma.dupla_semanas x set contada = true where x.dupla = d.id and x.semana = s and not x.contada and least(x.dias_a, x.dias_b) >= d.meta;
+    if found then update turma.duplas x set semanas = x.semanas + 1 where x.id = d.id; end if;
+  end loop;
+  delete from turma.dupla_semanas x where x.dupla = d.id and x.semana < turma.segunda() - 28;
+end $$;
+create or replace function public.tm_dupla_incentivar(tipo int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duplas := turma.minha_dupla(v); begin
+  if d.b is null then raise exception 'nao_achei'; end if;
+  insert into turma.dupla_semanas as x (dupla, semana, inc_a, inc_b) values (d.id, turma.segunda(), case when d.a = v then tipo end, case when d.b = v then tipo end)
+    on conflict on constraint dupla_semanas_pkey do update set
+      inc_a = case when d.a = v then tipo else x.inc_a end, inc_b = case when d.b = v then tipo else x.inc_b end;
+end $$;
+-- Desfaz a dupla ou cancela o convite: apaga tudo dela.
+create or replace function public.tm_dupla_sair() returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  delete from turma.duplas d where d.a = v or d.b = v;
 end $$;
 
 -- ---------- mensagens para o responsável pelo app ----------

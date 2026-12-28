@@ -656,6 +656,19 @@ def widget_place():
     if text.get('tempo') is None or not re.search(r'\d+ min', text['tempo']) or text.get('gravar') != 'Gravar':
         bad(f'saude: o widget não mostrou a semana ({text})'); return False
     ok(f'saude: o widget entra na tela inicial pelo app e mostra a semana ({text["tempo"]})')
+    # Ciclo 531: o avatar entra ao lado do texto só depois de ligar no Perfil
+    if 'avatar' in parts:
+        bad('saude: o avatar apareceu no widget sem a pessoa ligar')
+    if open_home_widget_card() and tap_visible(lambda t: t.startswith('Mostrar o avatar')):
+        time.sleep(6); text, parts = widget_shot('avatar')
+        if crashed(pkg):
+            diag(pkg); bad('saude: travou ao ligar o avatar do widget'); return False
+        if 'avatar' in parts and re.search(r'\d+ min', text.get('tempo') or '') and text.get('gravar') == 'Gravar':
+            ok(f'saude: o avatar aparece no widget, ao lado da semana ({text})')
+        else:
+            bad(f'saude: o avatar não apareceu no widget ({text}, {list(parts)})')
+    else:
+        shot('saude-9-sem-avatar'); bad('saude: não achei "Mostrar o avatar" no Perfil')
     adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(3); widget_shot('escuro')
     adb('shell', 'settings', 'put', 'system', 'font_scale', '1.5'); time.sleep(4); big, _ = widget_shot('escuro-letra-grande')
     adb('shell', 'cmd', 'uimode', 'night', 'no'); adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(4)
@@ -702,10 +715,10 @@ def widget_after_run():
             if menu is not None:
                 tap(menu); time.sleep(2); seen = [label(n).strip()[:60] for n in nodes() if label(n).strip()]
         locked = any('digital/PIN do celular: ligado' in t for t in seen)
-        text, _ = widget_shot('com-pin')
+        text, parts = widget_shot('com-pin')
         if not locked:
             report.append('AVISO saude: widget com PIN não testado (o PIN não foi aceito)'); print(report[-1], seen[:40], flush=True)
-        elif not text.get('tempo') and 'dentro do app' in text.get('linha', ''):
+        elif not text.get('tempo') and 'avatar' not in parts and 'dentro do app' in text.get('linha', ''):
             ok('saude: com PIN no app, o widget esconde a semana')
         else:
             bad(f'saude: com PIN no app, o widget continua mostrando a semana ({text})')
