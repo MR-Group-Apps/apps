@@ -9893,8 +9893,9 @@ def iphone_icone(b):
     p.evaluate("atlas4Show('import')")
     p.set_input_files('#atlas4File', files=[{'name': 'mr.atlasbackup', 'mimeType': '', 'buffer': json.dumps(copia_feita).encode()}])
     p.fill('#atlas4Pass', 'senha ficticia 1')
+    p.evaluate('()=>{window.__antes=1}')
     p.click('#atlas4Go')
-    until(p, 'state.act64?.acts?.length===1', 20)
+    until(p, '!window.__antes&&window.A64&&state.act64?.acts?.length===1', 20)  # a página recarrega sozinha para aplicar os ajustes da cópia
     check(True, 'iPhone: a cópia feita no Safari entra pelo ícone')
     p.evaluate("atlas4Dialog.close()")
     p.evaluate("()=>{const L=document.body.appendChild(document.createElement('iframe')).contentWindow.localStorage;L.setItem('atlas.prefs.v1.saude','{}')}")
