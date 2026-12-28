@@ -5,11 +5,12 @@
   "controller": "MR, de Régis Mainardi",
   "controllerPublic": "MR Group",
   "privacyEmail": "mrgroup.hub@gmail.com",
-  "policyVersion": "2026-12-28.1",
+  "policyVersion": "2026-12-28.2",
   "downloadSiteUrl": "",
   "turma": {
     "url": "https://cucetxazwysdvfovtiku.supabase.co",
-    "key": "sb_publishable_9QjJ0PYmPgjaKLwbvgczaA__iC4kV5g"
+    "key": "sb_publishable_9QjJ0PYmPgjaKLwbvgczaA__iC4kV5g",
+    "dupla": true
   },
   "publicProductIds": ["saude"],
   "products": [
