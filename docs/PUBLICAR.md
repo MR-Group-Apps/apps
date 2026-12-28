@@ -46,7 +46,7 @@ O Saúde.ia instalado pelo site consulta, toda vez que abre e, ao voltar para el
 **Play Store.** A loja proíbe que o app instale a própria atualização. Por isso o AAB é gerado com `-Ploja`, sem a permissão `REQUEST_INSTALL_PACKAGES`, e o workflow falha se ela aparecer no pacote. Nunca envie à loja um AAB gerado sem `-Ploja`.
 
 ## Quadro de novidades
-Depois de atualizar, o app mostra o que mudou em imagens (Ciclo 533). Em cada versão: inclua a entrada em `NOV234.L` (`web/saude.html`); o que a pessoa vê na tela leva o nome da imagem no fim, e o que é só interno fica sem imagem e entra como nota. As imagens ficam em `web/novidades/` e são refeitas com `node tools/novidades/telas.js`, depois de montar o site. Só a versão atual mostra imagens; as puladas ficam em texto. Função desligada não entra.
+Depois de atualizar, o app mostra o que mudou em imagens (Ciclo 533). Em cada versão: inclua a entrada em `NOV234.L` (`web/saude.html`); o que a pessoa vê na tela leva o nome da imagem no fim, e o que é só interno fica sem imagem e entra como nota. As imagens ficam em `web/novidades/` e são refeitas com `node tools/novidades/telas.js`, depois de montar o site. As três últimas versões publicadas aparecem abertas, com imagens; quem pulou mais do que isso vê as anteriores em texto. Quando uma versão sair das três, apague as imagens dela. Função desligada não entra.
 
 ## Página de quem chega por um convite
 A página inicial do site apresenta o Saúde.ia. O texto fica em `shell/pagina-saude.html` e as telas em `web/pagina/`, reduzidas das imagens da loja por `node tools/play_imagens.js`. A imagem que o WhatsApp mostra junto do link é gerada com `node tools/convite_imagem.js`. Refaça as telas e a imagem quando o visual do app mudar.

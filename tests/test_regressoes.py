@@ -9071,15 +9071,15 @@ def novidades(b):
     volta('')
     until(p, aberto)
     p.evaluate("document.documentElement.classList.add('atlas-fs2')")
-    r = p.evaluate("()=>{const d=document.getElementById('a64dlg'),k=d.querySelector('[data-n234]').getBoundingClientRect();return {abertas:d.querySelectorAll('#nv234>.nc533').length||+!!d.querySelector('#nv234>ul'),dobradas:d.querySelectorAll('#nv234 details').length,lado:d.scrollWidth<=d.clientWidth,botao:k.bottom<=innerHeight&&k.height>=44}}")
-    check(r == {'abertas': 1, 'dobradas': sum(1 for v, _ in L[1:]), 'lado': True, 'botao': True}, f'novidades: a versão atual aberta, as puladas recolhidas e Entendi à vista em 320 px com letra grande {r}')
+    r = p.evaluate("()=>{const d=document.getElementById('a64dlg'),k=d.querySelector('[data-n234]').getBoundingClientRect();return {abertas:d.querySelectorAll('#nv234>.vs533').length,dobradas:d.querySelectorAll('#nv234 details').length,lado:d.scrollWidth<=d.clientWidth,botao:k.bottom<=innerHeight&&k.height>=44}}")
+    check(r == {'abertas': 3, 'dobradas': len(L) - 3, 'lado': True, 'botao': True}, f'novidades: as três últimas versões abertas, as outras puladas recolhidas e Entendi à vista em 320 px com letra grande {r}')
     # Ciclo 533: o que mudou na tela aparece em imagem; o que é interno fica como nota
-    I = [x[2] for x in L[0][1] if len(x) > 2]
+    I = [x[2] for _, V in L[:3] for x in V if len(x) > 2]
     if I:
         until(p, "[...document.querySelectorAll('.nc533 img')].every(i=>i.complete)")
         check(p.evaluate("[...document.querySelectorAll('.nc533 img')].filter(i=>i.naturalWidth===640).length") == len(I) == p.locator('.nc533 li').count(), f'novidades: cada mudança de tela tem a sua imagem {I}')
-        check(p.locator('#nv234>.nl234 li').count() == len(L[0][1]) - len(I) and not p.evaluate(AUDIT), 'novidades: sem imagem, vira nota; o quadro passa na auditoria')
-        if len(I) > 1:
+        check(p.locator('.vs533>.nl234 li').count() == sum(len(V) for _, V in L[:3]) - len(I) and not p.evaluate(AUDIT), 'novidades: sem imagem, vira nota; o quadro passa na auditoria')
+        if sum(len(x) > 2 for x in L[0][1]) > 1:
             p.evaluate("()=>{const u=document.querySelector('.nc533');u.scrollTo({left:u.scrollWidth,behavior:'instant'})}")
             until(p, "document.querySelector('.np533 i:last-child').classList.contains('on')")
             check(True, 'novidades: os pontos acompanham o cartão')
@@ -9091,7 +9091,7 @@ def novidades(b):
     check(not p.evaluate(f"!!{aberto}"), 'novidades: não aparece de novo')
     volta(L[1][0])
     until(p, aberto)
-    check(p.locator('#nv234 details').count() == 0, 'novidades: quem não pulou versão vê só a atual')
+    check(p.locator('#nv234 details').count() == 0 and p.locator('.vs533').count() == 3, 'novidades: quem não pulou versão vê as três últimas')
     p.click('[data-n234]')
     volta('')
     p.evaluate("A64.startRec('run')")
@@ -9104,7 +9104,7 @@ def novidades(b):
     p.locator('#atlas-menu-btn').click()
     p.locator('.atlas-menu-item', has_text='Novidades da versão').click()
     until(p, aberto)
-    check(p.locator('#nv234 details').count() == len(L) - 1, 'novidades: o quadro fica no menu')
+    check(p.locator('#nv234 details').count() == len(L) - 3, 'novidades: o quadro fica no menu')
     c.close()
 
 
