@@ -42,6 +42,14 @@ const TELAS = {
     await p.waitForFunction(() => document.querySelector('.cm530 img')?.naturalWidth > 1); await espera(p, 500);
     return topo(p, '[data-r=nov]', 90);
   },
+  // beta.89
+  async dupla(p) { // servidor de mentira: nada sai para a rede
+    const par = { id: 'p', apelido: 'Marina', avatar: { pele: 'p3', cabelo: 'rabo', ac: ['viseira'] }, dias: 2, mandou: 1 }, eu = { id: 'e', apelido: 'Alex', avatar: AVATAR, regras: '1', grupos: [], bloqueados: [] };
+    await p.route('https://*.supabase.co/**', r => { const f = r.request().url(), h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+      return r.fulfill({ headers: h, json: f.endsWith('tm_estado') ? eu : f.endsWith('tm_dupla') ? { codigo: null, meta: 3, semanas: 6, semana: '2000-01-03', dias: 3, dei: null, par } : null }); });
+    await p.evaluate(() => { mutate(s => { s.tu470 = { cod: 'A'.repeat(20), s: { a: 'x', r: 'x', t: Date.now() + 36e5 } }; }); NAV90.go('inicio'); document.querySelector('[data-s101="inicio.turma"]').click(); });
+    await p.waitForSelector('.pc532 svg'); await espera(p, 800); return topo(p, '.du532', 90);
+  },
   // beta.87
   async sugestao(p) {
     await p.evaluate(() => { NAV90.go('provas'); document.querySelector('.ft120').click(); }); await p.click('[data-r120=ideia]'); await p.fill('#tx120', 'Que tal um desafio por mês?');
