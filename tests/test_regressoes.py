@@ -9970,10 +9970,11 @@ def iphone_icone(b):
     p.evaluate("atlas4Show('import')")
     p.set_input_files('#atlas4File', files=[{'name': 'mr.atlasbackup', 'mimeType': '', 'buffer': json.dumps(copia_feita).encode()}])
     p.fill('#atlas4Pass', 'senha ficticia 1')
+    p.evaluate('window.__antes=1')
     p.click('#atlas4Go')
-    until(p, 'state.act64?.acts?.length===1', 20)
+    # a cópia traz ajustes, e o app reabre sozinho para aplicar: seguir antes disso falhava em máquina lenta
+    until(p, "!window.__antes&&state.act64?.acts?.length===1&&document.getElementById('nav90')", 20)
     check(True, 'iPhone: a cópia feita no Safari entra pelo ícone')
-    p.evaluate("atlas4Dialog.close()")
     p.evaluate("()=>{const L=document.body.appendChild(document.createElement('iframe')).contentWindow.localStorage;L.setItem('atlas.prefs.v1.saude','{}')}")
     p.evaluate(corre, [2, 5])
     until(p, "document.getElementById('atlas-bk')")
