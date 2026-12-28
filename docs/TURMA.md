@@ -32,6 +32,18 @@ Uma pessoa contra a outra, até o prazo (só hoje, domingo, 7 ou 14 dias): mais 
 
 Para ligar, nesta ordem: rodar `servidor/turma.sql` inteiro de novo no SQL Editor; pôr `"duelo": true` dentro de `turma` em `mr.config.json`; mudar `policyVersion`, porque a política ganha o item do duelo.
 
+## Treino marcado (ciclo 571), desligado
+Várias pessoas (até 50) marcam dia e hora, cada uma treina onde estiver, e todas largam juntas. Pode ser para um grupo inteiro ou por convite com código, uma vez ou toda semana. Pedido de 28/12/2026: "não mostrar a posição real, apenas a quilometragem".
+
+- **Mapa:** quatro desenhos prontos (`MAPA571`). O avatar aparece no ponto da distância feita; o servidor não tem coluna para lugar.
+- **Largada:** abre 15 minutos antes e fecha 15 minutos depois. O app acerta o relógio do celular pelo do servidor (`RELO`), e a contagem (`rec.esp.ate`, em `LARG118`) termina na mesma hora para todo mundo. Quem se atrasa conta o próprio tempo.
+- **Ao vivo:** distância e tempo em movimento a cada 10 s, ou 20 s com mais de 15 pessoas (`tm_marcado_vivo`). A voz fala de quem está mais perto a cada km, nas ultrapassagens (no máximo uma por minuto), nas chegadas e nas mensagens prontas.
+- **Resultado:** sai quando todas as pessoas que largaram terminam, ou 8 horas depois. Quem parou antes aparece com o que fez. Treino descartado sai com zero.
+- **Toda semana:** a próxima data nasce quando alguém abre a lista, e cada pessoa responde de novo.
+- **Lembrete:** o celular avisa 1 hora antes (`window.atlasAvisos`, em `shell/atlas-shell.js`), mesmo com o app fechado. Cancelamento só chega quando o app é aberto, porque não há notificação enviada pelo servidor.
+
+Para ligar: o mesmo caminho do duelo, com `"marcado": true`.
+
 ## O que sai do aparelho
 Só o que `avatarTM`, `dadosTM` e `diasTM` montam em `web/saude.html`, e o banco descarta o que não estiver na lista. O desenho do trajeto vai em um quadro de 0 a 1000, sem coordenadas e sem os 300 m do começo e do fim. Batimentos, peso, calorias, fotos, notas, nome e horário do treino não vão.
 

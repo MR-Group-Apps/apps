@@ -137,6 +137,38 @@ create table if not exists turma.duelo_treinos(
 create index if not exists duelo_treinos_duelo on turma.duelo_treinos(duelo, pessoa);
 create unique index if not exists duelo_treinos_vivo on turma.duelo_treinos(duelo, pessoa) where vivo;
 
+-- Treino marcado (Ciclo 571): várias pessoas largam na mesma hora, cada uma onde estiver. O "mapa" é um desenho pronto do app, sem lugar de verdade:
+-- cada pessoa aparece nele pela distância que já fez. A localização nunca chega aqui.
+create table if not exists turma.marcados(
+  id uuid primary key default gen_random_uuid(),
+  codigo text unique, -- só quando é por convite; no grupo, todo mundo do grupo vê
+  dono uuid not null references turma.pessoas(id) on delete cascade,
+  grupo uuid references turma.grupos(id) on delete cascade,
+  nome text not null check (char_length(nome) between 2 and 40),
+  metros int not null check (metros between 1000 and 100000),
+  mapa smallint not null check (mapa between 0 and 3),
+  largada timestamptz not null,
+  semanal boolean not null default false,
+  criado timestamptz not null default now(),
+  check ((grupo is null) or (codigo is null)));
+create index if not exists marcados_grupo on turma.marcados(grupo, largada);
+create index if not exists marcados_dono on turma.marcados(dono);
+create table if not exists turma.marcado_pessoas(
+  marcado uuid not null references turma.marcados(id) on delete cascade,
+  pessoa uuid not null references turma.pessoas(id) on delete cascade,
+  vai boolean, -- nulo: ainda não respondeu
+  esporte text not null default 'run' check (esporte in ('run','walk','ride','wheel','hand')),
+  pronto timestamptz, -- entrou na largada
+  metros int not null default 0,
+  segundos int not null default 0,
+  chegou int, -- segundos da largada até completar a distância
+  saiu boolean not null default false, -- terminou de gravar
+  msg smallint check (msg between 0 and 7),
+  em timestamptz,
+  atual timestamptz not null default now(),
+  primary key (marcado, pessoa));
+create index if not exists marcado_pessoas_pessoa on turma.marcado_pessoas(pessoa);
+
 -- As políticas de linha ficam ligadas e vazias: mesmo que alguém publique o esquema por engano, nada aparece.
 do $$ declare t record; begin
   for t in select tablename from pg_tables where schemaname = 'turma' loop
@@ -181,6 +213,8 @@ create or replace function turma.sai(g uuid, p uuid) returns void language plpgs
 declare novo uuid; begin
   perform 1 from turma.grupos where id = g for update;
   delete from turma.publicacoes where grupo = g and autor = p;
+  delete from turma.marcados where grupo = g and dono = p;
+  delete from turma.marcado_pessoas x using turma.marcados m where m.id = x.marcado and m.grupo = g and x.pessoa = p;
   delete from turma.membros where grupo = g and pessoa = p;
   if exists (select 1 from turma.grupos where id = g and dono = p) then
     select pessoa into novo from turma.membros where grupo = g order by entrou, pessoa limit 1;
@@ -399,7 +433,8 @@ declare v uuid := turma.eu(); begin
   if sim is not true then delete from turma.bloqueios where quem = v and alvo = tm_bloquear.pessoa; return; end if;
   if pessoa = v or not (exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = tm_bloquear.pessoa)
     or exists (select 1 from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa))
-    or exists (select 1 from turma.duelos d where (d.a = v and tm_bloquear.pessoa in (d.b, d.para)) or (d.a = tm_bloquear.pessoa and v in (d.b, d.para))))
+    or exists (select 1 from turma.duelos d where (d.a = v and tm_bloquear.pessoa in (d.b, d.para)) or (d.a = tm_bloquear.pessoa and v in (d.b, d.para)))
+    or exists (select 1 from turma.marcado_pessoas a join turma.marcado_pessoas b on b.marcado = a.marcado where a.pessoa = v and b.pessoa = tm_bloquear.pessoa))
     then raise exception 'nao_achei'; end if;
   insert into turma.bloqueios values (v, tm_bloquear.pessoa) on conflict do nothing;
   delete from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa);
@@ -642,7 +677,7 @@ declare v uuid := turma.eu(); r record; d turma.duelos; hoje date := (now() at t
     end loop;
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'valor', turma.placar(e, o.p), 'msg', case when e.a = v then e.msg_b else e.msg_a end, 'em', case when e.a = v then e.em_b else e.em_a end,
-      'vivo', t.id is not null, 'metros', t.metros, 'segundos', t.segundos))
+      'vivo', t.id is not null, 'metros', t.metros, 'segundos', t.segundos, 'idade', extract(epoch from now() - t.atual)::int))
     from turma.duelos e cross join lateral (select case when e.a = v then e.b else e.a end as p) o
     left join turma.duelo_treinos t on t.duelo = e.id and t.pessoa = o.p and t.vivo and t.atual > now() - interval '90 seconds'
     where v in (e.a, e.b) and e.b is not null and not turma.fechado(e)), '[]'::jsonb);
@@ -674,6 +709,124 @@ create or replace function public.tm_duelo_sair(duelo uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
   delete from turma.duelos d where d.id = duelo and (d.a = v or d.b = v or d.para = v);
+end $$;
+
+-- ---------- treino marcado: várias pessoas, a mesma largada ----------
+create or replace function turma.vejo_marcado(marcado uuid, v uuid) returns turma.marcados language plpgsql stable set search_path = '' as $$
+declare m turma.marcados; begin
+  select * into m from turma.marcados x where x.id = marcado and not turma.bloqueado(v, x.dono)
+    and (x.dono = v or exists (select 1 from turma.marcado_pessoas p where p.marcado = x.id and p.pessoa = v) or exists (select 1 from turma.membros b where b.grupo = x.grupo and b.pessoa = v));
+  if m.id is null then raise exception 'sem_marcado'; end if;
+  return m;
+end $$;
+-- Acaba quando todos que largaram terminaram (depois dos 15 minutos de tolerância) ou 8 horas depois da largada.
+create or replace function turma.marcado_fim(m turma.marcados) returns boolean language sql stable set search_path = '' as $$
+  select now() > m.largada + interval '8 hours' or (now() > m.largada + interval '15 minutes'
+    and exists (select 1 from turma.marcado_pessoas p where p.marcado = m.id and p.pronto is not null)
+    and not exists (select 1 from turma.marcado_pessoas p where p.marcado = m.id and p.pronto is not null and p.chegou is null and not p.saiu)) $$;
+create or replace function turma.marcado_json(m turma.marcados, v uuid, todos boolean) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', m.id, 'nome', m.nome, 'metros', m.metros, 'mapa', m.mapa, 'largada', m.largada, 'semanal', m.semanal, 'codigo', m.codigo, 'dono', m.dono = v, 'agora', clock_timestamp(),
+    'grupo', (select g.nome from turma.grupos g where g.id = m.grupo), 'fechado', turma.marcado_fim(m),
+    'vai', (select p.vai from turma.marcado_pessoas p where p.marcado = m.id and p.pessoa = v), 'esporte', (select p.esporte from turma.marcado_pessoas p where p.marcado = m.id and p.pessoa = v),
+    'vao', (select count(*) from turma.marcado_pessoas p where p.marcado = m.id and p.vai and not turma.bloqueado(v, p.pessoa)),
+    'pessoas', coalesce((select jsonb_agg(jsonb_build_object('id', x.pessoa, 'apelido', q.apelido, 'avatar', q.avatar, 'eu', x.pessoa = v, 'marcou', x.pessoa = m.dono, 'esporte', x.esporte, 'pronto', x.pronto is not null,
+          'metros', x.metros, 'segundos', x.segundos, 'chegou', x.chegou, 'saiu', x.saiu, 'vivo', x.pronto is not null and not x.saiu and x.atual > now() - interval '90 seconds', 'idade', extract(epoch from now() - x.atual)::int)
+        order by x.chegou nulls last, x.metros desc, x.pessoa = m.dono desc, q.apelido, x.pessoa)
+      from (select * from turma.marcado_pessoas p where p.marcado = m.id and p.vai and not turma.bloqueado(v, p.pessoa) order by p.pessoa = v desc, p.chegou nulls last, p.metros desc limit case when todos then 50 else 6 end) x
+      join turma.pessoas q on q.id = x.pessoa), '[]'::jsonb)) $$;
+-- Os que ainda vão acontecer e os 10 últimos. O que se repete toda semana ganha a próxima data aqui, com quem já participava.
+create or replace function public.tm_marcados() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); m turma.marcados; n uuid; begin
+  for m in select x.* from turma.marcados x where x.semanal and x.largada < now() - interval '8 hours'
+      and (x.dono = v or exists (select 1 from turma.marcado_pessoas p where p.marcado = x.id and p.pessoa = v) or exists (select 1 from turma.membros b where b.grupo = x.grupo and b.pessoa = v)) for update skip locked loop
+    update turma.marcados x set semanal = false, codigo = null where x.id = m.id;
+    insert into turma.marcados(codigo, dono, grupo, nome, metros, mapa, largada, semanal)
+      values (m.codigo, m.dono, m.grupo, m.nome, m.metros, m.mapa, m.largada + interval '7 days' * ceil(extract(epoch from now() - m.largada) / 604800), true) returning id into n;
+    insert into turma.marcado_pessoas(marcado, pessoa, vai, esporte) select n, p.pessoa, case when p.pessoa = m.dono then true end, p.esporte from turma.marcado_pessoas p where p.marcado = m.id;
+  end loop;
+  return coalesce((select jsonb_agg(z.j order by z.fim, case when z.fim then -extract(epoch from z.largada) else extract(epoch from z.largada) end) from (
+    select turma.marcado_json(y, v, false) j, turma.marcado_fim(y) fim, y.largada, row_number() over (partition by turma.marcado_fim(y) order by case when turma.marcado_fim(y) then -extract(epoch from y.largada) else extract(epoch from y.largada) end) k
+    from turma.marcados y where not turma.bloqueado(v, y.dono) and (y.dono = v or exists (select 1 from turma.marcado_pessoas p where p.marcado = y.id and p.pessoa = v) or exists (select 1 from turma.membros b where b.grupo = y.grupo and b.pessoa = v))) z
+    where z.k <= case when z.fim then 10 else 30 end), '[]'::jsonb);
+end $$;
+create or replace function public.tm_marcado(marcado uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  return turma.marcado_json(turma.vejo_marcado(marcado, v), v, true);
+end $$;
+create or replace function public.tm_marcado_criar(grupo uuid, nome text, metros int, mapa int, largada timestamptz, semanal boolean, esporte text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); n text := turma.limpo(nome, 40); i uuid; begin
+  perform 1 from turma.pessoas where id = v for update;
+  if grupo is not null then perform turma.no_grupo(grupo, v); end if;
+  if char_length(n) < 2 then raise exception 'nome_marcado'; end if;
+  if largada is null or largada < now() + interval '1 minute' or largada > now() + interval '90 days' then raise exception 'data'; end if;
+  delete from turma.marcados x where x.largada < now() - interval '180 days';
+  if (select count(*) from turma.marcados x where x.dono = v and x.largada > now()) >= 5 then raise exception 'limite_marcados'; end if;
+  insert into turma.marcados(codigo, dono, grupo, nome, metros, mapa, largada, semanal)
+    values (case when tm_marcado_criar.grupo is null then turma.sorteia(8) end, v, tm_marcado_criar.grupo, n, tm_marcado_criar.metros, tm_marcado_criar.mapa, tm_marcado_criar.largada, coalesce(tm_marcado_criar.semanal, false)) returning id into i;
+  insert into turma.marcado_pessoas(marcado, pessoa, vai, esporte) values (i, v, true, tm_marcado_criar.esporte);
+  return i;
+end $$;
+-- Mostra o treino antes de responder. Nulo: código errado (contado), treino que já passou ou de quem bloqueou a pessoa.
+create or replace function public.tm_marcado_convite(codigo text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); m turma.marcados; begin
+  perform turma.pode_tentar();
+  select * into m from turma.marcados x where x.codigo = upper(regexp_replace(coalesce(tm_marcado_convite.codigo, ''), '[^A-Za-z0-9]', '', 'g')) and x.largada > now() - interval '15 minutes';
+  if m.id is null or turma.bloqueado(m.dono, v) then insert into turma.tentativas(conta) values (auth.uid()); return null; end if;
+  return turma.marcado_json(m, v, true);
+end $$;
+-- Responde se vai. Quem recebeu o código manda junto; no grupo, basta ser do grupo.
+create or replace function public.tm_marcado_ir(marcado uuid, codigo text, vai boolean, esporte text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); m turma.marcados; begin
+  if codigo is not null then
+    if (public.tm_marcado_convite(codigo)->>'id')::uuid is distinct from marcado then raise exception 'sem_marcado'; end if;
+    select * into m from turma.marcados x where x.id = marcado for update;
+  else
+    perform 1 from turma.marcados x where x.id = marcado for update;
+    m := turma.vejo_marcado(marcado, v);
+  end if;
+  if m.largada < now() - interval '15 minutes' then raise exception 'atrasado'; end if;
+  if vai and (select count(*) from turma.marcado_pessoas p where p.marcado = m.id and p.vai and p.pessoa <> v) >= 50 then raise exception 'marcado_cheio'; end if;
+  insert into turma.marcado_pessoas as p (marcado, pessoa, vai, esporte) values (m.id, v, coalesce(tm_marcado_ir.vai, false), tm_marcado_ir.esporte)
+    on conflict on constraint marcado_pessoas_pkey do update set vai = excluded.vai, esporte = case when p.pronto is null then excluded.esporte else p.esporte end;
+end $$;
+-- Da largada à chegada: grava o meu andamento e devolve, na mesma chamada, só os números de cada pessoa.
+-- Entra quem disse que vai, de 20 minutos antes a 15 minutos depois da largada. A chegada vale uma vez só.
+create or replace function public.tm_marcado_vivo(marcado uuid, metros int, segundos int, chegou int, saiu boolean) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); m turma.marcados := turma.vejo_marcado(marcado, v); p turma.marcado_pessoas; begin
+  select * into p from turma.marcado_pessoas x where x.marcado = m.id and x.pessoa = v for update;
+  if p.vai is not true then raise exception 'sem_marcado'; end if;
+  if p.pronto is null and (now() < m.largada - interval '20 minutes' or now() > m.largada + interval '15 minutes') then raise exception 'atrasado'; end if;
+  if now() < m.largada + interval '8 hours' then
+    update turma.marcado_pessoas x set pronto = coalesce(x.pronto, now()), atual = now(), saiu = coalesce(tm_marcado_vivo.saiu, false),
+        metros = case when now() >= m.largada - interval '5 seconds' and tm_marcado_vivo.metros between 0 and 400000 then tm_marcado_vivo.metros else x.metros end,
+        segundos = case when now() >= m.largada - interval '5 seconds' and tm_marcado_vivo.segundos between 0 and 86400 then tm_marcado_vivo.segundos else x.segundos end,
+        chegou = coalesce(x.chegou, case when tm_marcado_vivo.metros >= m.metros and tm_marcado_vivo.chegou between m.metros / 20 and 86400 then tm_marcado_vivo.chegou end)
+      where x.marcado = m.id and x.pessoa = v;
+  end if;
+  return jsonb_build_object('agora', clock_timestamp(), 'pessoas', (select jsonb_agg(jsonb_build_object('id', x.pessoa, 'metros', x.metros, 'segundos', x.segundos, 'chegou', x.chegou, 'saiu', x.saiu, 'msg', x.msg, 'em', x.em,
+      'vivo', not x.saiu and x.atual > now() - interval '90 seconds', 'idade', extract(epoch from now() - x.atual)::int))
+    from turma.marcado_pessoas x where x.marcado = m.id and x.pronto is not null and x.pessoa <> v and not turma.bloqueado(v, x.pessoa)));
+end $$;
+create or replace function public.tm_marcado_mensagem(marcado uuid, msg int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); m turma.marcados := turma.vejo_marcado(marcado, v); begin
+  if msg is null or msg not between 0 and 7 then raise exception 'msg'; end if;
+  if exists (select 1 from turma.marcado_pessoas x where x.marcado = m.id and x.pessoa = v and x.em > now() - interval '15 seconds') then raise exception 'espera'; end if;
+  update turma.marcado_pessoas x set msg = tm_marcado_mensagem.msg, em = now() where x.marcado = m.id and x.pessoa = v and x.pronto is not null;
+  if not found then raise exception 'sem_marcado'; end if;
+end $$;
+-- Quem marcou cancela para todos; os outros só saem da lista.
+create or replace function public.tm_marcado_sair(marcado uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  delete from turma.marcados m where m.id = marcado and m.dono = v;
+  if not found then delete from turma.marcado_pessoas p where p.marcado = tm_marcado_sair.marcado and p.pessoa = v; end if;
 end $$;
 
 -- ---------- mensagens para o responsável pelo app ----------

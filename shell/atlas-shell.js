@@ -220,7 +220,9 @@ function localIso(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(
 const VOLTA=[[10,'Quando quiser treinar, 15 minutos já valem.'],[21,'Seu histórico continua aqui. Quando quiser, comece leve: 15 minutos bastam.']];
 /* Ciclo 370: na segunda-feira, o resumo da semana que passou vai junto do aviso do dia. Na véspera e no dia de prova, o aviso é só a prova */
 function resumoSeg(c,d,isToday){if(P.id!=='saude'||c.sem!==true||digestExtra(d,isToday).length)return '';try{return window.SEM370?.aviso(d,isToday)||''}catch{return ''}}
-function schedule(now=new Date()){const c=remCfg();if(!c.on)return [];const out=[],today0=localIso(now),[hh,mm]=c.time.split(':').map(Number);
+/* Ciclo 571: avisos de uma hora combinada pela pessoa (treino marcado) saem mesmo com o resumo diário desligado */
+const combinados=now=>{try{return (window.atlasAvisos||[]).flatMap(f=>f()).filter(x=>x.at>now)}catch{return []}};
+function schedule(now=new Date()){const c=remCfg();if(!c.on)return combinados(now);const out=combinados(now),today0=localIso(now),[hh,mm]=c.time.split(':').map(Number);
  for(let i=0;i<7;i++){const d=shiftDay(today0,i),at=new Date(d+'T00:00:00');at.setHours(hh,mm,0,0);if(at<=now)continue;const rs=resumoSeg(c,d,i===0);if(P.id==='saude'&&!c.days.includes(at.getDay())){let plan='';try{plan=window.WO69&&window.WO69.dayText?window.WO69.dayText(d,false):''}catch{}if(!plan){/* dia fora da escolha: só sai o que tem data marcada, como a prova salva */const x=digestExtra(d,i===0).join(' · ')||rs;if(x)out.push({at:at.getTime(),title:P.name,body:x});continue}}const body=dayDigest(d,i===0);if(body)out.push({at:at.getTime(),title:P.name,body:rs?rs+' '+body:body})}
  /* datas marcadas além dos 7 dias (prova salva): agendadas já, para o aviso sair mesmo se o app não for aberto na semana */
  try{for(const d of new Set((window.atlasRemindDates||[]).flatMap(f=>f()))){if(d<=shiftDay(today0,6))continue;const at=new Date(d+'T00:00:00'),x=digestExtra(d,false).join(' · ');at.setHours(hh,mm,0,0);if(x)out.push({at:at.getTime(),title:P.name,body:x})}}catch{}
