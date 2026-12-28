@@ -12,6 +12,14 @@ Grupos fechados, por convite, só para quem quiser e tiver 18 anos ou mais. Fica
 - Semana do grupo: 10 pontos por dia ativo, só para quem ligar.
 - Denunciar, bloquear, tirar do grupo, trocar o código e apagar a conta.
 
+## Dupla (ciclo 532), desligada
+Duas pessoas combinam de 2 a 5 dias ativos por semana. A semana conta quando as duas cumprem; se não cumprirem, o número fica onde está. Convite por código de uso único, uma dupla por pessoa, incentivos prontos, sem comparação de desempenho.
+
+- Sai só a quantidade de dias desta semana e da anterior (`conta532`). Com a dupla formada, vai sozinha quando muda, no máximo uma vez por minuto.
+- Bloquear, apagar a conta ou desfazer apaga a dupla inteira.
+
+Para ligar, nesta ordem: testar a Turma em celular; rodar `servidor/turma.sql` inteiro de novo no SQL Editor; pôr `"dupla": true` dentro de `turma` em `mr.config.json`; mudar `policyVersion`, porque a política ganha o item da dupla. Sem isso, a dupla não aparece no app nem na política.
+
 ## O que sai do aparelho
 Só o que `avatarTM`, `dadosTM` e `diasTM` montam em `web/saude.html`, e o banco descarta o que não estiver na lista. O desenho do trajeto vai em um quadro de 0 a 1000, sem coordenadas e sem os 300 m do começo e do fim. Batimentos, peso, calorias, fotos, notas, nome e horário do treino não vão.
 
