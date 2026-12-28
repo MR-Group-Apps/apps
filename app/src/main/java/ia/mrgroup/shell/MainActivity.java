@@ -522,6 +522,13 @@ public class MainActivity extends Activity {
 
     static final String RACES_HOST = "raw.githubusercontent.com";
     static final String RACES_PATH = "/" + BuildConfig.REPO + "/main/data/corridas.json";
+    /** Miniaturas das camisetas das provas, na pasta pública do projeto; só o nome simples de um .webp. */
+    static final String SHIRTS_PATH = "/" + BuildConfig.REPO + "/main/data/camisetas/";
+
+    static boolean racesPath(String path) {
+        return RACES_PATH.equals(path) || path != null && path.startsWith(SHIRTS_PATH)
+                && path.substring(SHIRTS_PATH.length()).matches("[a-z0-9-]{2,100}\\.webp");
+    }
 
     private class Client extends WebViewClient {
         @Override
@@ -530,10 +537,10 @@ public class MainActivity extends Activity {
             if (HOST.equals(u.getHost()) && "https".equals(u.getScheme())) {
                 return loader.shouldInterceptRequest(u);
             }
-            // Exceção: o Saúde.ia baixa o calendário público de corridas (arquivo do próprio projeto, só leitura,
+            // Exceção: o Saúde.ia baixa o calendário público de corridas e a foto das camisetas (arquivos do próprio projeto, só leitura,
             // sem enviar dados do usuário). Qualquer outro endereço continua bloqueado.
             if ("saude".equals(BuildConfig.PRODUCT) && "GET".equalsIgnoreCase(request.getMethod())
-                    && "https".equals(u.getScheme()) && RACES_HOST.equals(u.getHost()) && RACES_PATH.equals(u.getPath())) {
+                    && "https".equals(u.getScheme()) && RACES_HOST.equals(u.getHost()) && racesPath(u.getPath())) {
                 return null;
             }
             // Turma: só o servidor configurado, e nele só a conta anônima e as funções tm_ (servidor/turma.sql).

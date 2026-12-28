@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Testes do coletor do calendário de corridas (sem internet)."""
-import datetime as dt, json, sys
+import datetime as dt, json, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools' / 'corridas'))
 import coletar as C
@@ -140,6 +140,21 @@ for ruim in ({'de': 10, 'lotes': [{'fim': '2027-01-10', 'de': 'x'}]}, {'de': 10,
     try: C.validar(G(preco=ruim)); passou = True
     except (AssertionError, TypeError): passou = False
     ok(not passou, 'valores: lote ou fonte com defeito é recusado')
+# camiseta das provas
+v = [G(camiseta={'img': 'retirada.webp'})]
+ok(C.camisetas(v) == 0 and 'camiseta' not in v[0], 'camisetas: item retirado da lista some da prova')
+with tempfile.TemporaryDirectory() as tmp:
+    antes, C.CAMISETAS = C.CAMISETAS, Path(tmp) / 'camisetas.json'
+    item = {'prova': 'Meia Maratona da Usina do Gasômetro', 'cidade': 'Porto Alegre', 'data': '2027-04-25', 'img': 'gasometro.webp', 'fonte': {'nome': 'Site da prova', 'url': 'https://exemplo.com'}, 'visto': '2026-12-28'}
+    (Path(tmp) / 'camisetas').mkdir(); (Path(tmp) / 'camisetas/gasometro.webp').write_bytes(b'x')
+    C.CAMISETAS.write_text(json.dumps({'camisetas': [item]}), encoding='utf-8')
+    v = [G(), G(cidade='Pelotas'), G(data='2028-04-23')]
+    ok(C.camisetas(v) == 1 and v[0]['camiseta']['img'] == 'gasometro.webp' and not any('camiseta' in x for x in v[1:]), 'camisetas: só a edição e a cidade certas recebem')
+    (Path(tmp) / 'camisetas/gasometro.webp').write_bytes(b'x' * (C.CAMISETA_MAX + 1))
+    try: C.camisetas([G()]); passou = True
+    except AssertionError: passou = False
+    ok(not passou, 'camisetas: imagem pesada é recusada')
+    C.CAMISETAS = antes
 # percurso das provas
 import percurso as PC
 v = [{'id': 'a', 'nome': 'Corrida Internacional de Sao Silvestre', 'dist': [15]}, {'id': 'b', 'nome': 'Maratona NB42K', 'dist': [42.0, 21.0, 5.0]}, {'id': 'c', 'nome': 'Outra', 'dist': [15]}]
