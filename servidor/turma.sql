@@ -98,6 +98,45 @@ create table if not exists turma.dupla_semanas(
   contada boolean not null default false,
   primary key (dupla, semana));
 
+-- Duelo (Ciclo 570): uma pessoa contra a outra, com prazo. De cada treino guarda só o número que vale no duelo, nunca o lugar nem o horário.
+create table if not exists turma.duelos(
+  id uuid primary key default gen_random_uuid(),
+  codigo text unique, -- some quando a outra pessoa aceita
+  a uuid not null references turma.pessoas(id) on delete cascade,
+  b uuid references turma.pessoas(id) on delete cascade,
+  para uuid references turma.pessoas(id) on delete cascade, -- revanche: o convite aparece direto para esta pessoa
+  tipo text not null check (tipo in ('km','tempo','pontos')),
+  esporte text check (esporte in ('run','walk','ride','wheel','hand')), -- nulo nos pontos: vale qualquer esporte
+  metros int check (metros between 1000 and 50000), -- só no melhor tempo
+  prazo smallint not null check (prazo in (0,1,7,14)), -- 0: até domingo; 1: só hoje
+  inicio timestamptz,
+  fim timestamptz,
+  visto_a boolean not null default false, -- já mandou os treinos depois do fim
+  visto_b boolean not null default false,
+  msg_a smallint check (msg_a between 0 and 7), -- última mensagem pronta que a pessoa "a" mandou; o texto fica no app
+  msg_b smallint check (msg_b between 0 and 7),
+  em_a timestamptz,
+  em_b timestamptz,
+  criado timestamptz not null default now(),
+  check (a <> b and a <> para),
+  check ((tipo = 'pontos') = (esporte is null)), check ((tipo = 'tempo') = (metros is not null)));
+create index if not exists duelos_a on turma.duelos(a);
+create index if not exists duelos_b on turma.duelos(b);
+create index if not exists duelos_para on turma.duelos(para);
+-- valor: metros (km), segundos (tempo) ou pontos. "vivo" é o treino que ainda está sendo gravado.
+create table if not exists turma.duelo_treinos(
+  id uuid primary key default gen_random_uuid(),
+  duelo uuid not null references turma.duelos(id) on delete cascade,
+  pessoa uuid not null references turma.pessoas(id) on delete cascade,
+  dia date not null,
+  valor int check (valor between 0 and 500000), -- nulo: melhor tempo com a distância ainda incompleta
+  vivo boolean not null default false,
+  metros int, -- andamento ao vivo, só no melhor tempo; some quando o treino termina
+  segundos int,
+  atual timestamptz not null default now());
+create index if not exists duelo_treinos_duelo on turma.duelo_treinos(duelo, pessoa);
+create unique index if not exists duelo_treinos_vivo on turma.duelo_treinos(duelo, pessoa) where vivo;
+
 -- As políticas de linha ficam ligadas e vazias: mesmo que alguém publique o esquema por engano, nada aparece.
 do $$ declare t record; begin
   for t in select tablename from pg_tables where schemaname = 'turma' loop
@@ -359,10 +398,12 @@ language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
   if sim is not true then delete from turma.bloqueios where quem = v and alvo = tm_bloquear.pessoa; return; end if;
   if pessoa = v or not (exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = tm_bloquear.pessoa)
-    or exists (select 1 from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa)))
+    or exists (select 1 from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa))
+    or exists (select 1 from turma.duelos d where (d.a = v and tm_bloquear.pessoa in (d.b, d.para)) or (d.a = tm_bloquear.pessoa and v in (d.b, d.para))))
     then raise exception 'nao_achei'; end if;
   insert into turma.bloqueios values (v, tm_bloquear.pessoa) on conflict do nothing;
   delete from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa);
+  delete from turma.duelos d where (d.a = v and tm_bloquear.pessoa in (d.b, d.para)) or (d.a = tm_bloquear.pessoa and v in (d.b, d.para));
   delete from turma.incentivos i using turma.publicacoes p where p.id = i.publicacao
     and ((i.pessoa = v and p.autor = tm_bloquear.pessoa) or (i.pessoa = tm_bloquear.pessoa and p.autor = v));
 end $$;
@@ -495,6 +536,144 @@ create or replace function public.tm_dupla_sair() returns void
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
   delete from turma.duplas d where d.a = v or d.b = v;
+end $$;
+
+-- ---------- duelo: mais km, melhor tempo ou mais pontos, até o prazo ----------
+-- Depois do fim, os celulares têm 12 horas para mandar o que faltou. Se os dois já mandaram, o resultado sai antes.
+create or replace function turma.fechado(d turma.duelos) returns boolean language sql stable set search_path = '' as $$
+  select d.fim is not null and (now() >= d.fim + interval '12 hours' or (now() >= d.fim and d.visto_a and d.visto_b)) $$;
+-- Um treino de cada vez, com no máximo 120 pontos por dia. Nulo: ainda sem tempo.
+create or replace function turma.placar(d turma.duelos, p uuid) returns int language sql stable set search_path = '' as $$
+  select case d.tipo
+    when 'tempo' then (select min(t.valor) from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p)
+    when 'km' then (select coalesce(sum(t.valor), 0) from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p)
+    else (select coalesce(sum(x.n), 0) from (select least(sum(t.valor), 120) n from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p group by t.dia) x) end::int $$;
+create or replace function turma.duelos_abertos(v uuid) returns int language sql stable set search_path = '' as $$
+  select count(*)::int from turma.duelos d where (d.a = v or d.b = v) and (d.fim is null or now() < d.fim) $$;
+create or replace function turma.duelo_meu(duelo uuid, v uuid) returns turma.duelos language plpgsql stable set search_path = '' as $$
+declare d turma.duelos; begin
+  select * into d from turma.duelos x where x.id = duelo and (x.a = v or x.b = v or x.para = v);
+  if d.id is null then raise exception 'sem_duelo'; end if;
+  return d;
+end $$;
+-- Em andamento, convites e os 10 últimos terminados.
+create or replace function public.tm_duelos() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  return coalesce((select jsonb_agg(x.j order by x.fechado, x.ordem desc) from (
+    select turma.fechado(d) as fechado, coalesce(d.fim, d.criado) as ordem, row_number() over (partition by turma.fechado(d) order by coalesce(d.fim, d.criado) desc) as n,
+      jsonb_build_object('id', d.id, 'tipo', d.tipo, 'esporte', d.esporte, 'metros', d.metros, 'prazo', d.prazo, 'inicio', d.inicio, 'fim', d.fim, 'fechado', turma.fechado(d),
+        'codigo', case when d.b is null then d.codigo end, 'chamado', d.b is null and d.para = v, 'eu', turma.placar(d, v),
+        'par', (select jsonb_build_object('id', p.id, 'apelido', p.apelido, 'avatar', p.avatar, 'valor', turma.placar(d, p.id), 'msg', case when d.a = v then d.msg_b else d.msg_a end, 'em', case when d.a = v then d.em_b else d.em_a end,
+            'vivo', exists (select 1 from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p.id and t.vivo and t.atual > now() - interval '90 seconds'))
+          from turma.pessoas p where p.id = case when d.a = v then coalesce(d.b, d.para) else d.a end),
+        'treinos', coalesce((select jsonb_agg(jsonb_build_object('meu', t.pessoa = v, 'dia', t.dia, 'valor', t.valor, 'vivo', t.vivo and t.atual > now() - interval '90 seconds') order by t.dia desc, t.atual desc)
+          from (select * from turma.duelo_treinos y where y.duelo = d.id and y.valor > 0 order by y.dia desc, y.atual desc limit 6) t), '[]'::jsonb)) as j
+    from turma.duelos d where (d.a = v or d.b = v or d.para = v) and (d.b is not null or d.criado > now() - interval '7 days')) x where not x.fechado or x.n <= 10), '[]'::jsonb);
+end $$;
+create or replace function public.tm_duelo_criar(tipo text, esporte text, metros int, prazo int) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); c text := turma.sorteia(8); begin
+  perform 1 from turma.pessoas where id = v for update;
+  delete from turma.duelos d where (d.b is null and d.criado < now() - interval '7 days') or d.fim < now() - interval '180 days';
+  if turma.duelos_abertos(v) >= 3 then raise exception 'limite_duelos'; end if;
+  insert into turma.duelos(codigo, a, tipo, esporte, metros, prazo) values (c, v, tm_duelo_criar.tipo, tm_duelo_criar.esporte, tm_duelo_criar.metros, tm_duelo_criar.prazo);
+  return c;
+end $$;
+-- Mostra o desafio antes de aceitar. Nulo: código errado, vencido ou já usado (contado), ou alguém bloqueou o outro.
+create or replace function public.tm_duelo_convite(codigo text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duelos; begin
+  perform turma.pode_tentar();
+  select * into d from turma.duelos x where x.codigo = upper(regexp_replace(coalesce(tm_duelo_convite.codigo, ''), '[^A-Za-z0-9]', '', 'g')) and x.criado > now() - interval '7 days';
+  if d.id is null or (d.para is not null and v not in (d.a, d.para)) or turma.bloqueado(d.a, v) then insert into turma.tentativas(conta) values (auth.uid()); return null; end if;
+  if d.a = v then raise exception 'propria'; end if;
+  return (select jsonb_build_object('id', d.id, 'tipo', d.tipo, 'esporte', d.esporte, 'metros', d.metros, 'prazo', d.prazo, 'apelido', p.apelido, 'avatar', p.avatar) from turma.pessoas p where p.id = d.a);
+end $$;
+create or replace function public.tm_duelo_aceitar(codigo text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); c jsonb := public.tm_duelo_convite(codigo); hoje date := (now() at time zone 'America/Sao_Paulo')::date; begin
+  if c is null then return false; end if;
+  perform 1 from turma.pessoas where id = v for update;
+  if turma.duelos_abertos(v) >= 3 then raise exception 'limite_duelos'; end if;
+  -- termina à meia-noite de Brasília; aceito no domingo, "até domingo" vai até o seguinte
+  update turma.duelos d set b = v, codigo = null, para = null, inicio = now(),
+      fim = (hoje + case when d.prazo = 0 then 8 - extract(isodow from hoje)::int + case when extract(isodow from hoje) = 7 then 7 else 0 end else d.prazo end)::timestamp at time zone 'America/Sao_Paulo'
+    where d.id = (c->>'id')::uuid and d.b is null;
+  return found;
+end $$;
+-- O app manda a lista inteira dos treinos que valem, e ela troca a anterior: treino apagado ou corrigido se acerta sozinho.
+-- gravando: há um treino ao vivo em andamento, que fica como está.
+-- Devolve se foi a última vez: o relógio que decide é o do servidor, porque o do celular pode estar adiantado.
+create or replace function public.tm_duelo_treinos(duelo uuid, treinos jsonb, gravando boolean) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duelos; begin
+  select * into d from turma.duelos x where x.id = duelo and v in (x.a, x.b) for update;
+  if d.id is null or d.b is null or turma.fechado(d) then return true; end if;
+  if jsonb_typeof(treinos) is distinct from 'array' or jsonb_array_length(treinos) > 100 then raise exception 'treinos'; end if;
+  delete from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = v and not (t.vivo and coalesce(gravando, false));
+  insert into turma.duelo_treinos(duelo, pessoa, dia, valor)
+    select d.id, v, x.dia, x.valor from jsonb_to_recordset(treinos) x(dia date, valor int)
+    where x.dia between (d.inicio at time zone 'America/Sao_Paulo')::date - 1 and (d.fim at time zone 'America/Sao_Paulo')::date and turma.valor_ok(d, x.valor);
+  if now() >= d.fim and gravando is not true then
+    update turma.duelos x set visto_a = x.visto_a or x.a = v, visto_b = x.visto_b or x.b = v where x.id = d.id;
+    return true;
+  end if;
+  return false;
+end $$;
+-- Recusa o impossível: mais de 400 km em um treino, tempo mais rápido que os recordes mundiais ou pontos acima do limite do dia.
+create or replace function turma.valor_ok(d turma.duelos, n int) returns boolean language sql immutable set search_path = '' as $$
+  select n > 0 and case d.tipo when 'km' then n <= 400000 when 'pontos' then n <= 120
+    else n >= d.metros / case when d.esporte in ('ride', 'hand') then 20.0 when d.esporte = 'wheel' then 11.0 else 7.5 end and n <= 172800 end $$;
+-- Treino em andamento: grava o meu e devolve, na mesma chamada, só os números do outro.
+-- vivos: [{duelo, valor, metros, segundos}]. Lista vazia ou nula só lê; assim quem não mostra os seus ao vivo ainda acompanha.
+create or replace function public.tm_duelo_vivo(dia date, vivos jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); r record; d turma.duelos; hoje date := (now() at time zone 'America/Sao_Paulo')::date; begin
+  if jsonb_typeof(vivos) = 'array' and jsonb_array_length(vivos) <= 3 and dia between hoje - 1 and hoje + 1 then
+    for r in select * from jsonb_to_recordset(vivos) x(duelo uuid, valor int, metros int, segundos int) order by x.duelo loop
+      select * into d from turma.duelos x where x.id = r.duelo and v in (x.a, x.b) and x.b is not null for update;
+      continue when d.id is null or turma.fechado(d);
+      if not turma.valor_ok(d, r.valor) then r.valor := null; end if;
+      if d.tipo <> 'tempo' then r.valor := coalesce(r.valor, 0); end if;
+      if d.tipo <> 'tempo' or r.metros is null or r.segundos is null or r.metros not between 0 and 400000 or r.segundos not between 0 and 172800 then r.metros := null; r.segundos := null; end if;
+      insert into turma.duelo_treinos as t (duelo, pessoa, dia, valor, vivo, metros, segundos) values (d.id, v, tm_duelo_vivo.dia, r.valor, true, r.metros, r.segundos)
+        on conflict (duelo, pessoa) where vivo do update set dia = excluded.dia, valor = excluded.valor, metros = excluded.metros, segundos = excluded.segundos, atual = now();
+    end loop;
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'valor', turma.placar(e, o.p), 'msg', case when e.a = v then e.msg_b else e.msg_a end, 'em', case when e.a = v then e.em_b else e.em_a end,
+      'vivo', t.id is not null, 'metros', t.metros, 'segundos', t.segundos))
+    from turma.duelos e cross join lateral (select case when e.a = v then e.b else e.a end as p) o
+    left join turma.duelo_treinos t on t.duelo = e.id and t.pessoa = o.p and t.vivo and t.atual > now() - interval '90 seconds'
+    where v in (e.a, e.b) and e.b is not null and not turma.fechado(e)), '[]'::jsonb);
+end $$;
+-- Mensagem pronta, lida em voz alta no treino do outro. Só o número dela passa pelo servidor. Uma a cada 15 segundos.
+create or replace function public.tm_duelo_mensagem(duelo uuid, msg int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duelos; begin
+  select * into d from turma.duelos x where x.id = duelo and x.b is not null and v in (x.a, x.b) for update;
+  if d.id is null then raise exception 'sem_duelo'; end if;
+  if msg is null or msg not between 0 and 7 then raise exception 'msg'; end if;
+  if (case when d.a = v then d.em_a else d.em_b end) > now() - interval '15 seconds' then raise exception 'espera'; end if;
+  if d.a = v then update turma.duelos x set msg_a = msg, em_a = now() where x.id = d.id;
+  else update turma.duelos x set msg_b = msg, em_b = now() where x.id = d.id; end if;
+end $$;
+-- O mesmo duelo de novo, sem código: aparece direto para a outra pessoa, que aceita ou não.
+create or replace function public.tm_duelo_revanche(duelo uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); d turma.duelos; o uuid; begin
+  perform 1 from turma.pessoas where id = v for update;
+  d := turma.duelo_meu(duelo, v); o := case when d.a = v then d.b else d.a end;
+  if o is null or not turma.fechado(d) then raise exception 'sem_duelo'; end if;
+  if turma.duelos_abertos(v) >= 3 then raise exception 'limite_duelos'; end if;
+  if exists (select 1 from turma.duelos x where x.b is null and x.criado > now() - interval '7 days' and ((x.a = v and x.para = o) or (x.a = o and x.para = v))) then raise exception 'ja_chamou'; end if;
+  insert into turma.duelos(codigo, a, para, tipo, esporte, metros, prazo) values (turma.sorteia(8), v, o, d.tipo, d.esporte, d.metros, d.prazo);
+end $$;
+-- Cancela o convite, recusa a revanche ou sai do duelo: apaga para as duas pessoas.
+create or replace function public.tm_duelo_sair(duelo uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  delete from turma.duelos d where d.id = duelo and (d.a = v or d.b = v or d.para = v);
 end $$;
 
 -- ---------- mensagens para o responsável pelo app ----------

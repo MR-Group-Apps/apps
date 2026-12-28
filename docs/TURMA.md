@@ -20,6 +20,18 @@ Duas pessoas combinam de 2 a 5 dias ativos por semana. A semana conta quando as 
 
 Ligada para a beta.89 com `"dupla": true` dentro de `turma` em `mr.config.json`. **O servidor vem antes do app:** rode `servidor/turma.sql` inteiro no SQL Editor antes de publicar a versão. O script só acrescenta tabelas e funções; a beta.88 continua funcionando. Para desligar, tire a opção e mude `policyVersion`: a dupla some do app e da política.
 
+## Duelo (ciclo 570), desligado
+Uma pessoa contra a outra, até o prazo (só hoje, domingo, 7 ou 14 dias): mais km, melhor tempo em uma distância ou mais pontos. Convite por código, revanche sem código, até 3 ao mesmo tempo. Pedido de 28/12/2026, com placar ao vivo e mensagens prontas lidas em voz alta. Texto livre fica para depois.
+
+- **O que vale:** treinos gravados com GPS no app, que começaram dentro do prazo. Pontos: 1 por minuto em movimento, 2 em treino com esforço 6 ou mais, até 120 por dia. O esforço só entra depois de salvar; ao vivo, cada minuto vale 1.
+- **Ao vivo:** na gravação, o app manda o número do duelo e recebe o do outro a cada 8 s com os dois na rua, ou 15 s com um só (`tm_duelo_vivo`). A tela mostra a diferença; a voz fala na ultrapassagem (no máximo uma por minuto) e a cada km. No melhor tempo, a comparação é pelo mesmo tempo em movimento, como se os dois tivessem largado juntos.
+- **Sem internet:** os treinos salvos seguem depois. O servidor espera até 12 horas após o prazo; se os dois celulares já mandaram tudo, o resultado sai antes.
+- **Fora do treino:** a virada aparece na tela com o app aberto. Com o app fechado não há aviso: depende de notificação enviada pelo servidor, que o app ainda não tem.
+- **O que sai:** o dia e o resultado de cada treino (`meus` e `agoraV`). Quem desliga "Mostrar meus treinos ao vivo" só manda depois de salvar.
+- Os números vêm do celular de cada pessoa. O servidor recusa os impossíveis, mas não comprova o treino.
+
+Para ligar, nesta ordem: rodar `servidor/turma.sql` inteiro de novo no SQL Editor; pôr `"duelo": true` dentro de `turma` em `mr.config.json`; mudar `policyVersion`, porque a política ganha o item do duelo.
+
 ## O que sai do aparelho
 Só o que `avatarTM`, `dadosTM` e `diasTM` montam em `web/saude.html`, e o banco descarta o que não estiver na lista. O desenho do trajeto vai em um quadro de 0 a 1000, sem coordenadas e sem os 300 m do começo e do fim. Batimentos, peso, calorias, fotos, notas, nome e horário do treino não vão.
 

@@ -13,6 +13,13 @@ alter default privileges in schema public grant execute on functions to anon, au
 """
 
 
+JSONB = ('treinos', 'vivos')  # listas que o banco recebe como jsonb
+
+
+class Json(list):
+    """Lista que vai como jsonb, e não como array do PostgreSQL."""
+
+
 def literal(v):
     if v is None:
         return 'null'
@@ -20,9 +27,9 @@ def literal(v):
         return 'true' if v else 'false'
     if isinstance(v, (int, float)):
         return str(v)
-    if isinstance(v, list):
+    if isinstance(v, list) and not isinstance(v, Json):
         v = '{' + ','.join(v) + '}'
-    return "'" + (json.dumps(v) if isinstance(v, dict) else v).replace("'", "''") + "'"
+    return "'" + (json.dumps(v) if isinstance(v, (dict, list)) else v).replace("'", "''") + "'"
 
 
 class Banco:
@@ -55,7 +62,7 @@ class Banco:
 
     def rpc(self, conta, funcao, /, papel='authenticated', **a):
         assert funcao.replace('_', '').isalnum()
-        args = ', '.join(f'{k} => {literal(v)}' for k, v in a.items())
+        args = ', '.join(f'{k} => {literal(Json(v) if k in JSONB and v is not None else v)}' for k, v in a.items())
         t = self.sql(f"begin; set local role {papel}; set local request.jwt.claim.sub = '{conta or ''}'; select to_jsonb(public.{funcao}({args})); commit;")
         return json.loads(t) if t else None
 

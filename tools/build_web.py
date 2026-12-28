@@ -52,8 +52,8 @@ def turma(cfg):
         raise ValueError("turma.url precisa ser o endereço do projeto, como https://abc.supabase.co")
     if not re.fullmatch(r"sb_publishable_[\w-]+", t.get("key") or ""):
         raise ValueError("turma.key precisa ser a chave pública (sb_publishable_...); a chave secreta nunca entra aqui")
-    # "dupla" só depois de rodar servidor/turma.sql de novo no projeto (docs/TURMA.md)
-    return {"url": t["url"], "key": t["key"], **({"dupla": True} if t.get("dupla") is True else {})}
+    # "dupla" e "duelo" só depois de rodar servidor/turma.sql de novo no projeto (docs/TURMA.md)
+    return {"url": t["url"], "key": t["key"], **{k: True for k in ("dupla", "duelo") if t.get(k) is True}}
 
 def apk_name(p):
     return p.get("apk") or f"mr-{p['id']}.apk"
@@ -97,9 +97,10 @@ def policy(cfg):
     t = (ROOT / "shell/privacidade.html").read_text(encoding="utf-8")
     fora = "sem-turma" if turma(cfg) else "turma"
     t = re.sub(rf"<!--{fora}-->.*?<!--/{fora}-->", "", t, flags=re.S)
-    if not (turma(cfg) or {}).get("dupla"):
-        t = re.sub(r"<!--dupla-->.*?<!--/dupla-->", "", t, flags=re.S)
-    t = re.sub(r"<!--/?(?:(?:sem-)?turma|dupla)-->", "", t)
+    for k in ("dupla", "duelo"):
+        if not (turma(cfg) or {}).get(k):
+            t = re.sub(rf"<!--{k}-->.*?<!--/{k}-->", "", t, flags=re.S)
+    t = re.sub(r"<!--/?(?:(?:sem-)?turma|dupla|duelo)-->", "", t)
     for k, v in {"{{CONTROLLER}}": cfg["controller"], "{{EMAIL}}": cfg["privacyEmail"], "{{POLICY}}": cfg["policyVersion"], "{{VERSION}}": cfg["versionName"]}.items():
         t = t.replace(k, html.escape(v))
     assert "{{" not in t
