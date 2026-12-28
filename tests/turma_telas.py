@@ -6,7 +6,8 @@ import sem_abertura  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent.parent
 AUDIT = (ROOT / 'tests/a11y_audit.js').read_text(encoding='utf-8')
-CORRIDA = """()=>{const M=1/111320,t=Date.now()-36e5,L=[];for(let i=0;i<=700;i++)L.push([-29.68+Math.sin(i/700*6.283)*700*M,-53.8+Math.cos(i/700*6.283)*700*M,t+i*2600,50]);
+# A corrida é sempre de hoje: entre 0h e 1h de segunda, "uma hora atrás" cairia na semana passada e não daria pontos.
+CORRIDA = """()=>{const M=1/111320,t=Math.max(Date.now()-36e5,new Date().setHours(0,0,0,0)),L=[];for(let i=0;i<=700;i++)L.push([-29.68+Math.sin(i/700*6.283)*700*M,-53.8+Math.cos(i/700*6.283)*700*M,t+i*2600,50]);
  const a=A64.buildAct(L,{sport:'run',name:'Volta do parque',src:'gps'});a.id='v1';a.hr={avg:151,max:178,z:[1,2,3,4,5],n:9,fcmax:190};a.notes='segredo';A64.saveAct(a);
  mutate(s=>{s.prof84={mods:[{sp:'run',obj:'cond',lvl:'ama'}]};s.av360={...AV360.limpa({pele:'p7',cabelo:'black'}),cima:'foto',fmanga:'curta',foto:{cor:'#112233',img:'data:image/jpeg;base64,QUJD'}}})}"""
 
