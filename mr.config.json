@@ -1,16 +1,19 @@
 {
   "packagePrefix": "ia.mrgroup",
-  "versionName": "1.0.0-beta.89",
+  "versionName": "1.0.0-beta.90",
   "baseVersionCode": 100,
   "controller": "MR, de Régis Mainardi",
   "controllerPublic": "MR Group",
   "privacyEmail": "mrgroup.hub@gmail.com",
-  "policyVersion": "2026-12-28.2",
+  "policyVersion": "2026-12-28.3",
   "downloadSiteUrl": "",
   "turma": {
     "url": "https://cucetxazwysdvfovtiku.supabase.co",
     "key": "sb_publishable_9QjJ0PYmPgjaKLwbvgczaA__iC4kV5g",
-    "dupla": true
+    "dupla": true,
+    "duelo": true,
+    "marcado": true,
+    "niveis": true
   },
   "publicProductIds": ["saude"],
   "products": [

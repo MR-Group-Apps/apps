@@ -1,5 +1,5 @@
 # Telas da Turma com o app montado e o servidor de teste (turma_servidor.py). Chamado por test_turma.py.
-import functools, http.server, json, os, threading, time
+import functools, http.server, json, os, re, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sem_abertura  # noqa: F401
@@ -39,8 +39,7 @@ def telas(S, check):
     else:  # nunca testa no servidor de verdade
         conf = json.loads((ROOT / 'mr.config.json').read_text(encoding='utf-8'))['turma']
         html = html.replace(conf['url'], S.url).replace(conf['key'], 'publica-teste')
-    sem_dupla = html.replace('"key": "publica-teste", "dupla": true', '"key": "publica-teste"')
-    sem_dupla = sem_dupla.replace('"key": "publica-teste", "duelo": true', '"key": "publica-teste"')
+    sem_dupla = re.sub(r'("key": "publica-teste")(?:, "(?:dupla|duelo|marcado|niveis)": true)+', r'\1', html)
     html = sem_dupla.replace('"key": "publica-teste"', '"key": "publica-teste", "dupla": true, "duelo": true, "marcado": true, "niveis": true')
     srv.ligada, erros = html, []
 
@@ -254,7 +253,6 @@ def telas(S, check):
         a.evaluate('async()=>{__anda(600,2000);await __vivo()}')
         c.evaluate('async()=>{__anda(300,2000);await __vivo();__anda(6,2000)}')
         a.evaluate('async()=>{await __vivo();__anda(6,2000)}')
-        import re
         t = a.inner_text('#gv570')
         check(re.search(r'\d+ m\nna frente|\d+ m na frente', t) and 'treinando agora' in t and 'atrás' in c.inner_text('#gv570'), f'duelo ao vivo: cada tela mostra a diferença {t!r} {c.inner_text("#gv570")!r}')
         check(any('também está treinando' in x for x in a.evaluate('__v')), 'duelo ao vivo: a voz diz que a outra pessoa começou')

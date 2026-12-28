@@ -20,7 +20,7 @@ Duas pessoas combinam de 2 a 5 dias ativos por semana. A semana conta quando as 
 
 Ligada para a beta.89 com `"dupla": true` dentro de `turma` em `mr.config.json`. **O servidor vem antes do app:** rode `servidor/turma.sql` inteiro no SQL Editor antes de publicar a versão. O script só acrescenta tabelas e funções; a beta.88 continua funcionando. Para desligar, tire a opção e mude `policyVersion`: a dupla some do app e da política.
 
-## Duelo (ciclo 570), desligado
+## Duelo (ciclo 570)
 Uma pessoa contra a outra, até o prazo (só hoje, domingo, 7 ou 14 dias): mais km, melhor tempo em uma distância ou mais pontos. Convite por código, revanche sem código, até 3 ao mesmo tempo. Pedido de 28/12/2026, com placar ao vivo e mensagens prontas lidas em voz alta. Texto livre fica para depois.
 
 - **O que vale:** treinos gravados com GPS no app, que começaram dentro do prazo. Pontos: 1 por minuto em movimento, 2 em treino com esforço 6 ou mais, até 120 por dia. O esforço só entra depois de salvar; ao vivo, cada minuto vale 1.
@@ -30,9 +30,9 @@ Uma pessoa contra a outra, até o prazo (só hoje, domingo, 7 ou 14 dias): mais 
 - **O que sai:** o dia e o resultado de cada treino (`meus` e `agoraV`). Quem desliga "Mostrar meus treinos ao vivo" só manda depois de salvar.
 - Os números vêm do celular de cada pessoa. O servidor recusa os impossíveis, mas não comprova o treino.
 
-Para ligar, nesta ordem: rodar `servidor/turma.sql` inteiro de novo no SQL Editor; pôr `"duelo": true` dentro de `turma` em `mr.config.json`; mudar `policyVersion`, porque a política ganha o item do duelo.
+Ligado para a beta.90 com `"duelo": true` dentro de `turma` em `mr.config.json`. **O servidor vem antes do app:** ver "Mudar o servidor pelo celular". Para desligar, tire a opção e mude `policyVersion`.
 
-## Treino marcado (ciclo 571), desligado
+## Treino marcado (ciclo 571)
 Várias pessoas (até 50) marcam dia e hora, cada uma treina onde estiver, e todas largam juntas. Pode ser para um grupo inteiro ou por convite com código, uma vez ou toda semana. Pedido de 28/12/2026: "não mostrar a posição real, apenas a quilometragem".
 
 - **Mapa:** quatro desenhos prontos (`MAPA571`). O avatar aparece no ponto da distância feita; o servidor não tem coluna para lugar.
@@ -42,9 +42,9 @@ Várias pessoas (até 50) marcam dia e hora, cada uma treina onde estiver, e tod
 - **Toda semana:** a próxima data nasce quando alguém abre a lista, e cada pessoa responde de novo.
 - **Lembrete:** o celular avisa 1 hora antes (`window.atlasAvisos`, em `shell/atlas-shell.js`), mesmo com o app fechado. Cancelamento só chega quando o app é aberto, porque não há notificação enviada pelo servidor.
 
-Para ligar: o mesmo caminho do duelo, com `"marcado": true`.
+Ligado para a beta.90 com `"marcado": true`, pelo mesmo caminho do duelo.
 
-## Níveis e temporada (ciclos 572 e 573), desligados
+## Níveis e temporada (ciclos 572 e 573)
 Aba Temporada. A pessoa entra se quiser, escolhe a faixa (feminina ou masculina) e se aparece no ranking da cidade e do Brasil.
 - Pelotões por ritmo nos 5 km, para cada atividade: Branco, Verde, Azul, Sub-elite e ELITE. Três divisões em cada um, menos na ELITE.
 - Contam treinos marcados e duelos de melhor tempo ou de evolução, até 3 por semana. As 3 primeiras disputas definem o pelotão.
@@ -56,7 +56,7 @@ Aba Temporada. A pessoa entra se quiser, escolhe a faixa (feminina ou masculina)
 
 A **Temporada Fundadores** não tem data para acabar. Para encerrar, com pelo menos 14 dias de antecedência (o app avisa todo mundo nas duas últimas semanas), rodar no Supabase: `select turma.encerra('AAAA-MM-DD');`. As seguintes duram 8 semanas e viram sozinhas.
 
-Para ligar: o mesmo caminho do duelo, com `"niveis": true`, junto com `duelo` e `marcado`, que são de onde vêm os pontos.
+Ligados para a beta.90 com `"niveis": true`, junto com `duelo` e `marcado`, que são de onde vêm os pontos.
 
 ## O que sai do aparelho
 Só o que `avatarTM`, `dadosTM` e `diasTM` montam em `web/saude.html`, e o banco descarta o que não estiver na lista. O desenho do trajeto vai em um quadro de 0 a 1000, sem coordenadas e sem os 300 m do começo e do fim. Batimentos, peso, calorias, fotos, notas, nome e horário do treino não vão.
@@ -65,6 +65,11 @@ Só o que `avatarTM`, `dadosTM` e `diasTM` montam em `web/saude.html`, e o banco
 `servidor/turma.sql`, no plano gratuito do Supabase. As tabelas ficam em um esquema que a API não publica; o app só chama as funções `tm_`.
 
 Limites do gratuito, conferidos em 25/12/2026: 500 MB de banco, 5 GB de tráfego por mês, 50.000 pessoas por mês e pausa após 1 semana sem uso ([preços](https://supabase.com/docs/pricing)). Contas anônimas novas: 30 por hora em cada endereço de internet ([limites](https://supabase.com/docs/guides/auth/rate-limits)). O gratuito não lista cópias diárias.
+
+### Mudar o servidor pelo celular
+O editor do Supabase no celular acrescenta ")" quando uma linha colada termina em "(". Por isso, o que mudou vai em uma linha só, sem comentários:
+
+`python3 tools/turma_linha.py REF PASTA`, em que REF é a versão que já está no servidor (ex.: `v1.0.0-beta.89`). Saem dois arquivos: `servidor-uma-linha.txt`, para colar e rodar (pode rodar de novo sem perder dados), e `conferencia-uma-linha.txt`, que só lê e responde `TUDO CERTO` ou o que falta. O app publicado antes continua funcionando depois da mudança.
 
 ### Ligar em outro projeto
 1. Criar a conta e um projeto gratuito em supabase.com, de preferência na região de São Paulo.
