@@ -36,4 +36,4 @@ Ligue em Configurações › Acessibilidade › TalkBack e, sem olhar para a tel
 - Sem sincronização entre aparelhos: para trocar de celular, use exportar e restaurar o backup.
 - Agendamento por voz do autônomo.ia pode não funcionar dentro do app Android.
 - Lembretes e notificações ainda não existem.
-- No iPhone, apenas a versão no navegador; o Safari pode limpar dados de sites pouco usados, então exporte backups.
+- No iPhone, apenas a versão no navegador. Crie o ícone na Tela de Início antes do primeiro treino e abra sempre por ele: o Safari pode limpar dados de sites pouco usados, e o ícone começa vazio. Confira em um iPhone de verdade: o aviso na primeira abertura pelo Safari, o ícone abrindo sem a barra do Safari, a cópia com senha saindo por “Salvar em Arquivos” e a restauração pelo ícone.

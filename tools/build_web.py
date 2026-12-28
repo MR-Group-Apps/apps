@@ -137,6 +137,12 @@ TRACK = ('<svg class="mr-track" viewBox="0 0 350 230" aria-hidden="true" focusab
          '<path class="mr-lap" pathLength="100" stroke="#7cf3e3" stroke-width="7" stroke-linecap="round" d="M175 205H235A90 90 0 0 0 235 25H128"/></g>'
          '<circle cx="128" cy="25" r="7" fill="#fff" stroke="#7cf3e3" stroke-width="4"/></svg>')
 PAGE_TITLE = "RUN by MR: corrida, treinos e provas"
+# Só o iPhone lê estas marcas: o ícone da Tela de Início abre como app, sem a barra do Safari (antes do iOS 26, sem elas, ele era só um atalho).
+def ios_icon(prefix):
+    return (f'<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RUN by MR">'
+            f'<link rel="apple-touch-icon" href="{prefix}saude.png">')
+
+
 DESCRIPTION = "Grava sua corrida, avisa por voz e traz planos e provas de rua. Grátis, sem cadastro e sem anúncios. Em teste (beta)."
 FEATURES = {"saude": ["Grava corrida, pedal e trilha por GPS, com ou sem internet", "Calendário de provas, com filtro pela distância de você",
                       "Metas, recordes, segmentos e mapa de calor, sem pagar"]}
@@ -165,6 +171,8 @@ def public_catalog(cfg, products, site_url, apk_base, hub_apk_url, web_prefix, r
             f'<link rel="icon" type="image/svg+xml" href="{web_prefix}mr.svg">'
             f'<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">'
             f'<meta property="og:title" content="{e(PAGE_TITLE)}"><meta property="og:description" content="{e(DESCRIPTION)}">')
+    if "saude" in products:
+        meta += ios_icon(web_prefix)
     if site_url:
         meta += f'<meta property="og:url" content="{e(site_url)}"><meta property="og:image" content="{e(site_url)}web/pagina/convite.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
     assert before.count("<title>MR</title>") == 1
@@ -244,7 +252,7 @@ def public_site(out, site, cfg, public_cfg, site_url, apk_base, hub_apk_url, pub
         page = (transform(source.read_text(encoding="utf-8"), p, public_cfg, site_url)
                 if p["id"] in public_ids else development_page(p))
         if p["id"] == "saude" and p["id"] in public_ids:
-            page = page.replace("<head>", f'<head><meta name="description" content="{html.escape(DESCRIPTION)}"><link rel="icon" type="image/png" href="saude.png">', 1)
+            page = page.replace("<head>", f'<head><meta name="description" content="{html.escape(DESCRIPTION)}"><link rel="icon" type="image/png" href="saude.png">{ios_icon("")}', 1)
         (web / p["file"]).write_text(page, encoding="utf-8")
 
 
