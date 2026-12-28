@@ -23,6 +23,13 @@
   - No quadro de uma data especial, a frase da data fica no lugar.
   - Ao escrever novas: frase nossa, sem autor citado, sem peso, culpa, comparação ou "aguente a dor", e que sirva também para quem usa cadeira de rodas. Até 90 letras.
 
+- **Álbum de figurinhas (ciclo 530):** cada prova salva e concluída vira uma figurinha com o avatar (ou o Zippi), a cidade, a data e a distância. Abre no Início, na linha "Álbum de provas", e em Provas › Suas provas.
+  - Concluída é a mesma conta da medalha: corrida registrada no dia, na distância da prova. A prova que a pessoa não correu não aparece.
+  - As provas salvas que ainda vêm ganham um espaço vazio.
+  - A imagem para compartilhar tem 1080 × 1920 e é desenhada no aparelho. Só se guarda em `state.alb530` quais figurinhas já foram abertas.
+  - Sem sorteio, compra nem figurinha rara: 3 km e maratona valem o mesmo.
+  - Cidade com desenho próprio: ver `CID` no ciclo 530. As outras usam uma silhueta genérica.
+
 ## Referências e escolhas
 | Referência | O que mostra | Como usamos |
 |---|---|---|
