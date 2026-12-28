@@ -659,7 +659,7 @@ def widget_place():
     # Ciclo 531: o avatar entra ao lado do texto só depois de ligar no Perfil
     if 'avatar' in parts:
         bad('saude: o avatar apareceu no widget sem a pessoa ligar')
-    if open_home_widget_card() and tap_visible(lambda t: t.startswith('Mostrar o avatar')):
+    if open_home_widget_card() and tap_visible(lambda t: t.startswith('Mostrar o avatar'), qualquer=True):  # caixa de marcar, não botão
         time.sleep(6); text, parts = widget_shot('avatar')
         if crashed(pkg):
             diag(pkg); bad('saude: travou ao ligar o avatar do widget'); return False
