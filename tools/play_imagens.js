@@ -84,7 +84,8 @@ async function intervalado(p) { await p.evaluate(() => WO69.startWo(state.wo69.c
 const FUNDO = 'radial-gradient(circle at 78% 0,#5b1fd6 0,#2e0d6b 30%,#12032f 62%)';
 const pagina = (css, corpo, fontes) => `<!DOCTYPE html><meta charset="utf-8"><style>${fontes}*{box-sizing:border-box;margin:0}body{overflow:hidden;color:#fff;font-family:Inter,sans-serif}${css}</style>${corpo}`;
 
-(async () => {
+module.exports = { TELAS, dados, pontos, correr, aba, inicio, provas };
+if (require.main === module) (async () => {
   fs.mkdirSync(SAIDA, { recursive: true });
   const srv = http.createServer((q, r) => fs.readFile(path.join(SITE, decodeURIComponent(q.url.split('?')[0])), (e, b) => {
     r.writeHead(e ? 404 : 200, { 'content-type': TIPOS[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(b);
