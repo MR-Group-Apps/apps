@@ -105,9 +105,9 @@ create table if not exists turma.duelos(
   a uuid not null references turma.pessoas(id) on delete cascade,
   b uuid references turma.pessoas(id) on delete cascade,
   para uuid references turma.pessoas(id) on delete cascade, -- revanche: o convite aparece direto para esta pessoa
-  tipo text not null check (tipo in ('km','tempo','pontos')),
+  tipo text not null check (tipo in ('km','tempo','pontos','evol')),
   esporte text check (esporte in ('run','walk','ride','wheel','hand')), -- nulo nos pontos: vale qualquer esporte
-  metros int check (metros between 1000 and 50000), -- só no melhor tempo
+  metros int check (metros between 1000 and 50000), -- no melhor tempo e na evolução
   prazo smallint not null check (prazo in (0,1,7,14)), -- 0: até domingo; 1: só hoje
   inicio timestamptz,
   fim timestamptz,
@@ -119,11 +119,11 @@ create table if not exists turma.duelos(
   em_b timestamptz,
   criado timestamptz not null default now(),
   check (a <> b and a <> para),
-  check ((tipo = 'pontos') = (esporte is null)), check ((tipo = 'tempo') = (metros is not null)));
+  check ((tipo = 'pontos') = (esporte is null)), check ((tipo in ('tempo','evol')) = (metros is not null)));
 create index if not exists duelos_a on turma.duelos(a);
 create index if not exists duelos_b on turma.duelos(b);
 create index if not exists duelos_para on turma.duelos(para);
--- valor: metros (km), segundos (tempo) ou pontos. "vivo" é o treino que ainda está sendo gravado.
+-- valor: metros (km), segundos (tempo), segundos a menos que o melhor de antes do duelo (evol; o de antes fica no celular) ou pontos. "vivo" é o treino que ainda está sendo gravado.
 create table if not exists turma.duelo_treinos(
   id uuid primary key default gen_random_uuid(),
   duelo uuid not null references turma.duelos(id) on delete cascade,
@@ -168,6 +168,68 @@ create table if not exists turma.marcado_pessoas(
   atual timestamptz not null default now(),
   primary key (marcado, pessoa));
 create index if not exists marcado_pessoas_pessoa on turma.marcado_pessoas(pessoa);
+
+-- Liga (Ciclos 572 e 573): nível por tempo em cada atividade, pontos e temporadas. Só participa quem entra, escolhendo a faixa em que quer competir.
+alter table turma.duelos add column if not exists apurado boolean not null default false; -- já contou na liga
+alter table turma.marcados add column if not exists apurado boolean not null default false;
+create table if not exists turma.temporadas(
+  n int primary key,
+  nome text not null,
+  inicio timestamptz not null default now(),
+  fim timestamptz); -- nulo: aberta até o responsável mandar encerrar (turma.encerra)
+insert into turma.temporadas(n, nome) values (1, 'Temporada Fundadores') on conflict do nothing;
+create table if not exists turma.liga_pessoas(
+  pessoa uuid primary key references turma.pessoas(id) on delete cascade,
+  faixa text not null check (faixa in ('f','m')),
+  cidade text, -- só para o ranking da cidade; a pessoa escreve se quiser
+  aparece boolean not null default false, -- nos rankings da cidade e do Brasil
+  desde timestamptz not null default now());
+create table if not exists turma.liga(
+  pessoa uuid not null references turma.liga_pessoas(pessoa) on delete cascade,
+  esporte text not null check (esporte in ('run','walk','ride','wheel','hand')),
+  pelotao smallint check (pelotao between 0 and 4), -- nulo: em classificação
+  divisao smallint not null default 3 check (divisao between 0 and 3),
+  pontos int not null default 0,
+  abaixo smallint not null default 0, -- disputas seguidas abaixo do tempo do pelotão
+  pausa boolean not null default false,
+  prova boolean not null default false, -- prova de subida liberada
+  tentativas smallint not null default 0,
+  disputas int not null default 0, -- nesta temporada
+  vitorias int not null default 0,
+  melhoras int not null default 0,
+  primary key (pessoa, esporte));
+create index if not exists liga_esporte on turma.liga(esporte, pelotao);
+create table if not exists turma.liga_resultados(
+  id uuid primary key default gen_random_uuid(),
+  pessoa uuid not null references turma.liga_pessoas(pessoa) on delete cascade,
+  esporte text not null,
+  origem text not null check (origem in ('d','m','p')), -- duelo, treino marcado ou prova de subida
+  ref uuid not null,
+  ritmo numeric, -- segundos por km, levado para os 5 km
+  metros int,
+  vitoria smallint,
+  com uuid references turma.pessoas(id) on delete set null,
+  delta int not null default 0,
+  melhora boolean not null default false,
+  ganho int, -- segundos mais rápido que o normal da pessoa, na distância feita
+  conta boolean not null default true,
+  evento text,
+  pelotao smallint,
+  divisao smallint,
+  pontos int,
+  em timestamptz not null default clock_timestamp(),
+  unique (pessoa, origem, ref));
+create table if not exists turma.liga_fins(
+  pessoa uuid not null references turma.liga_pessoas(pessoa) on delete cascade,
+  temporada int not null references turma.temporadas(n),
+  esporte text not null,
+  pelotao smallint not null,
+  divisao smallint not null,
+  pontos int not null,
+  disputas int not null,
+  vitorias int not null,
+  melhoras int not null,
+  primary key (pessoa, temporada, esporte));
 
 -- As políticas de linha ficam ligadas e vazias: mesmo que alguém publique o esquema por engano, nada aparece.
 do $$ declare t record; begin
@@ -581,6 +643,7 @@ create or replace function turma.fechado(d turma.duelos) returns boolean languag
 create or replace function turma.placar(d turma.duelos, p uuid) returns int language sql stable set search_path = '' as $$
   select case d.tipo
     when 'tempo' then (select min(t.valor) from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p)
+    when 'evol' then (select max(t.valor) from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p)
     when 'km' then (select coalesce(sum(t.valor), 0) from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p)
     else (select coalesce(sum(x.n), 0) from (select least(sum(t.valor), 120) n from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p group by t.dia) x) end::int $$;
 create or replace function turma.duelos_abertos(v uuid) returns int language sql stable set search_path = '' as $$
@@ -603,7 +666,7 @@ declare v uuid := turma.eu(); begin
             'vivo', exists (select 1 from turma.duelo_treinos t where t.duelo = d.id and t.pessoa = p.id and t.vivo and t.atual > now() - interval '90 seconds'))
           from turma.pessoas p where p.id = case when d.a = v then coalesce(d.b, d.para) else d.a end),
         'treinos', coalesce((select jsonb_agg(jsonb_build_object('meu', t.pessoa = v, 'dia', t.dia, 'valor', t.valor, 'vivo', t.vivo and t.atual > now() - interval '90 seconds') order by t.dia desc, t.atual desc)
-          from (select * from turma.duelo_treinos y where y.duelo = d.id and y.valor > 0 order by y.dia desc, y.atual desc limit 6) t), '[]'::jsonb)) as j
+          from (select * from turma.duelo_treinos y where y.duelo = d.id and (y.valor > 0 or d.tipo = 'evol' and y.valor = 0) order by y.dia desc, y.atual desc limit 6) t), '[]'::jsonb)) as j
     from turma.duelos d where (d.a = v or d.b = v or d.para = v) and (d.b is not null or d.criado > now() - interval '7 days')) x where not x.fechado or x.n <= 10), '[]'::jsonb);
 end $$;
 create or replace function public.tm_duelo_criar(tipo text, esporte text, metros int, prazo int) returns text
@@ -658,7 +721,7 @@ declare v uuid := turma.eu(); d turma.duelos; begin
 end $$;
 -- Recusa o impossível: mais de 400 km em um treino, tempo mais rápido que os recordes mundiais ou pontos acima do limite do dia.
 create or replace function turma.valor_ok(d turma.duelos, n int) returns boolean language sql immutable set search_path = '' as $$
-  select n > 0 and case d.tipo when 'km' then n <= 400000 when 'pontos' then n <= 120
+  select n >= case d.tipo when 'evol' then 0 else 1 end and case d.tipo when 'evol' then n <= 86400 when 'km' then n <= 400000 when 'pontos' then n <= 120
     else n >= d.metros / case when d.esporte in ('ride', 'hand') then 20.0 when d.esporte = 'wheel' then 11.0 else 7.5 end and n <= 172800 end $$;
 -- Treino em andamento: grava o meu e devolve, na mesma chamada, só os números do outro.
 -- vivos: [{duelo, valor, metros, segundos}]. Lista vazia ou nula só lê; assim quem não mostra os seus ao vivo ainda acompanha.
@@ -670,7 +733,7 @@ declare v uuid := turma.eu(); r record; d turma.duelos; hoje date := (now() at t
       select * into d from turma.duelos x where x.id = r.duelo and v in (x.a, x.b) and x.b is not null for update;
       continue when d.id is null or turma.fechado(d);
       if not turma.valor_ok(d, r.valor) then r.valor := null; end if;
-      if d.tipo <> 'tempo' then r.valor := coalesce(r.valor, 0); end if;
+      if d.tipo in ('km', 'pontos') then r.valor := coalesce(r.valor, 0); end if;
       if d.tipo <> 'tempo' or r.metros is null or r.segundos is null or r.metros not between 0 and 400000 or r.segundos not between 0 and 172800 then r.metros := null; r.segundos := null; end if;
       insert into turma.duelo_treinos as t (duelo, pessoa, dia, valor, vivo, metros, segundos) values (d.id, v, tm_duelo_vivo.dia, r.valor, true, r.metros, r.segundos)
         on conflict (duelo, pessoa) where vivo do update set dia = excluded.dia, valor = excluded.valor, metros = excluded.metros, segundos = excluded.segundos, atual = now();
@@ -708,6 +771,8 @@ end $$;
 create or replace function public.tm_duelo_sair(duelo uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
+  -- apagar um duelo terminado não desfaz o que ele valeu na liga
+  perform turma.apura(v);
   delete from turma.duelos d where d.id = duelo and (d.a = v or d.b = v or d.para = v);
 end $$;
 
@@ -724,13 +789,17 @@ create or replace function turma.marcado_fim(m turma.marcados) returns boolean l
   select now() > m.largada + interval '8 hours' or (now() > m.largada + interval '15 minutes'
     and exists (select 1 from turma.marcado_pessoas p where p.marcado = m.id and p.pronto is not null)
     and not exists (select 1 from turma.marcado_pessoas p where p.marcado = m.id and p.pronto is not null and p.chegou is null and not p.saiu)) $$;
+-- escudo que as outras pessoas veem: nível, moldura da última temporada e quem é da Temporada Fundadores
+create or replace function turma.placa(p uuid, e text) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('pelotao', l.pelotao, 'divisao', l.divisao, 'pontos', l.pontos, 'moldura', (select f.pelotao from turma.liga_fins f where f.pessoa = p order by f.temporada desc, f.pelotao desc limit 1),
+    'fundador', exists (select 1 from turma.liga_fins f where f.pessoa = p and f.temporada = 1)) from turma.liga l where l.pessoa = p and l.esporte = e and l.pelotao is not null $$;
 create or replace function turma.marcado_json(m turma.marcados, v uuid, todos boolean) returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object('id', m.id, 'nome', m.nome, 'metros', m.metros, 'mapa', m.mapa, 'largada', m.largada, 'semanal', m.semanal, 'codigo', m.codigo, 'dono', m.dono = v, 'agora', clock_timestamp(),
     'grupo', (select g.nome from turma.grupos g where g.id = m.grupo), 'fechado', turma.marcado_fim(m),
     'vai', (select p.vai from turma.marcado_pessoas p where p.marcado = m.id and p.pessoa = v), 'esporte', (select p.esporte from turma.marcado_pessoas p where p.marcado = m.id and p.pessoa = v),
     'vao', (select count(*) from turma.marcado_pessoas p where p.marcado = m.id and p.vai and not turma.bloqueado(v, p.pessoa)),
     'pessoas', coalesce((select jsonb_agg(jsonb_build_object('id', x.pessoa, 'apelido', q.apelido, 'avatar', q.avatar, 'eu', x.pessoa = v, 'marcou', x.pessoa = m.dono, 'esporte', x.esporte, 'pronto', x.pronto is not null,
-          'metros', x.metros, 'segundos', x.segundos, 'chegou', x.chegou, 'saiu', x.saiu, 'vivo', x.pronto is not null and not x.saiu and x.atual > now() - interval '90 seconds', 'idade', extract(epoch from now() - x.atual)::int)
+          'metros', x.metros, 'segundos', x.segundos, 'chegou', x.chegou, 'saiu', x.saiu, 'nivel', turma.placa(x.pessoa, x.esporte), 'ganho', case when x.chegou is not null then (select greatest(0, z.ganho) from turma.liga_resultados z where z.pessoa = x.pessoa and z.origem = 'm' and z.ref = m.id) end, 'vivo', x.pronto is not null and not x.saiu and x.atual > now() - interval '90 seconds', 'idade', extract(epoch from now() - x.atual)::int)
         order by x.chegou nulls last, x.metros desc, x.pessoa = m.dono desc, q.apelido, x.pessoa)
       from (select * from turma.marcado_pessoas p where p.marcado = m.id and p.vai and not turma.bloqueado(v, p.pessoa) order by p.pessoa = v desc, p.chegou nulls last, p.metros desc limit case when todos then 50 else 6 end) x
       join turma.pessoas q on q.id = x.pessoa), '[]'::jsonb)) $$;
@@ -751,8 +820,9 @@ declare v uuid := turma.eu(); m turma.marcados; n uuid; begin
     where z.k <= case when z.fim then 10 else 30 end), '[]'::jsonb);
 end $$;
 create or replace function public.tm_marcado(marcado uuid) returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
+  if exists (select 1 from turma.marcados m where m.id = marcado and not m.apurado and turma.marcado_fim(m)) then perform turma.apura(v); end if;
   return turma.marcado_json(turma.vejo_marcado(marcado, v), v, true);
 end $$;
 create or replace function public.tm_marcado_criar(grupo uuid, nome text, metros int, mapa int, largada timestamptz, semanal boolean, esporte text) returns uuid
@@ -825,8 +895,222 @@ end $$;
 create or replace function public.tm_marcado_sair(marcado uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
+  perform turma.apura(v);
   delete from turma.marcados m where m.id = marcado and m.dono = v;
   if not found then delete from turma.marcado_pessoas p where p.marcado = tm_marcado_sair.marcado and p.pessoa = v; end if;
+end $$;
+
+-- ---------- liga: níveis por tempo, pontos, temporada e ranking (Ciclos 572 e 573) ----------
+-- Pelotões: 0 Branco, 1 Verde, 2 Azul, 3 Sub-elite, 4 ELITE. Dentro deles, divisões 3, 2 e 1; a ELITE não tem divisões (0) e soma pontos sem limite.
+-- Valem os treinos marcados, os duelos de melhor tempo e os de evolução. Os pontos mudam a divisão; só o tempo muda o pelotão.
+-- Tempo da faixa, em segundos por km nos 5 km, para entrar em cada pelotão. São os números a ajustar quando houver gente treinando: mudar só aqui.
+create or replace function turma.cortes(faixa text, esporte text) returns int[] language sql immutable set search_path = '' as $$
+  select case faixa when 'm' then case esporte
+      when 'run' then array[420,360,300,240] when 'walk' then array[690,600,540,480] when 'ride' then array[200,157,129,106] when 'wheel' then array[420,330,240,170] else array[240,180,135,105] end
+    else case esporte
+      when 'run' then array[465,400,335,270] when 'walk' then array[720,630,565,505] when 'ride' then array[225,176,144,120] when 'wheel' then array[470,370,270,190] else array[270,200,150,118] end end $$;
+create or replace function turma.pelotao(faixa text, esporte text, ritmo numeric) returns int language sql immutable set search_path = '' as $$
+  select count(*)::int from unnest(turma.cortes(faixa, esporte)) c where ritmo <= c $$;
+-- Tempo em qualquer distância, levado para os 5 km (fórmula de Riegel), em segundos por km
+create or replace function turma.ritmo5(metros int, segundos int) returns numeric language sql immutable set search_path = '' as $$
+  select round((segundos * power(5000.0 / metros, 1.06) / 5)::numeric, 1) $$;
+create or replace function turma.semana() returns date language sql stable set search_path = '' as $$
+  select date_trunc('week', now() at time zone 'America/Sao_Paulo')::date $$;
+-- A primeira temporada fica aberta até o responsável pelo app mandar encerrar: select turma.encerra('2027-06-06');
+-- O aviso aparece no app nas duas últimas semanas. Da segunda em diante, cada uma dura 8 semanas.
+create or replace function turma.encerra(dia date) returns timestamptz language plpgsql set search_path = '' as $$
+declare f timestamptz := (dia + 1)::timestamp at time zone 'America/Sao_Paulo'; begin
+  if f < now() + interval '14 days' then raise exception 'avise as pessoas com pelo menos 14 dias'; end if;
+  update turma.temporadas t set fim = f where t.n = (select max(n) from turma.temporadas);
+  return f;
+end $$;
+-- Vira a temporada quando ela acaba: guarda como cada pessoa terminou e desce todo mundo uma divisão, no mesmo pelotão.
+create or replace function turma.vira() returns turma.temporadas language plpgsql set search_path = '' as $$
+declare t turma.temporadas; begin
+  loop
+    select * into t from turma.temporadas x order by x.n desc limit 1;
+    exit when t.fim is null or now() < t.fim;
+    insert into turma.temporadas(n, nome, inicio, fim) values (t.n + 1, 'Temporada ' || (t.n + 1), t.fim, t.fim + interval '56 days');
+    insert into turma.liga_fins(pessoa, esporte, temporada, pelotao, divisao, pontos, disputas, vitorias, melhoras)
+      select l.pessoa, l.esporte, t.n, l.pelotao, l.divisao, l.pontos, l.disputas, l.vitorias, l.melhoras from turma.liga l where l.pelotao is not null and l.disputas > 0 on conflict do nothing;
+    update turma.liga l set divisao = case when l.pelotao = 4 then 0 else least(3, l.divisao + 1) end, pontos = 0, disputas = 0, vitorias = 0, melhoras = 0, prova = false, tentativas = 0 where l.pelotao is not null;
+  end loop;
+  return t;
+end $$;
+-- Lança um resultado. vit: 1 venceu, 0 empatou, -1 perdeu, nulo não houve adversário. peso: diferença de pelotão do adversário (positivo: ele está acima).
+create or replace function turma.lanca(p uuid, e text, orig text, r uuid, ritmo numeric, vit int, peso int, melhora boolean, com uuid, dist int) returns void language plpgsql set search_path = '' as $$
+declare l turma.liga; fx text; normal numeric; d int := 0; conta boolean; ev text; g int; c int[]; m numeric; begin
+  if exists (select 1 from turma.liga_resultados x where x.pessoa = p and x.origem = orig and x.ref = r) then return; end if;
+  select faixa into fx from turma.liga_pessoas where pessoa = p;
+  insert into turma.liga(pessoa, esporte) values (p, e) on conflict do nothing;
+  select * into l from turma.liga x where x.pessoa = p and x.esporte = e for update;
+  c := turma.cortes(fx, e);
+  -- o normal da pessoa: média dos 5 últimos resultados dela com tempo, nesta atividade
+  select avg(z.ritmo) into normal from (select x.ritmo from turma.liga_resultados x where x.pessoa = p and x.esporte = e and x.ritmo is not null order by x.em desc limit 5) z;
+  if ritmo is not null and normal is not null then g := round((normal - ritmo) * 5 * power(dist / 5000.0, 1.06)); melhora := g >= 1; end if;
+  conta := not l.pausa and (select count(*) from turma.liga_resultados x where x.pessoa = p and x.conta and (x.em at time zone 'America/Sao_Paulo')::date >= turma.semana()) < 3;
+  if l.pausa then ev := 'pausa';
+  elsif not conta then ev := 'semana';
+  elsif l.pelotao is null then
+    if ritmo is null then conta := false; ev := 'semtempo';
+    else
+      select avg(z.ritmo), count(*) into m, d from (select ritmo union all (select x.ritmo from turma.liga_resultados x where x.pessoa = p and x.esporte = e and x.conta and x.ritmo is not null order by x.em desc limit 2)) z;
+      ev := 'classifica';
+      if d >= 3 then
+        l.pelotao := turma.pelotao(fx, e, m); l.pontos := 0; ev := 'entrou';
+        -- onde a pessoa está dentro da faixa: em cima, no meio ou embaixo
+        l.divisao := case when l.pelotao = 4 then 0 when l.pelotao = 0 then 3 else 3 - least(2, floor(3 * (c[l.pelotao] - m) / (c[l.pelotao] - c[l.pelotao + 1]))::int) end;
+      end if;
+      d := 0;
+    end if;
+  else
+    -- vencer quem está em um pelotão abaixo vale menos, e perder para quem está acima não tira pontos
+    d := case when vit = 1 then case when peso < 0 then 10 else 25 end when vit = -1 and peso <= 0 then -10 else 0 end + case when melhora then 15 else 0 end;
+    l.pontos := greatest(0, l.pontos + d);
+    if orig = 'm' and l.prova and dist >= 5000 and ritmo <= c[l.pelotao + 1] then ev := 'passou';
+    elsif l.pelotao < 4 and l.pontos >= 100 then
+      if l.divisao > 1 then l.divisao := l.divisao - 1; l.pontos := l.pontos - 100; ev := 'divisao';
+      else l.pontos := 100; if not l.prova then l.prova := true; l.tentativas := 3; ev := 'prova'; end if; end if;
+    end if;
+    if ritmo is not null and l.pelotao > 0 and ev is distinct from 'passou' then
+      if turma.pelotao(fx, e, ritmo) < l.pelotao then
+        l.abaixo := l.abaixo + 1;
+        if l.abaixo >= 3 then l.pelotao := l.pelotao - 1; l.divisao := 1; l.pontos := 50; l.abaixo := 0; l.prova := false; l.tentativas := 0; ev := 'desceu';
+        elsif l.abaixo = 2 and ev is null then ev := 'aviso'; end if;
+      else l.abaixo := 0; end if;
+    end if;
+    if ev = 'passou' then l.pelotao := l.pelotao + 1; l.divisao := case when l.pelotao = 4 then 0 else 3 end; l.pontos := 0; l.abaixo := 0; l.prova := false; l.tentativas := 0; end if;
+  end if;
+  update turma.liga x set pelotao = l.pelotao, divisao = l.divisao, pontos = l.pontos, abaixo = l.abaixo, prova = l.prova, tentativas = l.tentativas,
+      disputas = x.disputas + conta::int, vitorias = x.vitorias + (conta and vit is not distinct from 1)::int, melhoras = x.melhoras + (conta and coalesce(melhora, false))::int
+    where x.pessoa = p and x.esporte = e;
+  insert into turma.liga_resultados(pessoa, esporte, origem, ref, ritmo, metros, vitoria, com, delta, melhora, ganho, conta, evento, pelotao, divisao, pontos)
+    values (p, e, orig, r, ritmo, dist, vit, com, case when conta then d else 0 end, coalesce(melhora, false), g, conta, ev, l.pelotao, l.divisao, l.pontos);
+end $$;
+create or replace function turma.pel(p uuid, e text) returns int language sql stable set search_path = '' as $$ select l.pelotao from turma.liga l where l.pessoa = p and l.esporte = e $$;
+-- Um duelo terminado, para as pessoas que estão na liga. Só vale com resultado dos dois lados.
+create or replace function turma.apura_duelo(d turma.duelos) returns void language plpgsql set search_path = '' as $$
+declare va int := turma.placar(d, d.a); vb int := turma.placar(d, d.b); s int; pa int; pb int; begin
+  if d.apurado or d.tipo not in ('tempo', 'evol') or d.b is null or not turma.fechado(d) then return; end if;
+  update turma.duelos x set apurado = true where x.id = d.id;
+  if va is null or vb is null then return; end if;
+  s := case d.tipo when 'tempo' then sign(vb - va) else sign(va - vb) end; pa := turma.pel(d.a, d.esporte); pb := turma.pel(d.b, d.esporte);
+  if exists (select 1 from turma.liga_pessoas l where l.pessoa = d.a and l.desde <= d.inicio) then
+    perform turma.lanca(d.a, d.esporte, 'd', d.id, case d.tipo when 'tempo' then turma.ritmo5(d.metros, va) end, s, case d.tipo when 'tempo' then coalesce(pb, pa, 0) - coalesce(pa, 0) else 0 end, d.tipo = 'evol' and va > 0, d.b, d.metros); end if;
+  if exists (select 1 from turma.liga_pessoas l where l.pessoa = d.b and l.desde <= d.inicio) then
+    perform turma.lanca(d.b, d.esporte, 'd', d.id, case d.tipo when 'tempo' then turma.ritmo5(d.metros, vb) end, -s, case d.tipo when 'tempo' then coalesce(pa, pb, 0) - coalesce(pb, 0) else 0 end, d.tipo = 'evol' and vb > 0, d.a, d.metros); end if;
+end $$;
+-- Um treino marcado terminado. Vence quem chega primeiro no seu pelotão e atividade; ninguém perde pontos em treino de grupo.
+create or replace function turma.apura_marcado(m turma.marcados) returns void language plpgsql set search_path = '' as $$
+declare r record; begin
+  if m.apurado or not turma.marcado_fim(m) then return; end if;
+  update turma.marcados x set apurado = true where x.id = m.id;
+  for r in select z.*, count(*) over (partition by z.esporte, z.pel) n, rank() over (partition by z.esporte, z.pel order by z.chegou) k from (
+      select p.pessoa, p.esporte, p.chegou, turma.pel(p.pessoa, p.esporte) pel from turma.marcado_pessoas p join turma.liga_pessoas l on l.pessoa = p.pessoa and l.desde <= m.largada
+      where p.marcado = m.id and p.chegou is not null) z order by z.pessoa loop
+    perform turma.lanca(r.pessoa, r.esporte, 'm', m.id, turma.ritmo5(m.metros, r.chegou), case when r.pel is not null and r.n > 1 and r.k = 1 then 1 end, 0, null, null, m.metros);
+  end loop;
+end $$;
+-- Tudo o que terminou e ainda não foi contado, das pessoas que estão com "v". Uma apuração de cada vez.
+create or replace function turma.apura(v uuid) returns turma.temporadas language plpgsql set search_path = '' as $$
+declare t turma.temporadas; x record; d turma.duelos; m turma.marcados; begin
+  perform pg_advisory_xact_lock(572);
+  t := turma.vira();
+  for x in select * from (
+      select e.id, e.fim quando, true du from turma.duelos e where v in (e.a, e.b) and not e.apurado and e.tipo in ('tempo', 'evol') and turma.fechado(e)
+      union all select k.id, k.largada, false from turma.marcados k where not k.apurado and exists (select 1 from turma.marcado_pessoas p where p.marcado = k.id and p.pessoa = v) and turma.marcado_fim(k)) z order by z.quando, z.id loop
+    if x.du then select * into d from turma.duelos e where e.id = x.id for update; if found then perform turma.apura_duelo(d); end if;
+    else select * into m from turma.marcados e where e.id = x.id for update; if found then perform turma.apura_marcado(m); end if; end if;
+  end loop;
+  delete from turma.liga_resultados z where z.pessoa = v and z.em < now() - interval '1 year';
+  return t;
+end $$;
+create or replace function turma.score(l turma.liga) returns int language sql immutable set search_path = '' as $$ select l.pelotao * 1000 + case when l.pelotao = 4 then 0 else (3 - l.divisao) * 100 end + l.pontos $$;
+create or replace function public.tm_liga_entrar(faixa text, cidade text, aparece boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  if tm_liga_entrar.faixa is null or tm_liga_entrar.faixa not in ('f', 'm') then raise exception 'faixa'; end if;
+  insert into turma.liga_pessoas as l (pessoa, faixa, cidade, aparece) values (v, tm_liga_entrar.faixa, nullif(turma.limpo(tm_liga_entrar.cidade, 60), ''), coalesce(tm_liga_entrar.aparece, false))
+    on conflict (pessoa) do update set faixa = excluded.faixa, cidade = excluded.cidade, aparece = excluded.aparece;
+end $$;
+-- Tudo da minha liga em uma chamada. Nulo: a pessoa não participa.
+create or replace function public.tm_liga() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); t turma.temporadas; q turma.liga_pessoas; begin
+  t := turma.apura(v);
+  select * into q from turma.liga_pessoas l where l.pessoa = v;
+  if q.pessoa is null then return null; end if;
+  return jsonb_build_object('faixa', q.faixa, 'cidade', q.cidade, 'aparece', q.aparece,
+    'temporada', jsonb_build_object('n', t.n, 'nome', t.nome, 'inicio', t.inicio, 'fim', case when t.n > 1 or t.fim < now() + interval '15 days' then t.fim end),
+    'semana', (select count(*) from turma.liga_resultados x where x.pessoa = v and x.conta and (x.em at time zone 'America/Sao_Paulo')::date >= turma.semana()),
+    'cortes', (select jsonb_object_agg(e, turma.cortes(q.faixa, e)) from unnest(array['run','walk','ride','wheel','hand']) e),
+    'niveis', coalesce((select jsonb_agg(jsonb_build_object('esporte', l.esporte, 'pelotao', l.pelotao, 'divisao', l.divisao, 'pontos', l.pontos, 'abaixo', l.abaixo, 'pausa', l.pausa, 'prova', l.prova, 'tentativas', l.tentativas, 'disputas', l.disputas, 'vitorias', l.vitorias, 'melhoras', l.melhoras) order by l.disputas desc, l.esporte) from turma.liga l where l.pessoa = v), '[]'::jsonb),
+    'feitos', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'esporte', x.esporte, 'origem', x.origem, 'ritmo', x.ritmo, 'metros', x.metros, 'vitoria', x.vitoria, 'delta', x.delta, 'melhora', x.melhora, 'ganho', x.ganho, 'conta', x.conta, 'evento', x.evento, 'pelotao', x.pelotao, 'divisao', x.divisao, 'pontos', x.pontos, 'em', x.em,
+        'com', (select p.apelido from turma.pessoas p where p.id = x.com and not turma.bloqueado(v, p.id))) order by x.em desc, x.id) from (select * from turma.liga_resultados r where r.pessoa = v order by r.em desc, r.id limit 15) x), '[]'::jsonb),
+    'fins', coalesce((select jsonb_agg(jsonb_build_object('temporada', f.temporada, 'nome', s.nome, 'esporte', f.esporte, 'pelotao', f.pelotao, 'divisao', f.divisao, 'pontos', f.pontos, 'disputas', f.disputas, 'vitorias', f.vitorias, 'melhoras', f.melhoras) order by f.temporada desc, f.disputas desc) from turma.liga_fins f join turma.temporadas s on s.n = f.temporada where f.pessoa = v), '[]'::jsonb),
+    'gente', turma.gente_liga(v));
+end $$;
+-- Quem está nos meus grupos e na liga, por atividade. O rival é a pessoa mais próxima em pontos, no máximo a um pelotão de distância; a semana desempata.
+create or replace function turma.gente_liga(v uuid) returns jsonb language sql stable set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', z.pessoa, 'apelido', p.apelido, 'avatar', p.avatar, 'esporte', z.esporte, 'rival', z.k = 1 and z.longe <= 1000) || turma.placa(z.pessoa, z.esporte) order by z.esporte, z.k), '[]'::jsonb)
+  from (select l.pessoa, l.esporte, abs(turma.score(l) - turma.score(eu)) longe, row_number() over (partition by l.esporte order by abs(turma.score(l) - turma.score(eu)) / 25, md5(l.pessoa::text || turma.semana()::text)) k
+    from turma.liga l join turma.liga eu on eu.pessoa = v and eu.esporte = l.esporte and eu.pelotao is not null
+    where l.pessoa <> v and l.pelotao is not null and not turma.bloqueado(v, l.pessoa)
+      and exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = l.pessoa)) z join turma.pessoas p on p.id = z.pessoa where z.k <= 20 $$;
+create or replace function public.tm_liga_ranking(esporte text, onde text, grupo uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); c text; begin
+  perform turma.apura(v);
+  if onde = 'turma' then perform turma.no_grupo(tm_liga_ranking.grupo, v); elsif onde is null or onde not in ('cidade', 'brasil') then raise exception 'onde'; end if;
+  select lower(l.cidade) into c from turma.liga_pessoas l where l.pessoa = v;
+  return coalesce((select jsonb_agg(jsonb_build_object('pos', z.pos, 'eu', z.pessoa = v, 'apelido', p.apelido, 'avatar', p.avatar) || turma.placa(z.pessoa, z.esporte) order by z.pos, z.pessoa = v desc, p.apelido)
+    from (select l.pessoa, l.esporte, rank() over (order by turma.score(l) desc) pos from turma.liga l join turma.liga_pessoas q on q.pessoa = l.pessoa
+      where l.esporte = tm_liga_ranking.esporte and l.pelotao is not null and not turma.bloqueado(v, l.pessoa) and case onde
+        when 'turma' then exists (select 1 from turma.membros b where b.grupo = tm_liga_ranking.grupo and b.pessoa = l.pessoa)
+        when 'cidade' then c is not null and lower(q.cidade) = c and (q.aparece or l.pessoa = v) else q.aparece or l.pessoa = v end) z
+    join turma.pessoas p on p.id = z.pessoa where z.pos <= 50 or z.pessoa = v), '[]'::jsonb);
+end $$;
+create or replace function public.tm_liga_pausa(esporte text, sim boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  -- o que terminou antes da pausa ainda conta
+  perform turma.apura(v);
+  update turma.liga l set pausa = coalesce(sim, false), abaixo = case when sim then l.abaixo else 0 end where l.pessoa = v and l.esporte = tm_liga_pausa.esporte;
+end $$;
+-- Prova de subida: 5 km no ritmo do pelotão seguinte. ref evita contar duas vezes quando a internet falha.
+create or replace function public.tm_liga_prova(esporte text, segundos int, ref uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); l turma.liga; fx text; c int[]; r numeric; ev text; begin
+  perform turma.apura(v);
+  select x.evento into ev from turma.liga_resultados x where x.pessoa = v and x.origem = 'p' and x.ref = tm_liga_prova.ref;
+  if ev is not null then return ev; end if;
+  select * into l from turma.liga x where x.pessoa = v and x.esporte = tm_liga_prova.esporte for update;
+  if l.prova is not true or l.pausa then raise exception 'sem_prova'; end if;
+  if tm_liga_prova.ref is null or segundos is null or segundos not between 200 and 86400 then raise exception 'tempo'; end if;
+  select faixa into fx from turma.liga_pessoas where pessoa = v; c := turma.cortes(fx, l.esporte); r := round(segundos / 5.0, 1);
+  if r <= c[l.pelotao + 1] then l.pelotao := l.pelotao + 1; l.divisao := case when l.pelotao = 4 then 0 else 3 end; l.pontos := 0; l.abaixo := 0; l.prova := false; l.tentativas := 0; ev := 'passou';
+  else l.tentativas := l.tentativas - 1; ev := 'tentou'; if l.tentativas <= 0 then l.prova := false; l.tentativas := 0; l.pontos := 70; ev := 'naopassou'; end if; end if;
+  update turma.liga x set pelotao = l.pelotao, divisao = l.divisao, pontos = l.pontos, abaixo = l.abaixo, prova = l.prova, tentativas = l.tentativas where x.pessoa = v and x.esporte = l.esporte;
+  insert into turma.liga_resultados(pessoa, esporte, origem, ref, ritmo, metros, delta, melhora, conta, evento, pelotao, divisao, pontos)
+    values (v, l.esporte, 'p', tm_liga_prova.ref, r, 5000, 0, false, false, ev, l.pelotao, l.divisao, l.pontos);
+  return ev;
+end $$;
+-- Desafia direto alguém do mesmo grupo, sem código: a pessoa aceita ou não.
+create or replace function public.tm_liga_desafiar(pessoa uuid, esporte text, tipo text, metros int, prazo int) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  perform 1 from turma.pessoas where id = v for update;
+  if tipo is null or tipo not in ('tempo', 'evol') then raise exception 'tipo'; end if;
+  if turma.bloqueado(v, tm_liga_desafiar.pessoa) or not exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = tm_liga_desafiar.pessoa and b.pessoa <> v) then raise exception 'sem_permissao'; end if;
+  if turma.duelos_abertos(v) >= 3 then raise exception 'limite_duelos'; end if;
+  if exists (select 1 from turma.duelos x where x.b is null and x.criado > now() - interval '7 days' and ((x.a = v and x.para = tm_liga_desafiar.pessoa) or (x.a = tm_liga_desafiar.pessoa and x.para = v))) then raise exception 'ja_chamou'; end if;
+  insert into turma.duelos(codigo, a, para, tipo, esporte, metros, prazo) values (turma.sorteia(8), v, tm_liga_desafiar.pessoa, tm_liga_desafiar.tipo, tm_liga_desafiar.esporte, tm_liga_desafiar.metros, tm_liga_desafiar.prazo);
+end $$;
+-- Sai da liga: apaga nível, pontos, resultados e prêmios. A Turma continua.
+create or replace function public.tm_liga_sair() returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  delete from turma.liga where pessoa = v; delete from turma.liga_resultados where pessoa = v; delete from turma.liga_fins where pessoa = v; delete from turma.liga_pessoas where pessoa = v;
 end $$;
 
 -- ---------- mensagens para o responsável pelo app ----------

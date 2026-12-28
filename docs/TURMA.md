@@ -44,6 +44,20 @@ Várias pessoas (até 50) marcam dia e hora, cada uma treina onde estiver, e tod
 
 Para ligar: o mesmo caminho do duelo, com `"marcado": true`.
 
+## Níveis e temporada (ciclos 572 e 573), desligados
+Aba Temporada. A pessoa entra se quiser, escolhe a faixa (feminina ou masculina) e se aparece no ranking da cidade e do Brasil.
+- Pelotões por ritmo nos 5 km, para cada atividade: Branco, Verde, Azul, Sub-elite e ELITE. Três divisões em cada um, menos na ELITE.
+- Contam treinos marcados e duelos de melhor tempo ou de evolução, até 3 por semana. As 3 primeiras disputas definem o pelotão.
+- Vitória +25 (+10 contra pelotão menor), derrota -10 (0 contra pelotão maior), melhorar o próprio normal +15. Treino em grupo nunca tira pontos. 100 pontos sobem uma divisão.
+- Da divisão I para o pelotão seguinte: prova de subida, 5 km no tempo do pelotão, 3 tentativas. Um treino marcado de 5 km ou mais nesse tempo também vale.
+- Três disputas seguidas abaixo do ritmo descem de pelotão, com aviso na segunda. A pausa congela tudo.
+- Os ritmos de corte são **provisórios** e ficam só em `turma.cortes`, no `servidor/turma.sql`.
+- No duelo por evolução, o tempo de antes fica no celular; sai só quantos segundos a pessoa melhorou. O servidor recusa apenas números impossíveis.
+
+A **Temporada Fundadores** não tem data para acabar. Para encerrar, com pelo menos 14 dias de antecedência (o app avisa todo mundo nas duas últimas semanas), rodar no Supabase: `select turma.encerra('AAAA-MM-DD');`. As seguintes duram 8 semanas e viram sozinhas.
+
+Para ligar: o mesmo caminho do duelo, com `"niveis": true`, junto com `duelo` e `marcado`, que são de onde vêm os pontos.
+
 ## O que sai do aparelho
 Só o que `avatarTM`, `dadosTM` e `diasTM` montam em `web/saude.html`, e o banco descarta o que não estiver na lista. O desenho do trajeto vai em um quadro de 0 a 1000, sem coordenadas e sem os 300 m do começo e do fim. Batimentos, peso, calorias, fotos, notas, nome e horário do treino não vão.
 

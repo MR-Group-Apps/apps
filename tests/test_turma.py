@@ -292,6 +292,123 @@ def regras(B):
         marca('ana')
     nega('limite_marcados', lambda: marca('ana'), 'marcado: até 5 abertos por pessoa')
     marca('bia', grupo=g)
+    # liga: níveis, pontos, temporada e ranking (Ciclos 572 e 573)
+    B.sql('delete from turma.marcados; delete from turma.duelos')
+    liga = lambda n: R(n, 'tm_liga')
+    niv = lambda n, e='run': next((x for x in liga(n)['niveis'] if x['esporte'] == e), None)
+    check(liga('ana') is None, 'liga: só participa quem entra')
+    nega('faixa', lambda: R('ana', 'tm_liga_entrar', faixa='x', cidade=None, aparece=False), 'liga: a faixa é escolhida pela pessoa')
+    for n, fx in (('ana', 'f'), ('bia', 'm'), ('eva', 'm')):
+        R(n, 'tm_liga_entrar', faixa=fx, cidade='  Santa   Maria ', aparece=n == 'bia')
+    B.sql("update turma.liga_pessoas set desde = now() - interval '1 year'")
+    d = liga('ana')
+    check(d['temporada']['nome'] == 'Temporada Fundadores' and d['temporada']['fim'] is None and d['cidade'] == 'Santa Maria' and d['niveis'] == [], 'temporada: a primeira fica aberta, sem data para acabar')
+    semana = lambda: B.sql("update turma.liga_resultados set em = em - interval '7 days'")
+
+    def corre(tempos, m=5000, e='run'):
+        i = marca('ana', metros=m, esporte=e)
+        c = um('ana', i)['codigo']
+        for n in tempos:
+            if n != 'ana':
+                ir(n, i, c, e=e)
+        em(i, '-9 hours')
+        for n, t in tempos.items():
+            B.sql(f"update turma.marcado_pessoas set pronto = now(), saiu = true, metros = {m}, segundos = {t}, chegou = {t} where marcado = '{i}' and pessoa = '{eid(n)}'")
+        return i
+
+    def duelo(x, y, a, b, tipo='tempo'):
+        c = R(x, 'tm_duelo_criar', tipo=tipo, esporte='run', metros=5000, prazo=1)
+        R(y, 'tm_duelo_aceitar', codigo=c)
+        i = B.sql('select id from turma.duelos where not apurado and b is not null')
+        for n, v in ((x, a), (y, b)):
+            if v is not None:
+                B.sql(f"insert into turma.duelo_treinos(duelo, pessoa, dia, valor) values ('{i}', '{eid(n)}', current_date, {v})")
+        B.sql(f"update turma.duelos set fim = now() - interval '13 hours', inicio = now() - interval '14 hours' where id = '{i}'")
+        return i
+    corre({'ana': 1700, 'bia': 1640})
+    corre({'ana': 1690, 'bia': 1630})
+    check(niv('ana')['pelotao'] is None and liga('ana')['semana'] == 2 and niv('bia')['pelotao'] is None, 'classificação: com duas disputas, ainda sem pelotão')
+    corre({'ana': 1680, 'bia': 1620})
+    a, b = niv('ana'), niv('bia')
+    check((a['pelotao'], a['divisao'], a['pontos']) == (2, 1, 0) and (b['pelotao'], b['divisao']) == (2, 2), f'classificação: a média das três diz o pelotão e a divisão, cada pessoa na sua faixa {a} {b}')
+    corre({'ana': 1500})
+    check(liga('ana')['semana'] == 3 and liga('ana')['feitos'][0]['evento'] == 'semana' and niv('ana')['pontos'] == 0, 'semana: só três disputas valem pontos')
+    semana()
+    i = duelo('bia', 'ana', 1600, 1660)
+    b = liga('bia')['feitos'][0]
+    check(b['delta'] == 40 and b['com'] == 'Ana' and b['ganho'] == 30 and niv('bia')['pontos'] == 40, f'pontos: vencer vale 25, e melhorar o próprio tempo, 15 {b}')
+    check(liga('ana')['feitos'][0]['vitoria'] == -1 and niv('ana')['pontos'] == 0, 'pontos: não ficam abaixo de zero')
+    check(liga('bia')['semana'] == 1 and niv('bia')['pontos'] == 40, 'pontos: cada disputa conta uma vez')
+    duelo('bia', 'ana', 40, 0, 'evol')
+    check(niv('bia')['pontos'] == 80 and liga('bia')['feitos'][0]['ritmo'] is None, 'evolução: vence quem melhora mais o próprio tempo, sem mandar o tempo')
+    i = duelo('bia', 'ana', 1620, 1700)
+    R('ana', 'tm_duelo_sair', duelo=i)
+    b = niv('bia')
+    check((b['pelotao'], b['divisao'], b['pontos']) == (2, 1, 20) and liga('bia')['feitos'][0]['evento'] == 'divisao', f'pontos: com 100, sobe de divisão, e apagar o duelo não desfaz {b}')
+    semana()
+    duelo('bia', 'ana', None, 1700)
+    check(liga('bia')['semana'] == 0, 'duelo: sem resultado dos dois lados, não vale')
+    # aviso e descida
+    for t in (1850, 1860):
+        corre({'bia': t})
+    b = niv('bia')
+    check(b['abaixo'] == 2 and b['pelotao'] == 2 and liga('bia')['feitos'][0]['evento'] == 'aviso' and b['pontos'] == 20, 'descida: avisa antes, e treino em grupo não tira pontos')
+    R('bia', 'tm_liga_pausa', esporte='run', sim=True)
+    corre({'bia': 1900})
+    check(niv('bia')['abaixo'] == 2 and niv('bia')['pelotao'] == 2 and liga('bia')['feitos'][0]['evento'] == 'pausa', 'pausa: nada muda até voltar')
+    R('bia', 'tm_liga_pausa', esporte='run', sim=False)
+    check(niv('bia')['abaixo'] == 0, 'pausa: ao voltar, a conta começa do zero')
+    semana()
+    for t in (1850, 1860, 1870):
+        corre({'bia': t})
+    b = niv('bia')
+    check((b['pelotao'], b['divisao'], b['pontos'], b['abaixo']) == (1, 1, 50, 0) and liga('bia')['feitos'][0]['evento'] == 'desceu', f'descida: só na terceira seguida {b}')
+    # prova de subida
+    prova = lambda n, t, u: R(n, 'tm_liga_prova', esporte='run', segundos=t, ref=u)
+    U = lambda: B.sql('select gen_random_uuid()')
+    nega('sem_prova', lambda: prova('bia', 1500, U()), 'prova de subida: só com 100 pontos na divisão I')
+    B.sql(f"update turma.liga set pontos = 95 where pessoa = '{eid('bia')}'")
+    semana()
+    duelo('bia', 'ana', 1810, 1820)
+    b = niv('bia')
+    check(b['prova'] and b['tentativas'] == 3 and b['pontos'] == 100 and b['pelotao'] == 1, f'prova de subida: libera com 100 pontos {b}')
+    u = U()
+    check(prova('bia', 1801, u) == 'tentou' and prova('bia', 1801, u) == 'tentou' and niv('bia')['tentativas'] == 2, 'prova de subida: a mesma tentativa conta uma vez')
+    check(prova('bia', 1900, U()) == 'tentou' and prova('bia', 1900, U()) == 'naopassou' and niv('bia')['pontos'] == 70 and niv('bia')['divisao'] == 1, 'prova de subida: depois de três, continua com 70 pontos')
+    B.sql(f"update turma.liga set pontos = 100, prova = true, tentativas = 3 where pessoa = '{eid('bia')}'")
+    check(prova('bia', 1500, U()) == 'passou' and (niv('bia')['pelotao'], niv('bia')['divisao'], niv('bia')['pontos']) == (2, 3, 0), 'prova de subida: no tempo, entra no pelotão seguinte')
+    B.sql(f"update turma.liga set divisao = 1, pontos = 100, prova = true, tentativas = 3 where pessoa = '{eid('bia')}'")
+    i = corre({'bia': 1450, 'ana': 1600})
+    x = {p['apelido']: p for p in um('bia', i)['pessoas']}
+    check(niv('bia')['pelotao'] == 3 and x['Bia']['nivel']['pelotao'] == 3 and x['Ana']['ganho'] > 0 and x['Bia']['ganho'] > 0, 'prova de subida: também vale em treino marcado, e o resultado mostra nível e evolução')
+    # rival, ranking e desafio direto
+    x = next(p for p in liga('ana')['gente'] if p['esporte'] == 'run')
+    check(x['apelido'] == 'Bia' and x['rival'] is True and set(x) == {'id', 'apelido', 'avatar', 'esporte', 'rival', 'pelotao', 'divisao', 'pontos', 'moldura', 'fundador'}, 'rival: sai dos meus grupos, sem mostrar faixa, cidade ou tempo')
+    rk = lambda n, o, gr=None: [p['apelido'] for p in R(n, 'tm_liga_ranking', esporte='run', onde=o, grupo=gr)]
+    check(rk('ana', 'turma', g) == ['Bia', 'Ana'] and rk('ana', 'brasil') == ['Bia', 'Ana'] and rk('bia', 'brasil') == ['Bia'] and rk('bia', 'cidade') == ['Bia'], 'ranking: cidade e Brasil só mostram quem quis aparecer')
+    nega('fora_do_grupo', lambda: rk('eva', 'turma', g), 'ranking: o da Turma é só do grupo')
+    des = lambda n, x: R(n, 'tm_liga_desafiar', pessoa=eid(x), esporte='run', tipo='evol', metros=5000, prazo=0)
+    nega('sem_permissao', lambda: des('ana', 'eva'), 'desafio direto: só para quem está no mesmo grupo')
+    des('ana', 'bia')
+    check(any(q['chamado'] and q['tipo'] == 'evol' for q in R('bia', 'tm_duelos')), 'desafio direto: aparece para a outra pessoa')
+    nega('ja_chamou', lambda: des('bia', 'ana'), 'desafio direto: um de cada vez')
+    # fim da temporada
+    nega('14 dias', lambda: B.sql('select turma.encerra(current_date + 3)'), 'temporada: encerrar exige avisar 14 dias antes')
+    B.sql('select turma.encerra(current_date + 30)')
+    check(liga('ana')['temporada']['fim'] is None, 'temporada: longe do fim, sem contagem')
+    B.sql("update turma.temporadas set fim = now() + interval '10 days'")
+    check(liga('ana')['temporada']['fim'] is not None, 'temporada: o aviso sai nas duas últimas semanas')
+    B.sql("update turma.temporadas set fim = now() - interval '1 minute'")
+    n0 = niv('bia')
+    a = liga('bia')
+    b = a['niveis'][0]
+    check(a['temporada']['n'] == 2 and a['temporada']['fim'] and a['fins'][0]['nome'] == 'Temporada Fundadores' and a['fins'][0]['pelotao'] == 3 and (b['pelotao'], b['divisao'], b['pontos'], b['disputas']) == (3, 3, 0, 0), f'temporada: guarda como cada pessoa terminou e recomeça no mesmo pelotão {b}')
+    check(R('ana', 'tm_liga_ranking', esporte='run', onde='brasil', grupo=None)[0]['fundador'] is True, 'prêmio: quem participou da Temporada Fundadores fica marcado')
+    R('bia', 'tm_liga_sair')
+    check(liga('bia') is None and B.sql(f"select count(*) from turma.liga_resultados where pessoa = '{eid('bia')}'") == '0', 'liga: sair apaga nível, resultados e prêmios')
+    B.sql('delete from turma.duelos; delete from turma.marcados')
+    marca('bia', grupo=g)
+    R('ana', 'tm_duelo_criar', tipo='km', esporte='run', metros=None, prazo=7)
     k = R('ana', 'tm_dupla_criar', meta=2)
     R('eva', 'tm_dupla_aceitar', codigo=k)
     R('eva', 'tm_duelo_aceitar', codigo=cria('ana'))
