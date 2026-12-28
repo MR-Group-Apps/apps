@@ -464,11 +464,11 @@ function say(t,ja){if(mudo)return;calaOuvir();if(A(state).prefs?.voice===false){
 function cala(){ouvindo=false;try{window.AtlasNative?.hush?.()}catch{}try{window.speechSynthesis?.cancel()}catch{}}
 function buzz(p){if(mudo)return;const n=window.AtlasNative;try{if(n&&n.vibrate){n.vibrate(String(p.join(',')));return}}catch{}try{navigator.vibrate&&navigator.vibrate(p)}catch{}}
 function recLoad(){try{return JSON.parse(localStorage.getItem(REC)||'null')}catch{return null}}
-function recStore(){try{if(rec)localStorage.setItem(REC,JSON.stringify({sport:rec.sport,pts:rec.pts,paused:rec.paused,pausedMs:rec.pausedMs,...(rec.pauseAt?{pauseAt:rec.pauseAt}:{}),...(rec.skipTo?{skipTo:rec.skipTo}:{}),...(rec.auto93?{auto93:rec.auto93}:{}),t0:rec.t0,gear:rec.gear,wo:rec.wo||null,hr:rec.hr||null,indoor:!!rec.indoor,idist:rec.idist||0,...(rec.dia94?{dia94:rec.dia94}:{}),...(rec.ag108?{ag108:rec.ag108}:{}),...(rec.vt111?{vt111:rec.vt111}:{}),...(rec.rt136?{rt136:rec.rt136}:{}),...(rec.mt184?{mt184:rec.mt184}:{}),...(rec.vm?{vm:rec.vm}:{})}));else localStorage.removeItem(REC)}catch{}}
+function recStore(){try{if(rec)localStorage.setItem(REC,JSON.stringify({sport:rec.sport,pts:rec.pts,paused:rec.paused,pausedMs:rec.pausedMs,...(rec.pauseAt?{pauseAt:rec.pauseAt}:{}),...(rec.skipTo?{skipTo:rec.skipTo}:{}),...(rec.auto93?{auto93:rec.auto93}:{}),t0:rec.t0,gear:rec.gear,wo:rec.wo||null,hr:rec.hr||null,indoor:!!rec.indoor,idist:rec.idist||0,...(rec.dia94?{dia94:rec.dia94}:{}),...(rec.ag108?{ag108:rec.ag108}:{}),...(rec.vt111?{vt111:rec.vt111}:{}),...(rec.rt136?{rt136:rec.rt136}:{}),...(rec.mt184?{mt184:rec.mt184}:{}),...(rec.eu560?{eu560:rec.eu560}:{}),...(rec.vm?{vm:rec.vm}:{})}));else localStorage.removeItem(REC)}catch{}}
 // muitos pontos de uma vez (app reaberto no meio da gravação): as contas saem a cada 10 pontos, não a cada um
 // Ciclo 223: ao recuperar uma gravação, os pontos chegam todos de uma vez. Nessa hora o relógio do treino é o do ponto, e não o de agora: assim as etapas andam como andaram na rua.
 let relogio=0;const agora=()=>relogio||Date.now();
-let pula=false;function lote(L){/* com etapas, prova ou meta, o instante em que cada uma termina importa (ciclo 224) */const k=L.length>120?rec?.wo||rec?.dia94||rec?.mt184?3:10:1;L.forEach((p,i)=>{pula=!!(k>1&&i%k&&i<L.length-1);if(mudo)relogio=p[2];try{feed(p)}finally{pula=false;relogio=0}})}
+let pula=false;function lote(L){/* com etapas, prova ou meta, o instante em que cada uma termina importa (ciclo 224) */const k=L.length>120?rec?.wo||rec?.dia94||rec?.mt184||rec?.eu560?3:10:1;L.forEach((p,i)=>{pula=!!(k>1&&i%k&&i<L.length-1);if(mudo)relogio=p[2];try{feed(p)}finally{pula=false;relogio=0}})}
 // Um ponto com a hora adiantada faria a gravação recusar todos os seguintes, porque eles pareceriam antigos. Quando chega um ponto com a hora certa, o adiantado sai.
 function adiantado(p){const L=rec.pts;let k=0;while(k<L.length&&L[L.length-1-k][2]-p[2]>6e4)k++;/* até cinco: mais que isso é o trajeto, e não um engano */if(!k||k>5||k<L.length&&L[L.length-1-k][2]>=p[2])return;L.length-=k;vivo=null;rec.sum=null;rec.seen=+p[2]}
 function feed(p){if(!rec||!isFinite(p[2]))return;if(p[2]>(rec.seen||0)||rec.seen-p[2]>6e4)rec.seen=+p[2];if(rec.esp&&window.LARG118?.segura(rec,p))return;if(rec.paused){hook('idle',rec,p);return}adiantado(p);const q=rec.pts[rec.pts.length-1];if(q&&p[2]<=q[2])return;rec.pts.push([+p[0],+p[1],+p[2],+(p[3]||0),+(p[4]||0)]);let br=0;if(rec.br206){rec.br206=0;if(q&&hav(q,p)>30){br=1;rec.pts[rec.pts.length-1][5]=1}}rec.fix=p;rec.err='';/* no Android o serviço já guarda cada ponto; com muito histórico, gravar o cofre a cada 10 s gastaria bateria */if(br||rec.pts.length%(N()?60:10)===0)recStore();if(pula)return;
@@ -691,7 +691,7 @@ function onClick(e){const b=e.target.closest('[data-a64]');if(!b)return;const k=
  }catch(x){msg(x.message)}}
 function toastA(t){const p=$('a64sub');if(p){p.textContent=t}}
 // retoma gravação interrompida (app fechado no meio)
-function resume(){const r=recLoad(),n=N();let nativeRun=false,viva=false;/* gpsRunning diz só que há trajeto guardado; gpsAlive, que o GPS seguiu ligado com o app fechado */try{viva=!!n?.gpsAlive?.()}catch{}try{nativeRun=!!(n&&n.gpsRunning&&n.gpsRunning())}catch{}if(!r&&!nativeRun)return;rec={sport:r?.sport||'run',gear:r?.gear||'',pts:r?.pts||[],paused:!!r?.paused,pausedMs:r?.pausedMs||0,t0:r?.t0||Date.now(),kmSaid:0,sum:null,fix:null,wo:r?.wo||null,hr:r?.hr||null,indoor:!!r?.indoor,idist:r?.idist||0};if(r?.dia94)rec.dia94=r.dia94;if(r?.ag108)rec.ag108=r.ag108;if(r?.vt111)rec.vt111=r.vt111;if(r?.rt136)rec.rt136=r.rt136;if(r?.auto93)rec.auto93=r.auto93;if(r?.mt184)rec.mt184=r.mt184;if(Array.isArray(r?.vm))rec.vm=r.vm;rec.pauseAt=r?.pauseAt||0;rec.skipTo=r?.skipTo||(rec.paused&&rec.pts.length?rec.pts[rec.pts.length-1][2]:0);rec.seen=Math.max(rec.skipTo,rec.pts.length?rec.pts[rec.pts.length-1][2]:0);if(rec.pts.length){rec.sum=summarize(clean(rec.pts,rec.sport),rec.sport);rec.kmSaid=rec.sum.splits.length}hook('start',rec);if(rec.indoor)keepOn(true);
+function resume(){const r=recLoad(),n=N();let nativeRun=false,viva=false;/* gpsRunning diz só que há trajeto guardado; gpsAlive, que o GPS seguiu ligado com o app fechado */try{viva=!!n?.gpsAlive?.()}catch{}try{nativeRun=!!(n&&n.gpsRunning&&n.gpsRunning())}catch{}if(!r&&!nativeRun)return;rec={sport:r?.sport||'run',gear:r?.gear||'',pts:r?.pts||[],paused:!!r?.paused,pausedMs:r?.pausedMs||0,t0:r?.t0||Date.now(),kmSaid:0,sum:null,fix:null,wo:r?.wo||null,hr:r?.hr||null,indoor:!!r?.indoor,idist:r?.idist||0};if(r?.dia94)rec.dia94=r.dia94;if(r?.ag108)rec.ag108=r.ag108;if(r?.vt111)rec.vt111=r.vt111;if(r?.rt136)rec.rt136=r.rt136;if(r?.auto93)rec.auto93=r.auto93;if(r?.mt184)rec.mt184=r.mt184;if(r?.eu560)rec.eu560=r.eu560;if(Array.isArray(r?.vm))rec.vm=r.vm;rec.pauseAt=r?.pauseAt||0;rec.skipTo=r?.skipTo||(rec.paused&&rec.pts.length?rec.pts[rec.pts.length-1][2]:0);rec.seen=Math.max(rec.skipTo,rec.pts.length?rec.pts[rec.pts.length-1][2]:0);if(rec.pts.length){rec.sum=summarize(clean(rec.pts,rec.sport),rec.sport);rec.kmSaid=rec.sum.splits.length}hook('start',rec);if(rec.indoor)keepOn(true);
  else if(n){/* o serviço devolve o trajeto desde o início: pula o que veio até a última pausa ou retomada, já guardado em rec.pts */let from=0;const pull=()=>{try{const arr=JSON.parse(n.gpsPoints(from)||'[]');from+=arr.length;lote(arr.filter(p=>p[2]>rec.skipTo))}catch{}};const liga=()=>{try{return (!n.gpsPermission||n.gpsPermission()==='granted')&&n.gpsStart(P_NAME())!==false}catch{return false}},parou='A gravação parou. Ative a localização em Configurações › Apps › RUN by MR › Permissões e reabra o app.';window.atlasShell=window.atlasShell||{};
   /* "Apenas esta vez" perde a validade quando o Android fecha o app: dá para permitir de novo aqui, sem perder a corrida */
   if(!liga()){rec.err=parou;let p='';try{p=n.gpsPermission()}catch{}if(p==='ask'){rec.nega=1;rec.err='A gravação parou: o app está sem permissão de localização. O que já foi gravado está guardado. Permita para continuar.';window.atlasShell.onGpsPermission=(ok,fechada)=>{if(!rec)return;rec.nega=ok?0:fechada?2:1;if(ok)rec.err=liga()?'':parou;draw()}}}
@@ -3641,7 +3641,7 @@ function resumo(a,acts){const S=X.SPORTS[a.sport],n=NOME[a.sport]||'atividade',d
  const w=seg(dia),c=L.filter(x=>x.start.slice(0,10)>=w).length+1;if(c>1)o.push(`É a ${c}ª atividade desta semana.`);
  return {t:prim?`Primeira ${n} registrada`:`${n[0].toUpperCase()+n.slice(1)} salva`,prim,f:o.slice(0,2)}}
 const planos=()=>{try{return W?.planState(state)}catch{return null}};
-let meta122='';X.hooks.finish.push((r,a)=>{novo=a&&F.includes(a.sport)?a.id:'';meta122=window.MT184?.frase(r)||''});
+let meta122='';X.hooks.finish.push((r,a)=>{novo=a&&F.includes(a.sport)?a.id:'';meta122=window.MT184?.frase(r)||window.EU560?.frase(r)||''});
 document.addEventListener('close',e=>{if(e.target.id==='a64dlg')novo=''},true);
 X.hooks.detail.push(a=>{if(a.id!==novo||$('fm122'))return;const B=$('a64body'),p=B?.querySelector('p');if(!p)return;const acts=state.act64?.acts||[],r=resumo(a,acts),ps=planos(),nx=ps?.next,poucas=!ps&&!BK(a.sport)&&a.sport!=='wheel'&&a.sport!=='hike'&&acts.length<=3&&W?.hub,fim143=ps&&!nx&&a.wo?.plan;
  // na primeira corrida todo tempo é recorde: a faixa não diz nada
@@ -5393,7 +5393,7 @@ body.h136 .atlas-bk-a button{border-radius:999px;padding:0 20px;font-weight:700}
 (function(){const X=window.A64;if(!X)return;const $=id=>document.getElementById(id);
 const KM={run:[2,3,5,8,10,15,21],walk:[2,3,5,8,10],hike:[3,5,8,10,15],ride:[10,20,30,40,60],row:[2,5,10],wheel:[2,3,5,8,10,15,21],hand:[5,10,15,20,30,40]},MIN=[15,20,30,45,60,90];
 const nd=m=>m<1000?`${Math.round(m)} metros`:`${(Math.round(m/100)/10).toLocaleString('pt-BR')} ${m<1950?'quilômetro':'quilômetros'}`,nt=t=>{const m=Math.round(t/60),h=m/60|0,z=m%60;return m<60?`${m} minuto${m===1?'':'s'}`:`${h} hora${h>1?'s':''}${z?` e ${z}`:''}`};
-const nome=g=>g.k==='d'?`${g.v/1000} km`:nt(g.v),livre=r=>r&&!r.wo&&!r.dia94&&!r.rt136&&!r.vt111;
+const nome=g=>g.k==='d'?`${g.v/1000} km`:nt(g.v),livre=r=>r&&!r.wo&&!r.dia94&&!r.rt136&&!r.vt111&&!r.eu560;
 const tempo=r=>Math.max(0,(X.agora()-r.t0-r.pausedMs-(r.paused?X.agora()-(r.pauseAt||X.agora()):0))/1000),feito=(r,g)=>g.k==='d'?r.sum?.dist||0:tempo(r);
 // ritmos (s/km) ou, no pedal, velocidades (km/h) que viram os tempos oferecidos
 const RIT={run:[240,270,300,330,360,390,420,450,480,540],wheel:[180,210,240,270,300,330,360,420,480,540,600,720],walk:[540,600,660,720,780,840,900]},VEL=[10,12,15,18,20,22,25,28,30,35];
@@ -5867,7 +5867,7 @@ function limpa(S,b,N){S.querySelector('.zp350')?.remove();S.classList.remove('zv
 // quem montou o próprio avatar (Ciclo 360) o vê no lugar do Zippi
 const rot=()=>AV360.tem()?'Ver meu avatar no trajeto':'Ver o Zippi no trajeto',novo=(g,bk,dia,sp)=>AV360.tem()?AV360.boneco(g,AV360.noEsporte(sp,window.DT380?.traje(state.av360)||state.av360),bk,AV360.prova(dia)):boneco(g,bk);
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-zp350]');if(!b)return;if(b.dataset.on==='1')b.dataset.on='';else toca(b,b.dataset.zp350)});
-window.ZP350={trilha,boneco,
+window.ZP350={trilha,boneco,novo,
  // quem pediu menos movimento não vê o botão
  bt:(a,pr)=>!a.ll||!vai(a)||parado()||!trilha(a)?'':`<p id="zn350" hidden aria-hidden="true"></p><button type="button" class="zb-350" data-zp350="${String(a.id).replace(/[&<>"]/g,'')}" data-pr="${pr?1:''}">${rot()}</button>`,
  festa(p){const m=p.querySelector('.pt89m');if(!m||parado()&&!AV360.tem()||!AV360.tem()&&!document.body.classList.contains('h136'))return;m.classList.add('zf350');m.insertAdjacentHTML('beforeend','<svg viewBox="40 -40 432 540" aria-hidden="true"><g></g></svg>');const g=m.querySelector('svg:last-child>g'),Z=novo(g,false);Z.festa(.2);if(!parado())roda(g,s=>Z.festa(s))}};
@@ -6217,6 +6217,68 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('[data-av360]')
 {const st=document.createElement('style');st.textContent=ESTILO+`.no540{padding:10px 14px;border-radius:14px;background:var(--mr-tint,#3d0f8f);outline:0}#av540{text-align:center}#av540 h2{margin:12px 0 6px;font-size:24px;line-height:1.2;outline:0;text-wrap:balance}#av540 p{margin:0 0 14px;text-wrap:balance}#av540 p.muted{margin:10px 0 0;font-size:14px}.tr540{display:flex;justify-content:center;border-radius:20px;background:radial-gradient(circle at 50% 38%,#7d4bea,#3d0f8f 75%);overflow:hidden}.tr540 svg{flex:0 1 128px;min-width:0;height:auto}.tr540 svg+svg{margin-left:-12px}.bt540{display:grid;gap:10px}.bt540 button{min-height:48px;margin:0}#av360d{padding:0 16px}#av360d .dg89t{padding-top:14px;margin-bottom:10px}#av360c:not([hidden]){display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}body.nav90[data-t=voce] main>#av360c:not([hidden]){display:grid!important}#av360c[hidden]{display:none}#av360c h2{margin:0 0 4px;font-size:20px}#av360c p{margin:0 0 10px}#av360c .a64-row{flex-wrap:wrap}.vz360{border:0!important;background:none!important;color:var(--mr-link)!important;text-decoration:underline;text-underline-offset:3px;padding:0 8px!important}.rt360{width:96px;height:96px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 38%,#7d4bea,#3d0f8f 80%)}.rt360 svg{display:block;width:96px;height:96px}@media(max-width:350px){#av360c:not([hidden]){grid-template-columns:72px 1fr}.rt360,.rt360 svg{width:72px;height:72px}}`;document.head.append(st)}
 return {boneco,noEsporte,prova,imagem:imagemAv,tem:tem360,abre,limpa,T,AC,CONJ,veste,convida(depois){if(!pede()){pede('p');if(!depois)setTimeout(convida,500)}}}})();
 window.AV360=AV360;
+// Ciclo 560 — corra contra você mesmo: na gravação, a pessoa disputa com o treino mais rápido que já fez naquela distância, contado da largada. O avatar de hoje corre ao lado do
+// daquele dia, a tela mostra a diferença e a voz avisa quem está na frente. Tudo sai do histórico do aparelho. Vale o tempo em movimento nos dois lados: parada em sinal não conta.
+// Diferente do "Refazer este percurso" (rt136), não depende do caminho. Vive só na gravação: rec.eu560 {v: metros, tt: tempo a cada 100 m, d: dia, n, q, p, s, u, f, r}.
+(function(){const X=window.A64;if(!X)return;const $=id=>document.getElementById(id),RUN=[1,2,3,5,8,10,15,21,42],KM={run:RUN,wheel:RUN,walk:[1,2,3,5,8,10],ride:[5,10,20,30,40,60,100],hand:[5,10,20,30,40]};
+const livre=r=>r&&!r.indoor&&!r.wo&&!r.dia94&&!r.rt136&&!r.vt111,soma=(L,n)=>L.slice(0,n).reduce((a,b)=>a+b,0),parado=()=>document.body.classList.contains('still89')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dia=d=>d.slice(8,10)+'/'+d.slice(5,7)+(d.slice(0,4)===today().slice(0,4)?'':'/'+d.slice(0,4)),ns=t=>{t=Math.abs(t);const h=t/3600|0,m=t%3600/60|0,z=t%60;return [h?`${h} hora${h>1?'s':''}`:'',m?`${m} minuto${m>1?'s':''}`:'',z||!(h||m)?`${z} segundo${z===1?'':'s'}`:''].filter(Boolean).join(' e ')},cur=t=>{t=Math.abs(t);return t<60?t+' s':`${t/60|0}min${String(t%60).padStart(2,'0')}`};
+// o treino mais rápido em cada distância. Distância corrigida à mão e corrida com trecho de carro ficam de fora
+function melhores(sp){const L=(state.act64?.acts||[]).filter(a=>a.sport===sp&&!a.dfix&&a.splits?.length&&!X.deCarro(a)),o=[];for(const k of KM[sp]||[]){let m=null;for(const a of L){if(a.splits.length<k)continue;const t=soma(a.splits,k);if(t>0&&(!m||t<m.t))m={k,t,a}}if(m)o.push(m)}return o}
+// tempo a cada 100 m: as parciais mandam em cada km, e o trajeto, quando existe, diz como o km foi distribuído
+function tempos({a,k}){const P=a.ll?X.unpackPts(a):[],st=X.SPORTS[a.sport]?.stop||0,c=X.cum(P),m=[0];for(let i=1;i<P.length;i++){const t=P[i][5]?0:(P[i][2]-P[i-1][2])/1000;m.push(m[i-1]+(t>0&&(c[i]-c[i-1])/t>=st?t:0))}
+ let j=1;const em=d=>{while(j<c.length-1&&c[j]<d)j++;const w=c[j]-c[j-1];return m[j-1]+(m[j]-m[j-1])*(w>0?Math.max(0,Math.min(1,(d-c[j-1])/w)):1)},tem=P.length>1&&c.at(-1)>=k*1000-50,b=tem?Array.from({length:k*10+1},(_,i)=>em(i*100)):[],o=[0];let ini=0;
+ for(let q=0;q<k;q++){const T=a.splits[q],x=b[q*10],w=b[q*10+10]-x;for(let i=1;i<=10;i++)o.push(Math.round(ini+T*(tem&&w>0?(b[q*10+i]-x)/w:i/10)));ini+=T}return X.encInts(o)}
+let C=['',[]];const tt=g=>C[0]===g.tt?C[1]:(C=[g.tt,X.decInts(g.tt)])[1];
+const noKm=(g,d)=>{const T=tt(g),i=Math.min(T.length-2,Math.floor(d/100));return T[i]+(T[i+1]-T[i])*Math.min(1,d/100-i)};
+// onde o treino daquele dia estava com o mesmo tempo de movimento
+const onde=(g,s)=>{const T=tt(g);if(s>=T.at(-1))return g.v;let i=1;while(T[i]<=s)i++;return (i-1+(s-T[i-1])/Math.max(1,T[i]-T[i-1]))*100};
+// segundos na frente (mais) ou atrás (menos); nos primeiros 200 m o GPS ainda pesa demais
+const frente=(r,g)=>{const d=r.sum?.dist||0;return d>=200&&d<g.v?Math.round(noKm(g,d)-r.sum.moving):null};
+const diz=f=>Math.abs(f)<3?'Você está lado a lado com o seu melhor treino.':`Você está ${ns(f)} ${f>0?'na frente':'atrás'} do seu melhor treino.`,nk=g=>`${g.v/1000} quilômetro${g.v>1000?'s':''}`;
+function passo(r){const g=r?.eu560;if(!g||g.f||r.esp||r.paused||!livre(r)||!r.sum)return;const d=r.sum.dist,k=g.v/1000,t=r.pts.at(-1)?.[2]||0;let x='',ja=0;
+ if(d>=g.v&&r.sum.splits.length>=k){const e=soma(r.sum.splits,k);g.f=1;g.t=e;g.r=tt(g).at(-1)-e;ja=1;X.buzz([200,100,200,100,400]);
+  x=`${nk(g)} em ${ns(e)}. `+(g.r>0?`Você venceu! Foi ${ns(g.r)} mais rápido que o seu melhor treino.`:g.r===0?'Empate com o seu melhor treino.':`O seu melhor treino chegou ${ns(g.r)} antes. Ele continua aqui para a próxima.`)}
+ else{const f=frente(r,g);if(f===null)return;const n=Math.floor(d/1000),falta=g.v-d,s=Math.abs(f)<3?0:Math.sign(f),c=window.VZ202?.cada()||1,fala=Math.floor(n/c)>Math.floor((g.n||0)/c);
+  if(k>=3&&falta<=500&&!g.p){g.p=1;g.n=n;x='Faltam 500 metros. '+diz(f)}
+  else if(fala||!g.q&&d>=500){x=diz(f)}
+  // quem passa quem: no máximo um aviso por minuto
+  else if(s&&g.s&&s!==g.s&&t-(g.u||0)>=60000)x=s>0?'Você passou o seu melhor treino!':'O seu melhor treino passou você.';
+  g.n=Math.max(n,g.n||0);if(d>=500)g.q=1;if(x||!g.s)g.s=s||g.s}
+ if(x){g.u=t;X.store();X.say(x,ja)}}
+// ---------- tela da gravação ----------
+// cadeira de rodas e handbike só existem no avatar próprio; sem ele, um marcador
+function figura(e,sp){const bk=BK(sp);if((sp==='wheel'||sp==='hand')&&!AV360.tem()){e.innerHTML='<circle cx="256" cy="380" r="100" fill="var(--mr-link)" stroke="var(--mr-paper)" stroke-width="20"/>';return {anda(){},festa(){}}}return ZP350.novo(e,bk,today(),sp)}
+const chao=()=>AV360.tem()?488:474,poe=(e,x,y)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y}) scale(.17) translate(-256 -${chao()})`);
+let Z=null;
+// o desenho anda a 12 quadros por segundo, só com a tela à vista e a pessoa em movimento, para poupar bateria
+function roda(q){let s=0,u=0,ld=0;(function z(){if(!q.b.isConnected)return;requestAnimationFrame(n=>{const r=X.state(),g=r?.eu560,dt=u?Math.min(200,n-u)/1000:0;u=n;
+ if(g&&!document.hidden&&!r.paused&&!r.esp){const fim=g.f,an=Date.now()-q.mv<6000;if(fim&&s<1e3){s=1e3}if(fim?s<1004:an){s+=dt;ld=(ld+dt*70)%32;if(!fim)q.ch.setAttribute('stroke-dashoffset',ld.toFixed(1));fim&&g.r>=0?q.eu.festa(s-1e3):q.eu.anda(s);fim&&g.r<0?q.el.festa(s-1e3):q.el.anda(s+.31)}}
+ setTimeout(z,80)})})()}
+function mostra(r,g){let b=$('co560');if(b&&b.dataset.k!==g.tt){b.remove();b=null}
+ if(!b){const a=$('a64wo');if(!a)return;a.insertAdjacentHTML('beforebegin',`<section id="co560" aria-label="Disputa com o seu melhor treino"><svg viewBox="0 0 320 112" aria-hidden="true"><path class="ch" d="M0 101H320"/><g class="el"></g><text class="tx" y="12" text-anchor="middle"></text><g class="eu"></g></svg><b></b><i aria-hidden="true"><u></u><s></s></i><p></p></section>`);b=$('co560');b.dataset.k=g.tt;
+  Z={b,e1:b.querySelector('.eu'),e2:b.querySelector('.el'),ch:b.querySelector('.ch'),tx:b.querySelector('text'),mv:0,d:-1};Z.eu=figura(Z.e1,r.sport);Z.el=figura(Z.e2,r.sport);Z.eu.anda(.12);Z.el.anda(.3);X.tx(Z.tx,dia(g.d));if(!parado())roda(Z)}
+ const d=r.sum?.dist||0,T=tt(g).at(-1),f=frente(r,g),ele=g.f?g.v:onde(g,r.sum?.moving||0);if(d!==Z.d){Z.d=d;Z.mv=Date.now()}
+ // perto, a distância entre os dois é a real; longe, encolhe para os dois caberem
+ const v=g.f?Math.sign(g.r)*62:Math.tanh((d-ele)/70)*100,xe=160-v/2;poe(Z.e1,160+v/2,104);poe(Z.e2,xe,98);Z.tx.setAttribute('x',xe.toFixed(1));
+ b.classList.toggle('bom560',g.f?g.r>=0:f>0);X.tx(b.querySelector('b'),g.f?(g.r>0?`Você venceu por ${cur(g.r)}`:g.r===0?'Empate':`Ficou a ${cur(g.r)} do seu melhor`):f===null?'Largada':Math.abs(f)<3?'Lado a lado':`${cur(f)} ${f>0?'na frente':'atrás'}`);
+ b.querySelector('u').style.width=Math.min(100,d/g.v*100).toFixed(1)+'%';b.querySelector('s').style.left=(ele/g.v*100).toFixed(1)+'%';
+ X.tx(b.querySelector('p'),g.f?`${g.v/1000} km: hoje ${X.durStr(g.t)}, em ${dia(g.d)} ${X.durStr(T)}`:`Seu melhor até ${g.v/1000} km: ${X.durStr(T)}, em ${dia(g.d)}`)}
+function pinta(r){const live=document.querySelector('#a64dlg .a64-live');if(!live||!r)return;let e=$('eu560');if(!livre(r)){e?.remove();$('co560')?.remove();return}
+ if(!e){const s=document.querySelector('#a64body [data-a64=safety]'),L=live.dataset.sem560?[]:melhores(r.sport);if(!s)return;if(!L.length&&!r.eu560){live.dataset.sem560='1'}else{if(r.eu560&&!L.some(m=>m.k*1000===r.eu560.v))L.push({k:r.eu560.v/1000,t:tt(r.eu560).at(-1),a:{start:r.eu560.d}});
+  ($('mt184')||s).insertAdjacentHTML('beforebegin',`<div id="eu560" class="vt113"><label for="es560">Disputar com o seu melhor treino</label><select id="es560"><option value="">Sem disputa</option>${L.map(m=>`<option value="${m.k}"${r.eu560?.v===m.k*1000?' selected':''}>${m.k} km em ${X.durStr(m.t)} (${dia(m.a.start.slice(0,10))})</option>`).join('')}</select></div>`);}}
+ const g=r.eu560;if(!g||r.esp)$('co560')?.remove();else mostra(r,g)}
+X.hooks.feed.push(passo);X.hooks.live.push(pinta);
+document.addEventListener('change',e=>{if(e.target.id!=='es560')return;const r=X.state(),k=+e.target.value;if(!r)return;X.msg('');if(!k){delete r.eu560;X.store();return X.draw()}
+ const m=melhores(r.sport).find(m=>m.k===k),d=r.esp?0:r.sum?.dist||0;if(!m||d>=k*1000){e.target.value=r.eu560?r.eu560.v/1000:'';return X.msg(`Você já passou de ${k} km. Escolha uma distância maior.`)}
+ // uma coisa de cada vez: a disputa entra no lugar da meta
+ delete r.mt184;r.eu560={v:k*1000,tt:tempos(m),d:m.a.start.slice(0,10),n:Math.floor(d/1000),...(d>=500?{q:1}:{})};X.store();X.draw()});
+const st=document.createElement('style');st.textContent=`html body.mr88 .esp118>#eu560:not(#_){display:flex!important}html body.mr88 #a64body #eu560{flex-wrap:wrap;gap:4px 10px}html body.mr88 #a64body #eu560 select{flex:1 1 100%;max-width:none}
+#co560{margin:0 0 12px;padding:8px 14px 10px;border-radius:18px;background:var(--mr-tint);text-align:center;color:var(--mr-text)}#co560 svg{display:block;width:100%;max-width:380px;height:auto;max-height:124px;margin:0 auto}#co560 .ch{fill:none;stroke:var(--mr-soft);stroke-width:3;stroke-dasharray:20 12;opacity:.55}#co560 .el{opacity:.58;filter:saturate(.4)}#co560 .tx{font:700 12px system-ui,sans-serif;fill:var(--mr-text)}
+#co560 b{display:block;font:700 28px/1.15 "Saira MR",system-ui,sans-serif;font-variant-numeric:tabular-nums}html body.mr88 #a64dlg #co560.bom560 b:not(#_){color:var(--mr-link)}#co560 i{display:block;position:relative;height:8px;margin:8px 0 6px;border-radius:8px;background:var(--mr-line)}#co560 u{display:block;height:100%;border-radius:8px;background:var(--mr-link)}#co560 s{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--mr-text)}#co560 p{margin:0;font-size:15px;line-height:1.35}
+@media (max-height:640px){#co560{padding:4px 14px 8px}#co560 svg{max-height:62px}#co560 b{font-size:23px}#co560 i{margin:5px 0 2px}#co560 p{display:none}}@media (orientation:landscape) and (max-height:480px){#co560 svg{display:none}}`;document.head.append(st);
+// a vitória abre o resumo da atividade; quando não veio, nada é comentado
+window.EU560={passo,melhores,frente,frase:r=>{const g=r?.eu560;return g?.f&&g.r>0?`Você venceu o seu melhor treino: ${g.v/1000} km em ${X.durStr(g.t)}, ${ns(g.r)} mais rápido que em ${dia(g.d)}.`:''}}})();
 // Ciclo 380 — datas importantes: o Início e o topo do app se vestem sozinhos para o Natal, o Ano Novo, a Páscoa e outras datas, e para a cidade das maiores provas.
 // • As datas são calculadas no aparelho, também sem internet. As das provas vêm do calendário (RUN81): se a prova mudar de dia, o tema muda junto.
 // • data/temas.json vai junto do calendário e pode acrescentar, trocar ou tirar um tema sem publicar versão. Dali só vêm datas, frases e o nome de um desenho que já existe aqui.
