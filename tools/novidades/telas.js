@@ -4,10 +4,11 @@
 // Uso: python3 tools/build_web.py --repo DONO/REPO && node tools/novidades/telas.js [NOME...]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const { dados, correr } = require('../play_imagens.js');
+const { dados } = require('../play_imagens.js');
 const RAIZ = path.join(__dirname, '../..'), SITE = path.join(RAIZ, 'site'), SAIDA = path.join(RAIZ, 'web/novidades');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.webm': 'video/webm' };
 const LARG = 392, ALT = 784, RECORTE = 441; // 8:9, como o cartão
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const AVATAR = { pele: 'p7', ac: ['viseira', 'oculos'] };
 const espera = (p, ms) => p.waitForTimeout(ms);
 const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -50,26 +51,21 @@ const TELAS = {
     await p.evaluate(() => { mutate(s => { s.tu470 = { cod: 'A'.repeat(20), s: { a: 'x', r: 'x', t: Date.now() + 36e5 } }; }); NAV90.go('inicio'); document.querySelector('[data-s101="inicio.turma"]').click(); });
     await p.waitForSelector('.pc532 svg'); await espera(p, 800); return topo(p, '.du532', 90);
   },
+  async foto(p) { // rosto desenhado, sem foto de ninguém, no lugar exato do molde
+    const rosto = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d'), o = (f, x, y, a, b) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }; g.scale(2, 2); g.fillStyle = '#7fa8c9'; g.fillRect(0, 0, 300, 300); o('#1d1a20', 150, 120, 84, 96); o('#6f4026', 150, 172, 66, 92);
+      for (const x of [114, 186]) { o('#fff', x, 141, 13, 7); o('#2a1a12', x, 141, 6, 6); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(x - 27, 120, 54, 46); } g.beginPath(); g.moveTo(140, 140); g.lineTo(160, 140); g.stroke(); return c.toDataURL('image/png').split(',')[1]; });
+    await p.evaluate(() => { mutate(s => { delete s.av360; }); AV360.abre(); });
+    const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click('#av360d [data-ro]')]); await f.setFiles({ name: 'rosto.png', mimeType: 'image/png', buffer: Buffer.from(rosto, 'base64') });
+    await p.click('#av360d [data-rc=sim]'); await p.waitForSelector('.no540'); await espera(p, 1500); return 60;
+  },
+  async iphone(p) { await p.click('#atlas-bk .atlas-bk-go'); await p.waitForSelector('#atlas-overlay .atlas-steps'); await espera(p, 500); return 0; },
   // beta.87
   async sugestao(p) {
     await p.evaluate(() => { NAV90.go('provas'); document.querySelector('.ft120').click(); }); await p.click('[data-r120=ideia]'); await p.fill('#tx120', 'Que tal um desafio por mês?');
     await p.evaluate(() => document.activeElement.blur()); await espera(p, 600); return 0;
   },
-  // beta.85
-  async todos(p) { // o fim da abertura completa, com os pódios
-    await p.evaluate(() => sessionStorage.setItem('novi', '-')); await p.reload(); await p.waitForSelector('#ab95.pod95'); await espera(p, 1300); return 16;
-  },
-  async cadeira(p) { await p.evaluate(() => A64.startRec('wheel', '')); await correr(p, 3.2, 300); await espera(p, 1500); return 60; },
-  async pcd(p) {
-    await p.evaluate(() => NAV90.go('provas')); await p.waitForSelector('[data-r=nov]'); await p.click('[data-f90=mais]'); await p.check('#rfe81'); await espera(p, 600);
-    return topo(p, '.so353', 90);
-  },
-  async avatar(p) { await p.evaluate(() => { mutate(s => { s.av360 = AV360.limpa({ apoio: 'cadeira', ac: ['oculos', 'medalha'] }); }); AV360.abre(); }); await espera(p, 1600); return 60; },
-  async frase(p) { await p.evaluate(() => NAV90.go('inicio')); await p.waitForSelector('#fd510'); await espera(p, 800); return topo(p, '#fd510', 90); },
-  async volei(p) { await p.evaluate(() => NAV90.go('provas')); await p.click('[data-m520=volei]'); await p.waitForSelector('.vc520'); await espera(p, 500); return topo(p, '#sg520', 90); },
 };
-const PROVA = { versao: 1, atualizado: dia(0), corridas: [{ id: 'nov', nome: 'Corrida do Parque', data: dia(24), pais: 'BR', uf: 'RS', cidade: 'Santa Maria', paisNome: 'Brasil', dist: [5, 10], hora: '07:30', local: 'Parque Itaimbé', fonte: 'Exemplo', inscricao: { status: 'abertas', prazo: dia(15), obs: 'PCD têm largada própria.', origem: { nome: 'Site da prova', url: 'https://example.com' }, visto: dia(0) }, camiseta: { img: 'exemplo.webp', origem: { nome: 'Site da prova', url: 'https://example.com' }, visto: dia(0) } }],
-  volei: [['Copa de Vôlei de Praia', 'Torres', 'praia', 12], ['Torneio de Verão', 'Santa Maria', 'quadra', 26]].map(([nome, cidade, mod, n], i) => ({ id: 'v' + i, tipo: 'jogar', mod, nome, cidade, uf: 'RS', pais: 'BR', data: dia(n), fim: dia(n + 1), site: 'https://example.com', inscricao: { status: 'abertas', prazo: dia(n - 4) }, origem: [{ nome: 'Site do torneio', url: 'https://example.com' }], visto: dia(0) })) };
+const PROVA = { versao: 1, atualizado: dia(0), corridas: [{ id: 'nov', nome: 'Corrida do Parque', data: dia(24), pais: 'BR', uf: 'RS', cidade: 'Santa Maria', paisNome: 'Brasil', dist: [5, 10], hora: '07:30', local: 'Parque Itaimbé', fonte: 'Exemplo', inscricao: { status: 'abertas', prazo: dia(15), origem: { nome: 'Site da prova', url: 'https://example.com' }, visto: dia(0) }, camiseta: { img: 'exemplo.webp', origem: { nome: 'Site da prova', url: 'https://example.com' }, visto: dia(0) } }] };
 const CAMISETA = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><rect width="400" height="400" fill="#fff"/><path d="M140 60 60 100 30 180 84 200 100 170V350H300V170L316 200 370 180 340 100 260 60Q200 110 140 60Z" fill="#5b1fd6"/><path d="M140 60Q200 110 260 60L248 54Q200 92 152 54Z" fill="#d7ff3f"/><path d="M100 262 300 212V252L100 302Z" fill="#d7ff3f"/><text x="200" y="185" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="40" fill="#fff">PARQUE</text></svg>`;
 
 (async () => {
@@ -80,15 +76,15 @@ const CAMISETA = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" 
   const webp = (src, w, h, q) => conv.evaluate(async ([src, w, h, q]) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, w, h); return c.toDataURL('image/webp', q).split(',')[1]; }, [src, w, h, q]).then(t => Buffer.from(t, 'base64'));
   const camiseta = await webp('data:image/svg+xml,' + encodeURIComponent(CAMISETA), 400, 400, .9);
   for (const [nome, abrir] of Object.entries(TELAS).filter(([n]) => !quais.length || quais.includes(n))) {
-    const c = await b.newContext({ viewport: { width: LARG, height: ALT }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'light', serviceWorkers: 'block' });
-    if (['camiseta', 'pcd', 'volei'].includes(nome)) { const h = { 'Access-Control-Allow-Origin': '*' }; for (const rota of ['**/corridas.json*', 'https://raw.githubusercontent.com/**']) await c.route(rota, r => r.request().url().includes('/camisetas/') ? r.fulfill({ body: camiseta, contentType: 'image/webp', headers: h }) : r.fulfill({ json: PROVA, headers: h })); }
+    const c = await b.newContext({ viewport: { width: LARG, height: ALT }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'light', serviceWorkers: 'block', ...(nome === 'iphone' && { userAgent: IPHONE }) });
+    if (nome === 'camiseta') { const h = { 'Access-Control-Allow-Origin': '*' }; for (const rota of ['**/corridas.json*', 'https://raw.githubusercontent.com/**']) await c.route(rota, r => r.request().url().includes('/camisetas/') ? r.fulfill({ body: camiseta, contentType: 'image/webp', headers: h }) : r.fulfill({ json: PROVA, headers: h })); }
     await c.addInitScript(nome => { try {
       const v = sessionStorage.getItem('novi'); if (v) { sessionStorage.removeItem('ab95'); localStorage.setItem('atlas.abertura.datas', '1'); localStorage.setItem('atlas.abertura.vista', v); localStorage.setItem('atlas.abertura.vez', '8'); } else sessionStorage.setItem('ab95', '1'); sessionStorage.setItem('tour170', '1'); sessionStorage.setItem('datas380', '0');
       if (nome === 'widget') { window.AtlasWidget = { supported: () => true, active: () => true, canPin: () => true, pin: () => true, update() {}, avatarKey: () => '', avatar: (k, j) => { if (j) window.__poses = j; } }; }
     } catch {} }, nome);
     const p = await c.newPage(); p.setDefaultTimeout(30000); p.on('pageerror', e => { console.error(nome, e.message); process.exitCode = 1; });
     try {
-      await p.goto(url); await p.waitForSelector('#atlas-overlay h1');
+      await p.goto(url); await p.waitForSelector('#atlas-overlay h1'); if (nome === 'iphone') await p.click('#atlas-ip-segue');
       for (const x of await p.locator('#atlas-overlay input[type=checkbox]').all()) await x.check();
       await p.getByRole('button', { name: 'Concordo e quero continuar' }).click(); await espera(p, 1500);
       const ini = p.locator('#atlas-overlay button', { hasText: 'Começar' }); if (await ini.count() && await ini.isVisible()) await ini.click();
