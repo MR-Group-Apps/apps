@@ -9,6 +9,14 @@ O widget aparece para quem pega o celular. A página manda ao Android só isto: 
 - O resumo fica fora da base cifrada, na área privada do app. É apagado ao retirar o último widget e ao apagar os dados.
 - Com digital ou PIN para abrir o app, o resumo é apagado e o widget mostra só o botão.
 
+## Avatar (ciclo 531)
+Opção "Mostrar o avatar", desligada até a pessoa marcar em Você › Perfil › Widget na tela inicial. Entra à esquerda quando o widget tem pelo menos 280 × 110 dp.
+
+- A página desenha quatro poses em PNG (400 × 560) e só manda de novo quando o avatar muda. Ficam na área privada do app (`files/widget_*.png`) e são apagadas com o resumo, ao desligar a opção ou com digital/PIN.
+- Quem escolhe a pose é o `WeekWidget`, na hora de desenhar, para mudar à meia-noite sem abrir o app: atividade hoje, comemora; prova salva em até 6 dias, número de peito; descanso marcado ou próximo treino do plano em outro dia, descansa; no resto, pronto para treinar.
+- Vão também a data da próxima prova salva, sem o nome, e se hoje foi marcado como descanso. A linha passa a dizer "Sua prova: faltam 3 dias".
+- O avatar nunca aparece triste nem cobra treino.
+
 ## Bateria
 `updatePeriodMillis` é 0. O widget muda quando o app salva algo e na virada do dia, por um alarme que não acorda o celular (`AlarmManager.RTC`).
 
