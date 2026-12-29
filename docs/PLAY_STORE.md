@@ -46,7 +46,7 @@ Atualizado em 28/12/2026, conferido no código da beta.90. Criar o app, aceitar 
 >
 > O RUN by MR não é um dispositivo médico. Ele não diagnostica, trata, cura nem previne doenças. As estimativas são informativas e não substituem a orientação de um profissional de saúde ou de educação física. Procure um médico antes de começar a treinar se tiver alguma condição de saúde.
 
-**Imagens** (pasta `saude-ia/play-store/beta90` dos arquivos do projeto): ícone 512×512, destaque 1024×500 e 8 telas 1080×1920, com pessoas e dados fictícios. Para gerar de novo: `python3 tools/build_web.py --repo MR-Group-Apps/apps && node tools/play_imagens.js`. O arquivo `9-intervalado` é só da página do projeto. Refazer antes da produção, porque o topo ainda diz "versão beta".
+**Imagens** (`docs/loja/`, as mesmas que estão na ficha): ícone 512×512, destaque 1024×500 e 8 telas 1080×1920, com pessoas e dados fictícios. Para gerar de novo: `python3 tools/build_web.py --repo MR-Group-Apps/apps && node tools/play_imagens.js`. O arquivo `9-intervalado` é só da página do projeto. Refazer antes da produção, porque o topo ainda diz "versão beta".
 
 | Arquivo | Texto alternativo |
 |---|---|
@@ -80,6 +80,7 @@ O e-mail antigo do projeto deve ficar ativo por um tempo, porque versões já in
 | Violência, sexo, drogas, linguagem imprópria | Não há no app |
 | Usuários interagem ou trocam conteúdo | **Sim.** Publicações de texto (até 280 letras) e treinos em grupos fechados, incentivos e mensagens prontas. Não há conversa livre, fotos nem vídeos |
 | Mostra a localização da pessoa a outros usuários | Não |
+| Tem ou promove conteúdo online que não vem no pacote | **Sim**, o calendário de provas; sem violência, sexo, drogas ou linguagem ofensiva |
 | Compras digitais, apostas, prêmio em dinheiro, itens sorteados | Não. Pontos e molduras não têm valor nem são sorteados |
 
 Se o formulário perguntar sobre moderação: regras aceitas antes de entrar, denúncia da publicação, bloqueio de pessoa e remoção por quem cuida do grupo. A denúncia de pessoa ainda falta (seção 10).
@@ -116,7 +117,7 @@ O Google chama de aproximada a localização em uma área de 3 km² ou mais. Por
 
 ## 4. Declaração de apps de saúde
 
-- **Categoria:** Saúde e condicionamento físico › Atividade e condicionamento físico (*Activity and Fitness*). Não marcar nada em "Medical" nem pesquisa com pessoas.
+- **Categoria:** Saúde e condicionamento físico › Atividade e condicionamento físico (*Activity and Fitness*) **e** Nutrição e controle de peso, porque o app registra peso, meta de peso e balança. Não marcar nada em "Medical" nem pesquisa com pessoas.
 - **Health Connect**, somente leitura:
 
 | Permissão | Justificativa |
