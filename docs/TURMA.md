@@ -10,7 +10,7 @@ Grupos fechados, por convite, só para quem quiser e tiver 18 anos ou mais. Fica
 - Publicar um treino ou um recado. A pessoa marca o que mostrar e vê a prévia.
 - Quatro incentivos prontos. Sem comentários, fotos ou stories, que ficam para a etapa 2.
 - Semana do grupo: 10 pontos por dia ativo, só para quem ligar.
-- Denunciar, bloquear, tirar do grupo, trocar o código e apagar a conta.
+- Denunciar publicações e pessoas, bloquear, tirar do grupo, trocar o código e apagar a conta.
 
 ## Dupla (ciclo 532)
 Duas pessoas combinam de 2 a 5 dias ativos por semana. A semana conta quando as duas cumprem; se não cumprirem, o número fica onde está. Convite por código de uso único, uma dupla por pessoa, incentivos prontos, sem comparação de desempenho.
@@ -85,6 +85,14 @@ Quem cuida do grupo confere no app. O responsável pelo app olha pelo menos uma 
 ```sql
 select criado, motivo, texto, situacao, publicacao, autor from turma.denuncias where situacao = 'nova' order by criado;
 ```
+
+Denúncias de pessoas (apelido, avatar, mensagens prontas, comportamento) podem sair de qualquer tela, inclusive do ranking do Brasil, e só o responsável confere:
+
+```sql
+select id, criado, motivo, apelido, alvo from turma.denuncias_pessoas where situacao = 'nova' order by criado;
+```
+
+Para trocar um apelido ofensivo e tirar a pessoa dos rankings abertos: `update turma.pessoas set apelido = 'Atleta' where id = '...'` e `update turma.liga_pessoas set aparece = false where pessoa = '...'`. Depois, marque a denúncia como `mantida` ou `removida`.
 
 Ficam só com o responsável os casos em que quem cuida do grupo é o denunciado. Para remover: `delete from turma.publicacoes where id = '...'` e marcar a denúncia como `removida`.
 

@@ -64,6 +64,16 @@ create table if not exists turma.denuncias(
   situacao text not null default 'nova' check (situacao in ('nova','mantida','removida')),
   criado timestamptz not null default now(),
   unique (publicacao, quem));
+-- Denúncia de uma pessoa (apelido, avatar, mensagens, comportamento), de qualquer tela da Turma. Quem confere é o responsável pelo app. Guarda o apelido da hora: continua valendo se a pessoa trocar.
+create table if not exists turma.denuncias_pessoas(
+  id uuid primary key default gen_random_uuid(),
+  alvo uuid not null references turma.pessoas(id) on delete cascade,
+  quem uuid references turma.pessoas(id) on delete set null,
+  motivo text not null check (motivo in ('ofensa','ameaca','sexual','spam','privacidade','outro')),
+  apelido text not null default '',
+  situacao text not null default 'nova' check (situacao in ('nova','mantida','removida')),
+  criado timestamptz not null default now(),
+  constraint denuncias_pessoas_alvo_quem_key unique (alvo, quem));
 create table if not exists turma.tentativas(conta uuid not null, em timestamptz not null default now());
 create index if not exists tentativas_conta on turma.tentativas(conta, em);
 -- Mensagens de "Problema ou sugestão": sem conta e sem ligação com a Turma. "ref" vem do app e evita gravar duas vezes a mesma tentativa.
@@ -439,6 +449,7 @@ declare v uuid := turma.eu(); t text := turma.limpo(texto, 280); d jsonb := '{}'
   -- guarda 6 meses; denúncias resolvidas, 1 ano
   delete from turma.publicacoes p where p.criado < now() - interval '180 days';
   delete from turma.denuncias x where x.criado < now() - interval '1 year' and x.situacao <> 'nova';
+  delete from turma.denuncias_pessoas x where x.criado < now() - interval '1 year' and x.situacao <> 'nova';
   return r;
 end $$;
 create or replace function public.tm_feed(grupo uuid, antes timestamptz default null) returns jsonb
@@ -489,15 +500,26 @@ declare v uuid := turma.eu(); r turma.publicacoes := turma.vejo(publicacao, v); 
     values (r.id, r.grupo, r.autor, v, tm_denunciar.motivo, r.texto, case when r.revista then 'mantida' else 'nova' end)
     on conflict on constraint denuncias_publicacao_quem_key do nothing;
 end $$;
+-- a pessoa v vê a pessoa p em alguma tela: mesmo grupo, dupla, duelo, treino marcado ou ranking aberto
+create or replace function turma.conhece(v uuid, p uuid) returns boolean language sql stable set search_path = '' as $$
+  select v <> p and (exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = p)
+    or exists (select 1 from turma.duplas d where (d.a = v and d.b = p) or (d.b = v and d.a = p))
+    or exists (select 1 from turma.duelos d where (d.a = v and p in (d.b, d.para)) or (d.a = p and v in (d.b, d.para)))
+    or exists (select 1 from turma.marcado_pessoas a join turma.marcado_pessoas b on b.marcado = a.marcado where a.pessoa = v and b.pessoa = p)
+    or exists (select 1 from turma.liga_pessoas q join turma.liga l on l.pessoa = q.pessoa where q.pessoa = p and q.aparece and l.pelotao is not null)) $$;
+create or replace function public.tm_denunciar_pessoa(pessoa uuid, motivo text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := turma.eu(); begin
+  -- quem acabou de bloquear ainda pode denunciar
+  if turma.conhece(v, pessoa) is not true and not exists (select 1 from turma.bloqueios b where b.quem = v and b.alvo = tm_denunciar_pessoa.pessoa) then raise exception 'sem_pessoa'; end if;
+  insert into turma.denuncias_pessoas(alvo, quem, motivo, apelido) select p.id, v, tm_denunciar_pessoa.motivo, p.apelido from turma.pessoas p where p.id = tm_denunciar_pessoa.pessoa
+    on conflict on constraint denuncias_pessoas_alvo_quem_key do update set motivo = excluded.motivo, apelido = excluded.apelido, situacao = 'nova', criado = now();
+end $$;
 create or replace function public.tm_bloquear(pessoa uuid, sim boolean) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := turma.eu(); begin
   if sim is not true then delete from turma.bloqueios where quem = v and alvo = tm_bloquear.pessoa; return; end if;
-  if pessoa = v or not (exists (select 1 from turma.membros a join turma.membros b on b.grupo = a.grupo where a.pessoa = v and b.pessoa = tm_bloquear.pessoa)
-    or exists (select 1 from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa))
-    or exists (select 1 from turma.duelos d where (d.a = v and tm_bloquear.pessoa in (d.b, d.para)) or (d.a = tm_bloquear.pessoa and v in (d.b, d.para)))
-    or exists (select 1 from turma.marcado_pessoas a join turma.marcado_pessoas b on b.marcado = a.marcado where a.pessoa = v and b.pessoa = tm_bloquear.pessoa))
-    then raise exception 'nao_achei'; end if;
+  if turma.conhece(v, pessoa) is not true then raise exception 'nao_achei'; end if;
   insert into turma.bloqueios values (v, tm_bloquear.pessoa) on conflict do nothing;
   delete from turma.duplas d where (d.a = v and d.b = tm_bloquear.pessoa) or (d.b = v and d.a = tm_bloquear.pessoa);
   delete from turma.duelos d where (d.a = v and tm_bloquear.pessoa in (d.b, d.para)) or (d.a = tm_bloquear.pessoa and v in (d.b, d.para));
@@ -1063,7 +1085,7 @@ declare v uuid := turma.eu(); c text; begin
   perform turma.apura(v);
   if onde = 'turma' then perform turma.no_grupo(tm_liga_ranking.grupo, v); elsif onde is null or onde not in ('cidade', 'brasil') then raise exception 'onde'; end if;
   select lower(l.cidade) into c from turma.liga_pessoas l where l.pessoa = v;
-  return coalesce((select jsonb_agg(jsonb_build_object('pos', z.pos, 'eu', z.pessoa = v, 'apelido', p.apelido, 'avatar', p.avatar) || turma.placa(z.pessoa, z.esporte) order by z.pos, z.pessoa = v desc, p.apelido)
+  return coalesce((select jsonb_agg(jsonb_build_object('pos', z.pos, 'id', z.pessoa, 'eu', z.pessoa = v, 'apelido', p.apelido, 'avatar', p.avatar) || turma.placa(z.pessoa, z.esporte) order by z.pos, z.pessoa = v desc, p.apelido)
     from (select l.pessoa, l.esporte, rank() over (order by turma.score(l) desc) pos from turma.liga l join turma.liga_pessoas q on q.pessoa = l.pessoa
       where l.esporte = tm_liga_ranking.esporte and l.pelotao is not null and not turma.bloqueado(v, l.pessoa) and case onde
         when 'turma' then exists (select 1 from turma.membros b where b.grupo = tm_liga_ranking.grupo and b.pessoa = l.pessoa)

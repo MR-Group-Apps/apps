@@ -189,8 +189,8 @@ Pelo menos 12 pessoas por 14 dias seguidos; convidar 15. Elas entram pelo link d
 
 O teste interno (até 100 pessoas) pode começar antes. Resolver antes do teste fechado:
 
-1. **Denunciar e bloquear pessoas em toda a Turma.** O Google exige denúncia de conteúdo **e de pessoas** e, no que é aberto a todos, também o bloqueio. Hoje a denúncia só existe na publicação. O ranking da cidade e do Brasil mostra apelido e avatar a qualquer participante, sem denunciar nem bloquear. Dupla, duelo e treino marcado têm bloqueio, mas não denúncia. Precisa de mudança no app e em `servidor/turma.sql`.
-2. **Treinos do relógio na Turma.** A política e a tela do relógio dizem que dados do relógio nunca são enviados. O código não separa esses treinos: eles contam nos dias da semana e da dupla, e a pessoa pode publicar a distância e o tempo deles. Tirar esses treinos da Turma ou corrigir os textos, com novo aceite. Batimentos não saem em nenhum caso.
+1. **Denunciar e bloquear pessoas em toda a Turma: feito no código, falta publicar.** Grupo, dupla, duelo, treino marcado e ranking têm denúncia da pessoa e bloqueio. O arquivo do servidor vem antes do app.
+2. **Treinos do relógio na Turma: feito no código, falta publicar.** O que vem do Health Connect não conta nos dias da semana nem da dupla e não pode ser publicado. A política foi ajustada, com novo aceite.
 3. **Página de exclusão de conta no ar.** Ela vai para o site com a próxima versão publicada. Abrir o link antes de colar no formulário.
 4. **Textos de versão de teste.** Trocar "versão beta" no topo e rever o fim da política, que recomenda revisão jurídica antes da loja.
 
