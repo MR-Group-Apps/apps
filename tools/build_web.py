@@ -230,7 +230,7 @@ def development_page(prod):
 def public_site(out, site, cfg, public_cfg, site_url, apk_base, hub_apk_url, public_ids):
     web = out / "web"
     web.mkdir(parents=True)
-    for name in ("privacidade.html", "verificar.html", "agendar.html", "treino.html"):
+    for name in ("privacidade.html", "verificar.html", "agendar.html", "treino.html", "excluir-conta.html"):
         shutil.copy(site / name, out)
     for name in ("atlas-shell.js", "atlas-shell.css", "privacidade.html", "verificar.html",
                  "mr-som.mp3", "abertura.webm", "corridas.json", "municipios.json", "locais.json"):
@@ -321,6 +321,8 @@ def main():
     (site / "privacidade.html").write_text(pol, encoding="utf-8")
     shutil.copy(ROOT / "shell/verificar.html", site)
     shutil.copy(ROOT / "shell/agendar.html", site)
+    # endereço pedido pela Play Store na parte de exclusão de conta
+    (site / "excluir-conta.html").write_text((ROOT / "shell/excluir-conta.html").read_text(encoding="utf-8").replace("{{EMAIL}}", cfg["privacyEmail"]), encoding="utf-8")
     (site / "treino.html").write_text((ROOT / "shell/treino.html").read_text(encoding="utf-8").replace("{{PACKAGE}}", package(cfg, next(p for p in cfg["products"] if p["id"] == "saude"))), encoding="utf-8")
     (site / "index.html").write_text(site_page(cfg, site_url, apk_base, hub_apk_url), encoding="utf-8")
     public_site(out / "public-site", site, cfg, public_cfg, site_url, apk_base, hub_apk_url, public_ids)

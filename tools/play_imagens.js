@@ -14,16 +14,17 @@ const LARG = 392, ALT = 640, ESCALA = 3;
 const TELAS = [
   ['1-gravando', 'Distância, ritmo e<br>tempo bem grandes', gravando],
   ['2-inicio', 'O treino do dia<br>e a sua semana', inicio],
-  ['3-atividade', 'Trajeto, subidas<br>e ritmo por km', p => p.evaluate(() => A64.detail(state.act64.acts.at(-1).id))],
-  ['4-planos', 'Planos de treino,<br>de 3 km à maratona', p => p.evaluate(() => { A64.resetNav(); WO69.hub(); })],
-  ['5-intervalado', 'A voz avisa<br>cada etapa do treino', intervalado],
-  ['6-provas', 'Provas de rua no RS<br>e grandes maratonas', provas],
-  ['7-evolucao', 'Veja a evolução<br>semana a semana', p => aba(p, 'voce', 'evol')],
-  ['8-forca', 'Força para<br>quem corre', p => aba(p, 'treinos', 'forca')],
+  ['3-esportes', 'Um app para<br>vários esportes', esportes],
+  ['4-atividade', 'Trajeto, subidas<br>e ritmo por km', p => p.evaluate(() => A64.detail(state.act64.acts.at(-1).id))],
+  ['5-forca', 'Treinos de força<br>com demonstração', p => aba(p, 'treinos', 'forca')],
+  ['6-juntos', 'Treine junto,<br>cada um onde estiver', juntos],
+  ['7-provas', 'Provas de rua no RS<br>e grandes maratonas', provas],
+  ['8-evolucao', 'Veja a evolução<br>semana a semana', p => aba(p, 'voce', 'evol')],
+  ['9-intervalado', 'A voz avisa<br>cada etapa do treino', intervalado], // a loja aceita 8 telas: esta fica só na página do projeto
 ];
 
 // nome da tela na loja → nome na página do projeto
-const PAGINA = { '1-gravando': 'gravando', '2-inicio': 'inicio', '3-atividade': 'atividade', '5-intervalado': 'treino', '6-provas': 'provas', '7-evolucao': 'evolucao' };
+const PAGINA = { '1-gravando': 'gravando', '2-inicio': 'inicio', '4-atividade': 'atividade', '9-intervalado': 'treino', '7-provas': 'provas', '8-evolucao': 'evolucao' };
 
 const aba = (p, tab, parte) => p.evaluate(([t, g]) => {
   NAV90.go(t);
@@ -78,6 +79,22 @@ async function provas(p) {
     if (await mes.isEnabled()) await mes.click();
   }
 }
+// a escolha do esporte, com todos os que a pessoa pode ligar no perfil
+async function esportes(p) {
+  await p.evaluate(() => mutate(s => { s.prof84.mods = ['run', 'ride', 'workout', 'swim', 'yoga', 'soccer', 'volley', 'fight'].map(sp => ({ sp, obj: Object.keys(MOD84.objs(sp))[0], lvl: 'ama' })); }));
+  await p.click('#nav90 .rec90');
+}
+// treino marcado, com pessoas inventadas e servidor de mentira: nada sai para a rede
+async function juntos(p) {
+  const h = n => new Date(Date.now() + n * 36e5).toISOString(), eu = { id: 'e', apelido: 'Alex', avatar: { pele: 'p7', ac: ['viseira', 'oculos'] }, regras: '1', grupos: [], bloqueados: [] };
+  const g = (id, apelido, avatar, metros, x) => ({ id, apelido, avatar, metros, eu: false, marcou: false, esporte: 'run', pronto: true, segundos: Math.round(metros * .34), chegou: null, saiu: false, nivel: null, ganho: null, vivo: true, idade: 3, ...x });
+  const m = { id: 'm', nome: 'Treino de sábado', metros: 5000, mapa: 0, largada: h(-.3), semanal: true, codigo: null, dono: true, agora: h(0), grupo: null, fechado: false, vai: true, esporte: 'run', vao: 5,
+    pessoas: [g('p', 'Ana', { pele: 'p7', cabelo: 'rabo', ccab: 'preto', ccima: 'azul' }, 4100), g('q', 'Leo', { pele: 'p6', cabelo: 'black', ccab: 'preto' }, 3500), g('e', 'Alex', eu.avatar, 3200, { eu: true, marcou: true }), g('r', 'Bia', { pele: 'p2', cabelo: 'rabo', apoio: 'cadeira' }, 2700, { esporte: 'wheel' }), g('s', 'Rui', { pele: 'p1' }, 1800)] };
+  await p.route('https://*.supabase.co/**', r => { const f = r.request().url().split('/tm_')[1]; return r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, json: { estado: eu, marcados: [m], marcado: m, duelos: [], duelo_vivo: [] }[f] ?? null }); });
+  await p.evaluate(() => { mutate(s => { s.tu470 = { cod: 'A'.repeat(20), s: { a: 'x', r: 'x', t: Date.now() + 36e5 } }; }); NAV90.go('inicio'); document.querySelector('[data-s101="inicio.turma"]').click(); });
+  await p.click('[data-tm=mkabre]'); await p.waitForSelector('.mar571 .mp571 [data-pn]'); await p.waitForTimeout(800);
+  await p.evaluate(() => scrollBy(0, document.querySelector('.mar571 .mp571').getBoundingClientRect().top - 150));
+}
 async function gravando(p) { await p.evaluate(() => A64.startRec('run', '')); await correr(p, 5.4, 352); }
 async function intervalado(p) { await p.evaluate(() => WO69.startWo(state.wo69.custom[0], '', {})); await correr(p, 2.6, 330); }
 
@@ -96,7 +113,7 @@ if (require.main === module) (async () => {
   let fontes = '';
   for (const [nome, legenda, abrir] of TELAS) { // cada tela começa do zero, para uma não mudar a outra
     const c = await b.newContext({ viewport: { width: LARG, height: ALT }, deviceScaleFactor: ESCALA, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'light' });
-    await c.addInitScript(() => { try { sessionStorage.setItem('ab95', '1'); sessionStorage.setItem('tour170', '1'); } catch {} });
+    await c.addInitScript(() => { try { sessionStorage.setItem('ab95', '1'); sessionStorage.setItem('tour170', '1'); sessionStorage.setItem('datas380', '0'); } catch {} });
     const p = await c.newPage(); p.setDefaultTimeout(15000);
     p.on('pageerror', e => { console.error(nome, e.message); process.exitCode = 1; });
     await p.goto(url); await p.waitForSelector('#atlas-overlay h1');
@@ -126,7 +143,7 @@ if (require.main === module) (async () => {
   // Destaque: sem aparelho desenhado, texto no centro e fundo azul que não some no tema escuro da loja.
   await montar.setViewportSize({ width: 1024, height: 500 });
   await montar.setContent(pagina(`body{width:1024px;height:500px;background:radial-gradient(circle at 74% 18%,#5b1fd6 0,#3d0f8f 38%,#1b0645 100%);display:grid;place-items:center;text-align:center}svg{position:absolute;inset:0}h1{font-size:118px;line-height:1;letter-spacing:-.035em}p{font-size:37px;font-weight:600;margin-top:24px;color:#e4ebff}`,
-    `<svg viewBox="0 0 1024 500" fill="none" stroke-width="3" stroke="#b79cff" stroke-opacity=".45"><path d="M512 456H262A206 206 0 0 1 262 44H762A206 206 0 0 1 762 456Z"/><path d="M512 432H262A182 182 0 0 1 262 68H762A182 182 0 0 1 762 432Z"/><path d="M512 444H262A194 194 0 0 1 262 56H700" stroke="#d7ff3f" stroke-opacity="1" stroke-width="14" stroke-linecap="round"/><circle cx="700" cy="56" r="17" fill="#fff" stroke="none"/></svg><div style="position:relative"><h1>RUN by MR</h1><p>Corrida, treinos e provas, no seu ritmo</p></div>`, fontes));
+    `<svg viewBox="0 0 1024 500" fill="none" stroke-width="3" stroke="#b79cff" stroke-opacity=".45"><path d="M512 456H262A206 206 0 0 1 262 44H762A206 206 0 0 1 762 456Z"/><path d="M512 432H262A182 182 0 0 1 262 68H762A182 182 0 0 1 762 432Z"/><path d="M512 444H262A194 194 0 0 1 262 56H700" stroke="#d7ff3f" stroke-opacity="1" stroke-width="14" stroke-linecap="round"/><circle cx="700" cy="56" r="17" fill="#fff" stroke="none"/></svg><div style="position:relative"><h1>RUN by MR</h1><p>Esporte, treinos e provas, no seu ritmo</p></div>`, fontes));
   await montar.evaluate(() => document.fonts.ready); await montar.screenshot({ path: path.join(SAIDA, 'destaque-1024x500.png') });
   // Ícone: o mesmo desenho de tools/gen_icon_saude.py, sem cantos (a loja arredonda) e em PNG de 32 bits.
   await montar.setViewportSize({ width: 512, height: 512 });
