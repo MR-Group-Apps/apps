@@ -249,8 +249,9 @@ def telas(S, check):
         voz = '''()=>{window.__v=[];A64.say=t=>__v.push(t);navigator.geolocation.watchPosition=()=>1;window.__y=0;A64.startRec('run','');window.__t=Date.now();
           window.__anda=(m,ms)=>{for(let k=0;k<Math.round(m/6);k++){__y+=6;A64.feed([-29.68+__y/111195,-51.13,window.__t+=ms,20,5])}A64.draw()};window.__vivo=()=>TURMA470.duelo.vivo()}'''
         a.evaluate(voz)
-        c.evaluate(voz)
         a.evaluate('async()=>{__anda(600,2000);await __vivo()}')
+        # só começa depois: a busca automática não pode trazer o placar zerado e gastar o aviso, que sai no máximo uma vez por minuto
+        c.evaluate(voz)
         c.evaluate('async()=>{__anda(300,2000);await __vivo();__anda(6,2000)}')
         a.evaluate('async()=>{await __vivo();__anda(6,2000)}')
         t = a.inner_text('#gv570')
