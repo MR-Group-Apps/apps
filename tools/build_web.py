@@ -80,6 +80,8 @@ def transform(src, prod, cfg, site_url):
         conf["turma"] = tm
         t = t.replace("Seus dados ficam só neste aparelho", "Fora da Turma, seus dados ficam só neste aparelho")
     csp = CSP.replace("connect-src 'self' blob: data:", "connect-src 'self' blob: data: " + RACES_ORIGIN) if prod["id"] == "saude" else CSP
+    if prod["id"] == "saude":  # leitor do rosto (web/rosto): WebAssembly do próprio app, sem liberar eval
+        csp = csp.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
     if tm:
         csp = csp.replace(RACES_ORIGIN, RACES_ORIGIN + " " + tm["url"])
     head = (f'<meta http-equiv="Content-Security-Policy" content="{csp}">'
@@ -237,7 +239,7 @@ def public_site(out, site, cfg, public_cfg, site_url, apk_base, hub_apk_url, pub
         source = site / "web" / name
         if source.exists():
             shutil.copy(source, web)
-    for name in ("academias", "abertura", "novidades"):
+    for name in ("academias", "abertura", "novidades", "rosto"):
         if (site / "web" / name).is_dir():
             shutil.copytree(site / "web" / name, web / name)
     for name in ("mr.svg", "mr-convite.png"):
@@ -307,6 +309,7 @@ def main():
             if p["id"] == "saude":
                 shutil.copy(ROOT / "web/abertura.webm", d)  # vídeo da abertura (tools/abertura)
                 shutil.copytree(ROOT / "web/abertura", d / "abertura", dirs_exist_ok=True)  # telas da abertura curta
+                shutil.copytree(ROOT / "web/rosto", d / "rosto", dirs_exist_ok=True)  # leitor do rosto do avatar, no aparelho
                 shutil.copytree(ROOT / "web/novidades", d / "novidades", dirs_exist_ok=True)  # telas do quadro de novidades
             if p["id"] == "saude" and (ROOT / "data/corridas.json").exists():
                 shutil.copy(ROOT / "data/corridas.json", d / "corridas.json")  # cópia inicial para o primeiro uso sem internet

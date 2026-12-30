@@ -87,7 +87,7 @@ Se o formulário perguntar sobre moderação: regras aceitas antes de entrar, de
 
 ## 3. Segurança dos dados
 
-Para o Google, coletar é enviar para fora do aparelho. O que fica só no celular não entra: trajeto com mapa, peso, frequência cardíaca, fotos e avatar feito por foto.
+Para o Google, coletar é enviar para fora do aparelho. O que fica só no celular não entra: trajeto com mapa, peso, frequência cardíaca, fotos, avatar feito por foto e o desenho do rosto lido nela (o leitor roda dentro do app, em uma versão que não envia dados de uso).
 
 - **Coleta ou compartilha dados?** Sim. **Criptografia em trânsito?** Sim (HTTPS).
 - **Criação de conta:** sim, por outro meio: apelido e um código criado pelo app, sem e-mail nem senha.

@@ -535,7 +535,14 @@ public class MainActivity extends Activity {
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri u = request.getUrl();
             if (HOST.equals(u.getHost()) && "https".equals(u.getScheme())) {
-                return loader.shouldInterceptRequest(u);
+                WebResourceResponse r = loader.shouldInterceptRequest(u);
+                String p = u.getPath();
+                // Leitor do rosto do avatar (web/rosto): módulo e WebAssembly só abrem com o tipo certo.
+                if (r != null && p != null && p.contains("/rosto/")) {
+                    if (p.endsWith(".js")) r.setMimeType("text/javascript");
+                    else if (p.endsWith(".wasm")) r.setMimeType("application/wasm");
+                }
+                return r;
             }
             // Exceção: o Saúde.ia baixa o calendário público de corridas e a foto das camisetas (arquivos do próprio projeto, só leitura,
             // sem enviar dados do usuário). Qualquer outro endereço continua bloqueado.
