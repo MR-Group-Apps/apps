@@ -111,6 +111,16 @@ Quando o evento já divulgou a camiseta da edição, as informações da prova m
 - **Levar ao app:** `python tools/corridas/coletar.py --so-camisetas`. A coleta semanal também junta. Camiseta nova chega sem APK novo.
 - **Retirar:** se alguém pedir, apague o item da lista e a imagem, e rode o mesmo comando.
 
+## Foto do lugar
+Cada cartão pode mostrar uma foto no topo: a da prova, se houver; senão a do local da largada; senão a da cidade. Prova sem foto continua como antes.
+- **Onde ficam:** a lista em `data/fotos.json` e as imagens em `data/fotos/`, fora do app. Por isso o app não aumenta. Cada foto é baixada quando o cartão vai aparecer e fica guardada no aparelho, para abrir sem internet. Com a economia de dados ligada, não baixa.
+- **O que entra:** só foto com licença CC0, CC BY, CC BY-SA ou domínio público, vinda do Wikimedia Commons. Nada de site oficial de prova nem de fotógrafo sem autorização. O autor, a licença e o link aparecem nas informações da prova.
+- **Escolha:** à mão, conferindo se é mesmo o lugar.
+- **Formato:** `.webp` na proporção 8:3, com até 60 KB. Nome só com letras minúsculas, números e hífen.
+- **Campos:** `img`, `cidade`, `uf`, `pais` (fora do Brasil), `lugar`, `autor`, `lic`, `licurl`, `url` e `visto`. Com `prova` ou `local` (um pedaço do nome), a foto só vale para aquela prova ou largada.
+- **Trocar:** use outro nome de arquivo, senão o aparelho continua mostrando a foto que guardou. **Retirar:** apague o item da lista e a imagem.
+- **Levar ao app:** `python tools/corridas/coletar.py --so-fotos`. A coleta semanal também junta.
+
 ## Divulgar uma prova (organizadores, sem login)
 1. No app: Calendário → “Divulgar uma prova”. O organizador preenche os dados e o app prepara um e-mail para mrgroup.hub@gmail.com com um código `MR-PROVA:…`. O envio é feito pelo próprio organizador.
 2. No computador: `python3 tools/corridas/aprovar.py --ver "<texto do e-mail>"` mostra a prova. Depois de conferir no site ou com o organizador, rode sem `--ver` para gravar em `data/corridas_enviadas.json`. A ferramenta descarta links inválidos e o contato, e recusa município fora da lista do IBGE.

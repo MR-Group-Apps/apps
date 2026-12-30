@@ -31,6 +31,8 @@ ok(any(x['nome'] == 'Maratona NB42K' for x in r) and any(x['nome'] == 'Corrida L
 LD = '''<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"x"},{"@type":"SportsEvent","name":"Meia","startDate":"2027-07-18T06:00:00-03:00","offers":[{"@type":"Offer","price":"189.90","priceCurrency":"BRL","availability":"https://schema.org/InStock"},{"@type":"Offer","price":"249,90","priceCurrency":"BRL"}]}]}</script>'''
 evs = C.jsonld_eventos(LD)
 ok(len(evs) == 1 and C.preco_de(evs[0]) == (189.9, 249.9, 'BRL', 'abertas'), 'lê preço e situação da inscrição do JSON-LD do site oficial')
+O = lambda *a: C.preco_de({'offers': [{'price': 50, 'availability': 'https://schema.org/' + x} for x in a]})[3]
+ok(O('InStock', 'SoldOut') == O('SoldOut', 'InStock') == 'abertas' and O('SoldOut', 'SoldOut') == 'esgotadas' and O('SoldOut', 'PreOrder') == 'em breve', 'um lote esgotado não marca a prova inteira como esgotada')
 
 class FakeRede:
     n = 0
@@ -155,6 +157,21 @@ with tempfile.TemporaryDirectory() as tmp:
     except AssertionError: passou = False
     ok(not passou, 'camisetas: imagem pesada é recusada')
     C.CAMISETAS = antes
+# fotos dos lugares
+with tempfile.TemporaryDirectory() as tmp:
+    antes, C.FOTOS = C.FOTOS, Path(tmp) / 'fotos.json'
+    foto = {'img': 'paulista.webp', 'cidade': 'São Paulo', 'uf': 'SP', 'lugar': 'Avenida Paulista', 'autor': 'Fulana', 'lic': 'CC BY-SA 4.0', 'licurl': 'https://creativecommons.org/licenses/by-sa/4.0/', 'url': 'https://commons.wikimedia.org/wiki/File:X.jpg', 'visto': '2026-12-30'}
+    (Path(tmp) / 'fotos').mkdir(); (Path(tmp) / 'fotos/paulista.webp').write_bytes(b'x')
+    def leva(**k):
+        C.FOTOS.write_text(json.dumps({'fotos': [{**foto, **k}]}), encoding='utf-8')
+        d = {}
+        try: return C.fotos(d) and d['fotos'][0]
+        except (AssertionError, ValueError): return None
+    f = leva()
+    ok(f and f['autor'] == 'Fulana' and 'visto' not in f, 'fotos: vão para o calendário com autor e licença')
+    ok(not leva(lic='CC BY-NC 4.0') and not leva(lic='CC BY-ND 4.0') and not leva(autor='') and not leva(img='falta.webp') and not leva(url='javascript:1'), 'fotos: sem licença livre, autor, arquivo ou link, é recusada')
+    C.FOTOS = antes
+ok(C.fotos({}) == len(json.loads(C.FOTOS.read_text(encoding='utf-8'))['fotos']), 'fotos: a lista do projeto passa inteira na conferência')
 # percurso das provas
 import percurso as PC
 v = [{'id': 'a', 'nome': 'Corrida Internacional de Sao Silvestre', 'dist': [15]}, {'id': 'b', 'nome': 'Maratona NB42K', 'dist': [42.0, 21.0, 5.0]}, {'id': 'c', 'nome': 'Outra', 'dist': [15]}]

@@ -32,6 +32,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Avatar com o rosto parecido com o da foto, lido só no aparelho ([PR 30](https://github.com/MR-Group-Apps/apps/pull/30)). No Android, entra na próxima versão, depois da beta.91. Ver `MOTIVACAO.md`, ciclo 640.
 - Metas do mês e do ano, ritmo ajustado às subidas e zonas de ritmo ([PR 28](https://github.com/MR-Group-Apps/apps/pull/28)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `ATIVIDADES.md`.
 - Planos de pedal, treino sugerido do dia e análise de potência ([PR 31](https://github.com/MR-Group-Apps/apps/pull/31)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `ATIVIDADES.md`.
+- São Silvestre com os kits e as largadas novas, e 6 provas de janeiro no RS ([PR 32](https://github.com/MR-Group-Apps/apps/pull/32)). Só dados: já chega a quem tem o app.
 
 ### Em andamento e a fazer
 
@@ -46,6 +47,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
 | Conferir as metas, o ritmo ajustado e as zonas de ritmo com corridas reais no celular | Titular | A testar |
 | Conferir os planos de pedal e a potência com pedais e arquivos reais | Titular | A testar |
+| Foto da prova ou da cidade no calendário | A | PR aberto, à espera do ok do titular. No Android, entra na próxima versão. Ver `CALENDARIO_CORRIDAS.md` |
 | Mapa de ruas sem internet | A | Adiado pelo titular em 30/12/2026: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 

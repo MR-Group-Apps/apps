@@ -524,10 +524,15 @@ public class MainActivity extends Activity {
     static final String RACES_PATH = "/" + BuildConfig.REPO + "/main/data/corridas.json";
     /** Miniaturas das camisetas das provas, na pasta pública do projeto; só o nome simples de um .webp. */
     static final String SHIRTS_PATH = "/" + BuildConfig.REPO + "/main/data/camisetas/";
+    /** Fotos do lugar das provas (data/fotos.json), com a mesma regra de nome. */
+    static final String PHOTOS_PATH = "/" + BuildConfig.REPO + "/main/data/fotos/";
 
     static boolean racesPath(String path) {
-        return RACES_PATH.equals(path) || path != null && path.startsWith(SHIRTS_PATH)
-                && path.substring(SHIRTS_PATH.length()).matches("[a-z0-9-]{2,100}\\.webp");
+        return RACES_PATH.equals(path) || webpIn(path, SHIRTS_PATH) || webpIn(path, PHOTOS_PATH);
+    }
+
+    private static boolean webpIn(String path, String folder) {
+        return path != null && path.startsWith(folder) && path.substring(folder.length()).matches("[a-z0-9-]{2,100}\\.webp");
     }
 
     private class Client extends WebViewClient {
@@ -544,7 +549,7 @@ public class MainActivity extends Activity {
                 }
                 return r;
             }
-            // Exceção: o Saúde.ia baixa o calendário público de corridas e a foto das camisetas (arquivos do próprio projeto, só leitura,
+            // Exceção: o Saúde.ia baixa o calendário público de corridas, a foto das camisetas e a dos lugares (arquivos do próprio projeto, só leitura,
             // sem enviar dados do usuário). Qualquer outro endereço continua bloqueado.
             if ("saude".equals(BuildConfig.PRODUCT) && "GET".equalsIgnoreCase(request.getMethod())
                     && "https".equals(u.getScheme()) && RACES_HOST.equals(u.getHost()) && racesPath(u.getPath())) {

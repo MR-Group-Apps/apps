@@ -385,7 +385,7 @@ def jsonld_eventos(html_txt):
 def preco_de(ev):
     offers = ev.get('offers')
     offers = offers if isinstance(offers, list) else [offers] if offers else []
-    vals, moeda, status = [], None, None
+    vals, moeda, visto = [], None, set()
     for o in offers:
         if not isinstance(o, dict):
             continue
@@ -399,11 +399,13 @@ def preco_de(ev):
         moeda = moeda or o.get('priceCurrency')
         av = str(o.get('availability') or '')
         if 'SoldOut' in av:
-            status = 'esgotadas'
+            visto.add('esgotadas')
         elif 'InStock' in av or 'LimitedAvailability' in av:
-            status = status or 'abertas'
+            visto.add('abertas')
         elif 'PreOrder' in av or 'PreSale' in av:
-            status = status or 'em breve'
+            visto.add('em breve')
+    # um lote ou uma distância esgotada não fecha a prova: só está esgotada se nada mais estiver à venda
+    status = next((s for s in ('abertas', 'em breve', 'esgotadas') if s in visto), None)
     return (min(vals) if vals else None, max(vals) if vals else None, moeda, status)
 
 
@@ -499,6 +501,9 @@ VALORES = ROOT / 'data/valores.json'
 INSCRICOES = ROOT / 'data/inscricoes.json'
 CAMISETAS = ROOT / 'data/camisetas.json'
 CAMISETA_MAX = 60_000  # bytes por imagem: o app precisa abrir rápido na internet do celular
+FOTOS = ROOT / 'data/fotos.json'
+FOTO_MAX = 60_000
+LIC_LIVRE = re.compile(r'(CC0|CC BY(-SA)? \d\.\d|Domínio público)')  # nada de NC, ND ou foto sem licença
 JANELA_RES = 60   # dias em que um resultado fica em “Resultados recentes”
 RE_RES = re.compile(r'<a\b[^>]*href=["\'](https://[^"\'#\s]{8,300})["\'][^>]*>(.{0,200}?)</a>', re.I | re.S)
 
@@ -552,6 +557,25 @@ def camisetas(corridas):
                 n += 1
                 break
     return n
+
+
+def fotos(data):
+    """Leva ao calendário as fotos dos lugares (data/fotos.json), escolhidas à mão e com licença livre. O app escolhe a de cada prova.
+
+    Ficam na chave 'fotos', separadas das corridas: as versões antigas do app simplesmente não a leem.
+    """
+    itens = json.loads(FOTOS.read_text(encoding='utf-8'))['fotos'] if FOTOS.exists() else []
+    out = []
+    for f in itens:
+        arq = FOTOS.parent / 'fotos' / f['img']
+        assert re.fullmatch(r'[a-z0-9-]{2,100}\.webp', f['img']) and arq.is_file() and arq.stat().st_size <= FOTO_MAX, f
+        assert all(0 < len(f[k]) <= 160 for k in ('cidade', 'lugar', 'autor', 'lic')) and ok_url(f['url']) and ok_url(f.get('licurl', f['url'])), f
+        assert LIC_LIVRE.match(f['lic']) and dt.date.fromisoformat(f['visto']), f
+        out.append({k: f[k] for k in ('img', 'cidade', 'uf', 'pais', 'prova', 'local', 'lugar', 'autor', 'lic', 'licurl', 'url') if k in f})
+    data.pop('fotos', None)
+    if out:
+        data['fotos'] = out
+    return len(out)
 
 
 def link_resultado(html_txt):
@@ -803,6 +827,7 @@ def main():
     ap.add_argument('--so-inscricoes', action='store_true', help='só atualiza a situação das inscrições no calendário atual, sem coletar')
     ap.add_argument('--so-valores', action='store_true', help='só atualiza os valores das inscrições no calendário atual, sem coletar')
     ap.add_argument('--so-camisetas', action='store_true', help='só atualiza as camisetas no calendário atual, sem coletar')
+    ap.add_argument('--so-fotos', action='store_true', help='só atualiza as fotos dos lugares no calendário atual, sem coletar')
     ap.add_argument('--so-temas', action='store_true', help='só atualiza os temas de datas no calendário atual, sem coletar')
     ap.add_argument('--so-volei', action='store_true', help='só atualiza os torneios de vôlei no calendário atual, sem coletar')
     a = ap.parse_args()
@@ -832,6 +857,11 @@ def main():
         print(f"{camisetas(data['corridas'])} provas com camiseta")
         OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
         return
+    if a.so_fotos:
+        data = json.loads(OUT.read_text(encoding='utf-8'))
+        print(f"{fotos(data)} fotos de lugares")
+        OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+        return
     if a.so_percursos:
         data = json.loads(OUT.read_text(encoding='utf-8'))
         print(f"{percursos(data['corridas'])} percursos")
@@ -846,6 +876,7 @@ def main():
     print(f"{valores(data['corridas'], hoje)} provas com valor")
     print(f"{inscricoes(data['corridas'], hoje or dt.date.today())} provas com a situação da inscrição")
     print(f"{camisetas(data['corridas'])} provas com camiseta")
+    print(f"{fotos(data)} fotos de lugares")
     print(f"{lugares(data['corridas'])} provas com clima e relevo da cidade")
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f"{len(data['corridas'])} corridas · fontes: " + '; '.join(f"{f['nome']}={f['qtd']}{'' if f['ok'] else ' (ERRO)'}" for f in data['fontes']))
