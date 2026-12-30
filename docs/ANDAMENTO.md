@@ -29,17 +29,19 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 
 | Tarefa | Conta | Situação |
 |---|---|---|
-| Versão no nome do `.aab` e conferência no GitHub ([PR 21](https://github.com/MR-Group-Apps/apps/pull/21)) | A | PR aberto; falta o ok para juntar |
+| Versão no nome do `.aab` e conferência no GitHub ([PR 21](https://github.com/MR-Group-Apps/apps/pull/21)) | A | Ok do titular em 29/12 para juntar na `main` |
+| Avatar ou silhueta no lugar do Zippi, e opção de não usar avatar ([PR 24](https://github.com/MR-Group-Apps/apps/pull/24)) | A | Ok do titular em 29/12 para juntar quando os testes passarem. Depois, refazer as telas de `docs/loja` |
+| Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)) | A | Pronto; só entra na `main` depois do envio da beta.91. Falta testar em um celular |
 | Beta.91 no teste interno da Play Store | A | Falta baixar o `.aab` de novo e conferir se dentro dele está a beta.91, código 136 |
 | Vídeo do treino com a tela apagada, para a declaração do serviço em primeiro plano | Titular | A gravar |
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
 | Instalação pela Play Store que falha em um celular de teste | A | Em investigação |
 | Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
-| Funções novas do app | B | Nenhuma registrada; o titular define a próxima |
+| Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
 ### Bom saber
 - Os commits "Tempo no dia das provas" na `main` são automáticos, duas vezes por dia (`tempo.yml`). O calendário de corridas também se atualiza sozinho, toda segunda-feira (`corridas.yml`). Os dois só mexem em dados, e não vêm de nenhuma das contas.
-- Não há trabalho da conta B em PR aberto. O que não foi enviado ao GitHub não aparece aqui: a conta B precisa conferir e registrar.
+- Em 29/12, não havia trabalho da conta B em PR aberto. O que não foi enviado ao GitHub não aparece aqui: a conta B precisa conferir e registrar.
 
 ## Onde está cada coisa
 - `PLAY_STORE.md`: textos e respostas da loja.
