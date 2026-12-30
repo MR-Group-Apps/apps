@@ -27,6 +27,8 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Versão no nome do `.aab` e conferência no GitHub ([PR 21](https://github.com/MR-Group-Apps/apps/pull/21)).
 - Avatar ou silhueta no lugar do Zippi, e opção de não usar avatar ([PR 24](https://github.com/MR-Group-Apps/apps/pull/24)). Já no site; no Android, entra na próxima versão, depois da beta.91.
 - Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `PROVA_HIBRIDA.md`.
+- Etiqueta com a cidade e as coordenadas nas fotos ([PR 27](https://github.com/MR-Group-Apps/apps/pull/27)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `FOTO_COM_DADOS.md`.
+- Metas do mês e do ano, ritmo ajustado às subidas e zonas de ritmo ([PR 28](https://github.com/MR-Group-Apps/apps/pull/28)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `ATIVIDADES.md`.
 
 ### Em andamento e a fazer
 
@@ -38,7 +40,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
 | Instalação pela Play Store que falha em um celular de teste | A | Em investigação |
 | Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
-| Metas do mês e do ano, ritmo ajustado às subidas e zonas de ritmo | A | Em PR; ver `ATIVIDADES.md` |
+| Conferir as metas, o ritmo ajustado e as zonas de ritmo com corridas reais no celular | Titular | A testar |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
 ### Bom saber

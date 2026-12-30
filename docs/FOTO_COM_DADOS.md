@@ -38,3 +38,11 @@ Na atividade: "Colocar os dados na foto".
 - O percurso continua sem o começo e o fim em todos os modelos.
 - **Copiar imagem:** no Android 10 ou mais novo, a imagem vai para a galeria (Imagens/MR) e o endereço dela para a área de transferência. Sem permissão nova. Onde não dá para copiar, o botão não aparece. Cada app decide se aceita colar imagem.
 - Teste: bloco `modelos_sem_fundo` em `tests/test_regressoes.py`.
+
+## Etiqueta do lugar (ciclo 574)
+
+- Moldura fina com a cidade, as coordenadas ou as duas. Começa desligada; a escolha fica lembrada no aparelho. "Todas" liga ou desliga os dois itens de uma vez.
+- As coordenadas são as do centro da cidade (sede do município), nunca as do treino: quatro casas decimais mostrariam a casa da pessoa.
+- A cidade é a sede mais próxima do começo da atividade, achada no aparelho com `data/municipios.json`, sem internet. Em região metropolitana e na fronteira pode sair a cidade vizinha: por isso existe "Trocar cidade". A mais de 100 km de qualquer sede, ou sem GPS e sem cidade escolhida nas Provas, a pessoa escolhe na lista. Só há cidades brasileiras.
+- Letra: Space Mono (licença OFL, em `docs/licencas`), só com as letras maiúsculas e os números usados na etiqueta.
+- Teste: bloco `etiqueta_lugar` em `tests/test_regressoes.py`.
