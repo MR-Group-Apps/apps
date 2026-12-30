@@ -125,6 +125,16 @@ def diag(pkg):
     print(f'--- diagnóstico {pkg} ---'); print('\n'.join(keep)); print('--- fim ---', flush=True)
 
 
+def emulador_caiu(erro):
+    """O adb parou de responder: guarda o que o computador sabe do emulador, para separar queda do emulador de falha do app."""
+    print('o emulador parou de responder:', erro, flush=True)
+    for nome, cmd in (('adb', ['adb', 'devices']), ('emulador', ['pgrep', '-af', 'qemu-system']), ('memória', ['free', '-m']), ('sistema', ['sudo', '-n', 'dmesg'])):
+        try:
+            print(f'--- {nome} ---\n' + '\n'.join(subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.splitlines()[-15:])[:3000], flush=True)
+        except Exception as e:
+            print(nome, e, flush=True)
+
+
 def alive(pkg):
     return adb('shell', 'pidof', pkg, check=False).strip() != ''
 
@@ -163,6 +173,7 @@ def accept_consent(pkg=PKG['saude']):
             if not boxes:
                 break
             for n in boxes:
+                print('marcando:', label(n).strip()[:60] or n.get('resource-id') or n.get('class'), n.get('bounds'), flush=True)
                 tap(n)
             if any(n.get('checkable') != 'true' for n in boxes):  # no Android 16 a leitura da tela não diz se a caixa foi marcada: um toque só
                 break
@@ -1168,7 +1179,10 @@ def main():
     if not only:
         upgrade_from_release('hub')
     if only in ('', 'saude'):  # também no teste rápido: os dados de quem já usa têm de continuar depois da atualização
-        upgrade_from_release('saude')
+        try:
+            upgrade_from_release('saude')
+        except subprocess.TimeoutExpired as e:
+            emulador_caiu(e); raise
     for app in ([only] if only else APPS):
         try:
             smoke(app)
