@@ -29,6 +29,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `PROVA_HIBRIDA.md`.
 - Etiqueta com a cidade e as coordenadas nas fotos ([PR 27](https://github.com/MR-Group-Apps/apps/pull/27)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `FOTO_COM_DADOS.md`.
 - Avatar com proporção de atleta, menos infantil ([PR 29](https://github.com/MR-Group-Apps/apps/pull/29)). No Android, entra na próxima versão, depois da beta.91.
+- Avatar com o rosto parecido com o da foto, lido só no aparelho ([PR 30](https://github.com/MR-Group-Apps/apps/pull/30)). No Android, entra na próxima versão, depois da beta.91. Ver `MOTIVACAO.md`, ciclo 640.
 - Metas do mês e do ano, ritmo ajustado às subidas e zonas de ritmo ([PR 28](https://github.com/MR-Group-Apps/apps/pull/28)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `ATIVIDADES.md`.
 
 ### Em andamento e a fazer
@@ -36,7 +37,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Tarefa | Conta | Situação |
 |---|---|---|
 | Refazer as telas de `docs/loja`, que ainda mostram o Zippi | A | Antes da produção, junto com a troca de "versão beta" |
-| Avatar com o rosto parecido com o da foto | A | Em PR, à espera do ok do titular. Falta testar em um celular, com foto de verdade |
+| Testar o avatar feito com foto em um celular Android, com foto de verdade | Titular | A testar, na próxima versão |
 | Testar a Prova híbrida em um celular (voz e tela acesa) | Titular | A testar |
 | Vídeo do treino com a tela apagada, para a declaração do serviço em primeiro plano | Titular | A gravar |
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
