@@ -38,6 +38,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
 | Instalação pela Play Store que falha em um celular de teste | A | Em investigação |
 | Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
+| Metas do mês e do ano, ritmo ajustado às subidas e zonas de ritmo | A | Em PR; ver `ATIVIDADES.md` |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
 ### Bom saber

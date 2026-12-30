@@ -10,7 +10,7 @@ Funções inspiradas no Strava, sem login, sem servidor e sem internet.
 | Trajeto | Desenhado sem mapa online e colorido pelo ritmo. Inclui altimetria e parciais por km. |
 | Recordes | Melhores marcas de 400 m, 1 km, 5 km, 10 km, meia e maratona, além da atividade mais longa por esporte. |
 | Segmentos | Trecho salvo a partir de uma atividade. Cada nova passagem entra no ranking pessoal. |
-| Progresso | Gráfico das últimas 12 semanas, condicionamento (42 dias), cansaço (7 dias), forma e meta semanal. |
+| Progresso | Gráfico das últimas 12 semanas, condicionamento (42 dias), cansaço (7 dias), forma, meta semanal e metas do mês e do ano. |
 | Equipamentos | Quilometragem do tênis ou da bike, com aviso de troca. |
 | Compartilhar | Imagem do trajeto e resumo pelo WhatsApp. O percurso sai sem o começo e o fim (veja abaixo). |
 | Segurança | "Avisar alguém onde estou" pelo WhatsApp. |
@@ -45,6 +45,13 @@ Pendente de teste em aparelho: voz com tela desligada, cinta Bluetooth real (And
 - Não há fundo de mapa (decisão do produto: nenhuma conexão com a internet).
 - Não há feed social nem ranking entre pessoas, porque isso exigiria servidor.
 - No navegador (site), a gravação para quando a tela desliga. No APK, continua.
+
+## Metas do mês e do ano, ritmo ajustado e zonas de ritmo (ciclo 620)
+
+- **Metas:** em Progresso, por esporte com distância, em km. Aparecem também no resumo de Atividades. A do mês recomeça no dia 1º e a do ano, em 1º de janeiro. Ficam em `act64.goal.mes` e `act64.goal.ano` e entram na cópia de segurança.
+- **Ritmo ajustado às subidas:** só em corrida com trajeto e altitude, no detalhe da atividade. Usa a mesma conta da estratégia de prova (`CUSTO94`), em trechos de 50 m, com a altitude suavizada em 100 m para cada lado. Só aparece com pelo menos 10 m de desnível e 2% de diferença: abaixo disso, cabe no erro da altitude.
+- **Zonas de ritmo:** cinco faixas, com os mesmos limites dos ritmos de treino do app, pelas corridas do ano que terminou no dia da atividade. Só aparecem com 3 corridas de 3 km ou mais nesse período. Usam o ritmo real, sem o ajuste das subidas.
+- As faixas dependem de a pessoa já ter corrido forte: quem só fez corridas leves vê faixas mais lentas do que as reais. São estimativas, não avaliação de um profissional.
 
 ## Esconder a casa ao compartilhar
 

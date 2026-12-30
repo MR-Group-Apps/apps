@@ -10,7 +10,9 @@ Decisão (21/12/2026): por enquanto, tudo o que o Strava cobra fica gratuito no 
 | Melhores esforços (recordes) | recordes de 400 m a 42 km | ✅ |
 | Mapa de calor pessoal | mapa de calor por modalidade e período | ✅ |
 | Dados ao vivo | distância, tempo, ritmo atual e médio, subida | ✅ |
-| Metas personalizadas (semana, mês, ano) | meta por modalidade em km, minutos ou treinos | ✅ |
+| Metas personalizadas (semana, mês, ano) | semana em km de corrida, minutos ou sessões; mês e ano em km, por esporte (ciclo 620) | ✅ |
+| Ritmo ajustado à inclinação (GAP) | "Ritmo ajustado às subidas", no detalhe da corrida (ciclo 620) | ✅ |
+| Análise de ritmo (zonas) | tempo em cada zona de ritmo, no detalhe da corrida (ciclo 620) | ✅ |
 | Registro de treinos e estatísticas acumuladas | mês a mês, com comparação até a mesma data, e retrospectiva do ano | ✅ |
 | Atividades parecidas | posição entre as vezes no mesmo percurso e diferença para a última | ✅ |
 | Segmentos e seus esforços | segmentos com os seus tempos | ✅ |
