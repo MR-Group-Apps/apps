@@ -1023,6 +1023,7 @@ def tour(b):
     p.click('[data-t170=provas]')
     until(p, "document.body.dataset.t==='provas'&&!document.querySelector('dialog[open]')")
     check(True, 'tour: o último botão leva ao calendário de provas')
+    until(p, "localStorage.getItem('atlas.av540')==='p'")  # o convite é anotado no evento close, que o navegador entrega depois de fechar a janela
     p.evaluate("()=>{sessionStorage.clear();sessionStorage.setItem('ab95','1');return atlasShell.flush()}")
     p.reload()
     until(p, "window.TOUR170&&document.getElementById('nav90')")
@@ -9239,8 +9240,8 @@ def campo_acima_do_teclado(b):
     c.close()
 
 
-def zippi_trajeto(b):
-    """Zippi no trajeto (Ciclo 350): percorre o percurso gravado, para no toque, comemora no fim e na medalha, e respeita quem pediu menos movimento."""
+def silhueta_trajeto(b):
+    """Silhueta no trajeto (Ciclos 350 e 610), para quem não montou o avatar: percorre o percurso gravado, para no toque, comemora no fim e na medalha, e respeita quem pediu menos movimento."""
     c = b.new_context(viewport={'width': 320, 'height': 700}, service_workers='block')
     p = begin(goto(c, SAUDE))
     until(p, 'window.ZP350&&window.R89')
@@ -9253,36 +9254,36 @@ def zippi_trajeto(b):
     p.wait_for_timeout(2300)
     p.evaluate(relogio)
     bt = p.locator('[data-zp350]')
-    check(bt.inner_text() == 'Ver o Zippi no trajeto' and bt.evaluate('e=>e.offsetHeight') >= 44, 'zippi: a corrida com trajeto oferece ver o Zippi')
+    check(bt.inner_text() == 'Ver o percurso em movimento' and bt.evaluate('e=>e.offsetHeight') >= 44, 'silhueta: a corrida com trajeto oferece ver o percurso')
     r = p.evaluate("(()=>{const T=ZP350.trilha(state.act64.acts.find(a=>a.id==='z1')),i=T.V.findIndex(v=>v>=T.V.at(-1)/3);return T.D[i]/T.D.at(-1)})()")
-    check(.46 < r < .54, f'zippi: avança no ritmo gravado; a metade rápida leva um terço do tempo ({r:.2f})')
+    check(.46 < r < .54, f'silhueta: avança no ritmo gravado; a metade rápida leva um terço do tempo ({r:.2f})')
     y = bt.bounding_box()['y']
     bt.click()
     p.evaluate('__anda(3)')
     m = p.inner_text('#zn350')
-    check(re.fullmatch(r'\d,\d\d km · \d+:\d\d', m) and bt.inner_text() == 'Parar' and abs(bt.bounding_box()['y'] - y) < 8, f'zippi: distância e tempo andam junto, sem empurrar a tela ({m})')
+    check(re.fullmatch(r'\d,\d\d km · \d+:\d\d', m) and bt.inner_text() == 'Parar' and abs(bt.bounding_box()['y'] - y) < 8, f'silhueta: distância e tempo andam junto, sem empurrar a tela ({m})')
     x = "(()=>{const v=document.querySelector('#a64body svg.a64-route').getBoundingClientRect(),z=document.querySelector('.zb350').getBoundingClientRect();return z.top>=v.top-2&&z.left>=v.left-2&&z.right<=v.right+2&&z.bottom<=v.bottom+6})()"
-    check(p.evaluate(x) and p.evaluate("document.getElementById('a64dlg').scrollWidth<=320"), 'zippi: o boneco fica dentro do mapa')
+    check(p.evaluate(x) and p.evaluate("document.getElementById('a64dlg').scrollWidth<=320"), 'silhueta: o boneco fica dentro do mapa')
     bt.click()
     p.evaluate('__anda(.1)')
-    check(p.locator('.zp350').count() == 0 and p.locator('#zn350').is_hidden() and p.get_attribute('#a64body svg.a64-route', 'viewBox') == '0 0 320 200' and bt.inner_text() == 'Ver o Zippi no trajeto', 'zippi: parar devolve o mapa como estava')
+    check(p.locator('.zp350').count() == 0 and p.locator('#zn350').is_hidden() and p.get_attribute('#a64body svg.a64-route', 'viewBox') == '0 0 320 200' and bt.inner_text() == 'Ver o percurso em movimento', 'silhueta: parar devolve o mapa como estava')
     bt.click()
     p.evaluate('__anda(14)')
-    check(p.inner_text('#zn350').startswith('Recorde pessoal!') and bt.inner_text() == 'Ver de novo' and p.locator('.zb350 [data-z=fe]').get_attribute('visibility') == 'inherit', 'zippi: no fim comemora e deixa ver de novo')
-    check(not p.evaluate(AUDIT), 'zippi: passa na auditoria de acessibilidade')
-    check(p.locator('#cv360').count() == 1, 'zippi: depois de correr, convida a criar o próprio avatar')
+    check(p.inner_text('#zn350').startswith('Recorde pessoal!') and bt.inner_text() == 'Ver de novo' and p.locator('.zb350 [data-z=c2]').count() == 1 and p.locator('.zb350 [data-z=ro]>*').count() == 0, 'silhueta: no fim comemora e deixa ver de novo')
+    check(not p.evaluate(AUDIT), 'silhueta: passa na auditoria de acessibilidade')
+    check(p.locator('#cv360').count() == 1, 'silhueta: depois de correr, convida a criar o próprio avatar')
     # medalha por cima do trajeto: cada desenho tem o próprio degradê, senão o corpo some
     p.evaluate("R89.party('medal','Teste','Medalha nova')")
-    check(p.locator('.zf350 [data-z=fe]').get_attribute('visibility') == 'inherit' and p.evaluate("(()=>{const i=[...document.querySelectorAll('radialGradient')].map(e=>e.id);return i.length>1&&new Set(i).size===i.length})()"), 'zippi: comemora também na medalha')
+    check(p.locator('.zf350 [data-z=c2]').count() == 1 and p.evaluate("(()=>{const i=[...document.querySelectorAll('radialGradient')].map(e=>e.id);return i.length>1&&new Set(i).size===i.length})()"), 'silhueta: comemora também na medalha')
     p.evaluate("document.getElementById('pt89').remove()")
     p.evaluate(faz, ['z2', 'ride'])
     p.locator('[data-zp350]').click()
     p.evaluate('__anda(2)')
-    check(p.locator('.zb350 [data-z=r1]').count() == 1, 'zippi: no pedal, vai de bicicleta')
+    check(p.locator('.zb350 [data-z=r1]').count() == 1, 'silhueta: no pedal, vai de bicicleta')
     p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());A64.saveAct({id:'z3',sport:'run',name:'Esteira',start:today()+'T07:00:00',src:'manual',gear:'',rpe:0,notes:'',dist:3000,moving:1200,elapsed:1200,gain:0,splits:[],best:{}});A64.detail('z3')}")
-    check(p.locator('[data-zp350]').count() == 0, 'zippi: sem trajeto, sem botão')
+    check(p.locator('[data-zp350]').count() == 0, 'silhueta: sem trajeto, sem botão')
     p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());R89.setLook('mov','off');document.querySelectorAll('dialog[open]').forEach(d=>d.close());A64.detail('z1');R89.party('medal','Teste','Medalha nova')}")
-    check(p.locator('[data-zp350]').count() == 0 and p.locator('.zf350').count() == 0, 'zippi: com movimento reduzido, nada se mexe')
+    check(p.locator('[data-zp350]').count() == 0 and p.locator('.zf350').count() == 0, 'silhueta: com movimento reduzido, nada se mexe')
     c.close()
 
 
@@ -9361,7 +9362,7 @@ def avatar_foto(b):
 
 
 def avatar_proprio(b):
-    """Avatar de cada pessoa (Ciclo 360): montado no perfil, guardado na cópia, corre o trajeto e comemora no lugar do Zippi."""
+    """Avatar de cada pessoa (Ciclo 360): montado no perfil, guardado na cópia, corre o trajeto e comemora as medalhas; dá para não usar."""
     c = b.new_context(viewport={'width': 320, 'height': 700}, service_workers='block')
     p = begin(goto(c, SAUDE))
     until(p, 'window.AV360&&window.NAV90')
@@ -9396,7 +9397,7 @@ def avatar_proprio(b):
     p.click('#av360d [data-ok]')
     a = p.evaluate('state.av360')
     check(p.locator('#av360d').is_hidden() and a['ac'] == ['manguito'] and a['cx'] == {'manguito': 'azul'} and a['mao'] == 'nada' and [a['meia'], a['pmeia'], a['cmeia'], a['ocu']] == ['comp', 'listras', 'ciano', 'redondo'], 'avatar: guarda peças, cores e meias; tocar de novo tira a peça')
-    check(p.evaluate("document.body.classList.contains('av360')&&[...document.styleSheets].some(s=>[...s.cssRules].some(r=>/av360 :is\\(#hoje90/.test(r.selectorText||'')&&r.style.background.includes('data:image')))"), 'avatar: toma o lugar do Zippi também nas telas paradas')
+    check(p.evaluate("document.body.classList.contains('av360')&&[...document.styleSheets].some(s=>[...s.cssRules].some(r=>/av360 :is\\(#hoje90/.test(r.selectorText||'')&&r.style.background.includes('data:image')))"), 'avatar: aparece também nas telas paradas')
     check('Editar avatar' in p.inner_text('#av360c'), 'avatar: o perfil passa a mostrar o avatar')
     r = p.evaluate("""()=>{const v=k=>JSON.stringify(AV360.veste(state.av360,k)),o=state.av360,b=JSON.parse(v('Dia de prova')),m=JSON.stringify(state);let e='';
       try{validate({...state,av360:'x'})}catch(x){e=x.message}
@@ -9429,7 +9430,7 @@ def avatar_proprio(b):
     check(bt.inner_text() == 'Ver meu avatar no trajeto', 'avatar: o botão do trajeto fala do avatar')
     bt.click()
     p.evaluate('__anda(3)')
-    check(p.evaluate("!!document.querySelector('.zb350 [data-z=c2]')&&document.querySelector('.zb350 [data-z=sw]').getAttribute('visibility')==='hidden'"), 'avatar: ele corre no lugar do Zippi')
+    check(p.evaluate("!!document.querySelector('.zb350 [data-z=c2]')&&document.querySelector('.zb350 [data-z=sw]').getAttribute('visibility')==='hidden'"), 'avatar: ele corre o trajeto')
     p.evaluate('__anda(4)')
     check(p.evaluate("document.querySelector('.zb350 [data-z=sw]').getAttribute('visibility')") == 'inherit', 'avatar: sua no fim do trajeto')
     p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());R89.party('medal','Teste','Medalha nova')}")
@@ -9447,8 +9448,33 @@ def avatar_proprio(b):
     x = "(()=>{const v=document.querySelector('#a64body svg.a64-route').getBoundingClientRect(),z=document.querySelector('.zb350 [data-z=tu]').getBoundingClientRect();return z.top>=v.top-2&&z.left>=v.left-2&&z.right<=v.right+2})()"
     check(p.evaluate(x) and p.locator('#cv360').count() == 0, 'avatar: cabe no mapa, e quem já tem o seu não recebe convite')
     p.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
-    p.click('[data-av360=zippi]')
-    check(p.evaluate('state.av360===undefined') and 'Criar meu avatar' in p.inner_text('#av360c'), 'avatar: dá para voltar ao Zippi')
+    # não usar avatar: some de tudo, o desenho continua guardado, e o perfil traz de volta
+    p.click('[data-av360=nao]')
+    check(p.evaluate("!!state.av360&&!AV360.tem()&&document.body.classList.contains('sem361')&&!document.body.classList.contains('av360')") and 'continua guardado' in p.inner_text('#av360c') and p.evaluate("document.activeElement.dataset.av360") == 'liga', 'sem avatar: some do app e continua guardado')
+    check(not p.evaluate(AUDIT) and p.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'sem avatar: o cartão do perfil é acessível e cabe em 320 px')
+    p.evaluate("()=>{A64.resetNav();A64.detail('v1')}")
+    p.locator('[data-zp350]').click()
+    p.evaluate('__anda(14)')
+    check(p.locator('.zb350 circle').count() == 1 and p.locator('.zb350 [data-z]').count() == 0 and p.locator('#cv360').count() == 0, 'sem avatar: um ponto percorre o trajeto, sem convite')
+    p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());R89.party('medal','Teste','Medalha nova')}")
+    check(p.locator('.zf350').count() == 0 and p.locator('#pt89 .i88').is_visible(), 'sem avatar: a medalha volta ao ícone')
+    p.evaluate("document.getElementById('pt89').remove()")
+    p.click('[data-av360=liga]')
+    check(p.evaluate("AV360.tem()&&document.body.classList.contains('av360')") and 'Editar avatar' in p.inner_text('#av360c'), 'sem avatar: o perfil traz o avatar de volta como estava')
+    p.click('[data-av360=apaga]')
+    check(p.evaluate('state.av360===undefined') and 'Criar meu avatar' in p.inner_text('#av360c'), 'avatar: dá para apagar')
+    # quem não montou: a silhueta do Início abre a criação, e "Não usar avatar" tira o convite
+    p.evaluate("()=>{const d=new Date().getDay();mutate(s=>{s.wo69={custom:[],plan:{id:'10k',start:today(),dow:[d,(d+2)%7,(d+4)%7].sort(),manual:{},skip:{}}}});NAV90.go('inicio');document.querySelector('[data-s101=\"inicio.hoje\"]')?.click()}")
+    q = p.locator('#hoje90>.cv361')
+    check(q.is_visible() and q.get_attribute('aria-label') == 'Criar meu avatar' and q.bounding_box()['height'] >= 44 and not p.evaluate(AUDIT), 'convite: a silhueta aparece no treino do dia, com alvo de toque e nome')
+    p.evaluate("document.getElementById('hoje90').innerHTML+=''")
+    until(p, "document.querySelectorAll('#hoje90>.cv361').length===1")
+    q.click()
+    check(p.is_visible('#av360d'), 'convite: o toque abre a criação do avatar')
+    p.click('#av360d [data-av360=x]')
+    p.evaluate("()=>{NAV90.go('voce');document.querySelector('[data-s101=\"voce.perfil\"]').click()}")
+    p.click('[data-av360=nao]')
+    check(p.locator('.cv361').count() == 0 and p.evaluate("getComputedStyle(document.querySelector('#hoje90'),'::after').content") in ('none', 'normal'), 'sem avatar: o convite sai do Início')
     c.close()
 
 
@@ -9894,20 +9920,20 @@ def album_de_provas(b):
     check(p.evaluate("document.querySelector('#a64dlg').scrollWidth<=320") and p.locator('#a64body img').count() == 0 and not p.evaluate(AUDIT), 'álbum: cabe em 320 px, o nome da prova não vira código e passa na auditoria')
     p.click('[data-alb530=fig][data-id=x1]')
     until(p, "document.getElementById('fi530')?.naturalWidth===1080")
-    zippi = p.evaluate("document.getElementById('fi530').src")
+    antes = p.evaluate("document.getElementById('fi530').src")
     check(p.evaluate("document.getElementById('fi530').naturalHeight") == 1920 and p.evaluate('state.alb530.v') == ['x1'], 'figurinha: imagem no tamanho do Stories, e deixa de ser nova depois de aberta')
     check(not p.evaluate(AUDIT), 'figurinha: passa na auditoria')
     p.evaluate("()=>{window.AtlasNative={saveImage:(n,m,d,s)=>__env.push([n,m,d,s])}}")
     p.click('[data-alb530=envia][data-v="1"]')
     r = p.evaluate('__env[0]')
-    check(r[0] == 'figurinha-x1.png' and 'data:image/png;base64,' + r[2] == zippi and r[3] is True, 'figurinha: envia a mesma imagem que mostra')
+    check(r[0] == 'figurinha-x1.png' and 'data:image/png;base64,' + r[2] == antes and r[3] is True, 'figurinha: envia a mesma imagem que mostra')
     p.click('.a64-back')
     until(p, "document.querySelectorAll('#a64dlg canvas[data-ok]').length===2")
     p.wait_for_timeout(300)
     check(p.evaluate(cheio), 'álbum: ao voltar, as figurinhas continuam desenhadas')
     p.evaluate("()=>{document.getElementById('a64dlg').close();mutate(s=>{s.av360=AV360.limpa({pele:'p8',apoio:'cadeira'})});ALB530.figurinha('x1')}")
     until(p, "document.getElementById('fi530')?.naturalWidth===1080")
-    check(p.evaluate("document.getElementById('fi530').src") != zippi, 'figurinha: quem montou o avatar aparece no lugar do Zippi')
+    check(p.evaluate("document.getElementById('fi530').src") != antes, 'figurinha: quem montou o avatar aparece no lugar da silhueta')
     r = p.evaluate("""()=>{const j=mergeBackup({...state,alb530:{v:['a','b']}},{...state,alb530:{v:['b','c']}}).alb530.v,ruim=[{v:1},{v:[1]},[],{v:Array(201).fill('a')}].map(a=>{try{validate({...structuredClone(state),alb530:a});return false}catch{return true}});return [j,ruim]}""")
     check(r == [['a', 'b', 'c'], [True] * 4], f'álbum: a cópia junta as figurinhas abertas e recusa dado estranho {r}')
     c.close()
@@ -10137,7 +10163,7 @@ def prova_hibrida(b):
     c.close()
 
 
-BLOCOS = [prova_hibrida, album_de_provas, iphone_icone, abas, galaxy, foco, impressao, escuro, gps_pausa, gps_pausa_automatica, gps_recupera, gps_avisos, abas_gravando, visual, corte, volta, locais, calendario, situacao_inscricao, valores_inscricao, distancia, localizacao, abertura, relogio, forca, volei, tempo, subidas, agua, recupera_prova, atualizacao, instalar, esportes, maratona, percurso, arquivar, aparencia, partes, backup, telas, publico, casa, copia, corrida_longa, hora_volta, treino_link, semana_link, primeiros_minutos, print_tela, um_toque, revisao, passos, na_rua, esteira, voz_escolha, leitor_tela, largada, relatar, conjunto, fim_atividade, compartilhar, promessas, copia_grande, so_esta_vez, comparar, achar, widget, inicio_enxuto, enxuto, provas_enxuta, letra_grande, tela_atividade, editar_progresso, tela_estreita, registrar_mao, conta_ao_vivo, cronometro_visivel, peso_treino, leitura, gravacao_leve, dados_backup, app_vazio, muitos_anos, sem_corrida, assessoria, deitado, janelas_estreitas, treinos_do_esporte, desafios_do_tamanho, ficha_do_zero, treino_conta, seguir_percurso, tenis, prova_muda, guia_a_vista, palavras_inteiras, virada, ideias_concorrentes, hora_errada, outros_esportes, plano_4_perguntas, fim_do_plano, celular_novo, natacao_no_tempo, cargas, meta_de_peso, registrar, subida_acumulada, series_feitas, escolher_exercicio, descanso_da_pessoa, seus_jogos, ficha_estreita, lembrete_util, compartilha_esporte, corrige_treino, medalha_e_campos, treinao_link, etapas_com_sinal, repetir_recente, meus_percursos, colagem, como_foi_a_prova, volta_da_pausa, recorde_de_carga, volta_na_ficha, suas_marcas, som_abertura, tour, ficha_salva, toque_duplo, ficha_link, aviso_ao_atualizar, abre_do_inicio, logo_mr, icones_registros, outro_esporte, sobre_a_prova, treino_na_hora, exercicio_por_tempo, em_andamento, cronometro_esquecido, recorde_sem_carro, erro_de_digitacao, conferir_carga, vira_o_dia, ficha_compacta, evolucao_exercicio, conta_piscinas, ja_treinou, aviso_no_campo, desfazer_exclusao, copia_antiga, campos_no_escuro, folhas_no_tema, barras_no_impacto, seus_dias, imagens_com_a_marca, contra_o_tempo, medalhas_por_familia, progresso_legivel, meta_de_hoje, juntar_atividades, marcar_volta, volta_pelas_telas, festa_sai_no_toque, historico_do_percurso, meta_com_tempo, percurso_se_desenha, gravacao_tudo_cabe, claro_na_marca, gravacao_esquecida, aparencia_padrao_primeiro, primeiro_uso_na_marca, deitado_e_tablet, voz_a_cada, letra_grande_no_topo, pausa_esquecida, por_do_sol, percurso_plano, pedal_nas_esquinas, pausa_em_outro_lugar, celular_desligou, menu_nas_outras_cores, cores_do_mapa, subida_no_plano, telas_vazias, cronometro_com_anel, anel_das_etapas, resumo_sem_trajeto, ultimo_trecho, qualidade_do_gps, pagina_do_link, parciais, ritmo_do_tiro, sinal_ruim, pausa_sozinha, letra_grande_inteira, cartao_da_prova, foto_deitada, aceite_na_marca, voz_no_alvo, alterna_caminhada, zona_na_hora, relogio_e_pausa, sem_sinal, grade_ferramentas, anel_descanso, series_em_linha, previsao_do_melhor, previsao_igual, carro_nao_treina, gpx_com_pausa, calculadora_ritmo, anilhas, etapas_na_volta, chegada_na_volta, desafios_anel, peso_claro, forca_na_volta, ritmo_no_plano, medalhas_meses, registrar_ritmo, desenho_do_treino, provas_curtas, equipamento_claro, desenho_em_todo_lugar, inicio_baixo, plano_inteiro, montar_semana, estrategia_ajuste, resultado_e_peso, primeira_semana, campo_acima_do_teclado, ritmo_pontos, ano_botao, largada_no_alto, textos_legiveis, tempo_horas, botoes_visiveis, treino_ao_vivo, forca_enxuta, forca_guiada_marcas, onde_treinar_visual, zippi_trajeto, meses_na_lista, media_nas_parciais, filtros_das_provas, cabecalho_da_prova, perfil_com_resumo, avatar_proprio, inclusao, novidades, avatar_imagem_prova, modelos_sem_fundo, datas, volta_ao_app, menu_por_assunto, registro_em_um_toque, semana_em_barras, provas_abertas_a_vista, meus_dados_claro, convite_direto, sem_palavra_partida, previa_dos_treinos, detalhe_mais_claro, medalhas_em_grupos, gravar_esportes_primeiro, esteira_mostra_a_etapa, boneco3d, voz_para, visual_leve, instagram, avatar_inclusivo, avatar_foto, frase_do_dia, volei_provas, camiseta_prova, contra_voce]
+BLOCOS = [prova_hibrida, album_de_provas, iphone_icone, abas, galaxy, foco, impressao, escuro, gps_pausa, gps_pausa_automatica, gps_recupera, gps_avisos, abas_gravando, visual, corte, volta, locais, calendario, situacao_inscricao, valores_inscricao, distancia, localizacao, abertura, relogio, forca, volei, tempo, subidas, agua, recupera_prova, atualizacao, instalar, esportes, maratona, percurso, arquivar, aparencia, partes, backup, telas, publico, casa, copia, corrida_longa, hora_volta, treino_link, semana_link, primeiros_minutos, print_tela, um_toque, revisao, passos, na_rua, esteira, voz_escolha, leitor_tela, largada, relatar, conjunto, fim_atividade, compartilhar, promessas, copia_grande, so_esta_vez, comparar, achar, widget, inicio_enxuto, enxuto, provas_enxuta, letra_grande, tela_atividade, editar_progresso, tela_estreita, registrar_mao, conta_ao_vivo, cronometro_visivel, peso_treino, leitura, gravacao_leve, dados_backup, app_vazio, muitos_anos, sem_corrida, assessoria, deitado, janelas_estreitas, treinos_do_esporte, desafios_do_tamanho, ficha_do_zero, treino_conta, seguir_percurso, tenis, prova_muda, guia_a_vista, palavras_inteiras, virada, ideias_concorrentes, hora_errada, outros_esportes, plano_4_perguntas, fim_do_plano, celular_novo, natacao_no_tempo, cargas, meta_de_peso, registrar, subida_acumulada, series_feitas, escolher_exercicio, descanso_da_pessoa, seus_jogos, ficha_estreita, lembrete_util, compartilha_esporte, corrige_treino, medalha_e_campos, treinao_link, etapas_com_sinal, repetir_recente, meus_percursos, colagem, como_foi_a_prova, volta_da_pausa, recorde_de_carga, volta_na_ficha, suas_marcas, som_abertura, tour, ficha_salva, toque_duplo, ficha_link, aviso_ao_atualizar, abre_do_inicio, logo_mr, icones_registros, outro_esporte, sobre_a_prova, treino_na_hora, exercicio_por_tempo, em_andamento, cronometro_esquecido, recorde_sem_carro, erro_de_digitacao, conferir_carga, vira_o_dia, ficha_compacta, evolucao_exercicio, conta_piscinas, ja_treinou, aviso_no_campo, desfazer_exclusao, copia_antiga, campos_no_escuro, folhas_no_tema, barras_no_impacto, seus_dias, imagens_com_a_marca, contra_o_tempo, medalhas_por_familia, progresso_legivel, meta_de_hoje, juntar_atividades, marcar_volta, volta_pelas_telas, festa_sai_no_toque, historico_do_percurso, meta_com_tempo, percurso_se_desenha, gravacao_tudo_cabe, claro_na_marca, gravacao_esquecida, aparencia_padrao_primeiro, primeiro_uso_na_marca, deitado_e_tablet, voz_a_cada, letra_grande_no_topo, pausa_esquecida, por_do_sol, percurso_plano, pedal_nas_esquinas, pausa_em_outro_lugar, celular_desligou, menu_nas_outras_cores, cores_do_mapa, subida_no_plano, telas_vazias, cronometro_com_anel, anel_das_etapas, resumo_sem_trajeto, ultimo_trecho, qualidade_do_gps, pagina_do_link, parciais, ritmo_do_tiro, sinal_ruim, pausa_sozinha, letra_grande_inteira, cartao_da_prova, foto_deitada, aceite_na_marca, voz_no_alvo, alterna_caminhada, zona_na_hora, relogio_e_pausa, sem_sinal, grade_ferramentas, anel_descanso, series_em_linha, previsao_do_melhor, previsao_igual, carro_nao_treina, gpx_com_pausa, calculadora_ritmo, anilhas, etapas_na_volta, chegada_na_volta, desafios_anel, peso_claro, forca_na_volta, ritmo_no_plano, medalhas_meses, registrar_ritmo, desenho_do_treino, provas_curtas, equipamento_claro, desenho_em_todo_lugar, inicio_baixo, plano_inteiro, montar_semana, estrategia_ajuste, resultado_e_peso, primeira_semana, campo_acima_do_teclado, ritmo_pontos, ano_botao, largada_no_alto, textos_legiveis, tempo_horas, botoes_visiveis, treino_ao_vivo, forca_enxuta, forca_guiada_marcas, onde_treinar_visual, silhueta_trajeto, meses_na_lista, media_nas_parciais, filtros_das_provas, cabecalho_da_prova, perfil_com_resumo, avatar_proprio, inclusao, novidades, avatar_imagem_prova, modelos_sem_fundo, datas, volta_ao_app, menu_por_assunto, registro_em_um_toque, semana_em_barras, provas_abertas_a_vista, meus_dados_claro, convite_direto, sem_palavra_partida, previa_dos_treinos, detalhe_mais_claro, medalhas_em_grupos, gravar_esportes_primeiro, esteira_mostra_a_etapa, boneco3d, voz_para, visual_leve, instagram, avatar_inclusivo, avatar_foto, frase_do_dia, volei_provas, camiseta_prova, contra_voce]
 with sync_playwright() as pw:
     navegador = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     for bloco in BLOCOS[PARTE - 1::PARTES]:

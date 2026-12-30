@@ -51,4 +51,5 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleSaudeDebug assembleHubDebug
-          ./gradlew --no-daemon -Ploja compileSaudeReleaseJavaWithJavac
+          ./gradlew --no-daemon -Ploja bundleSaudeRelease
+          python3 tools/conferir_aab.py app/build/outputs/bundle/saudeRelease/*.aab saude

@@ -115,7 +115,9 @@ jobs:
           mkdir -p dist-aab
           for f in app/build/outputs/bundle/*Release/*.aab; do
             id=$(basename "$(dirname "$f")"); id=${id%Release}
-            cp "$f" "dist-aab/mr-$id.aab"
+            # Reprova se a versão de dentro não for a desta execução, e a põe no nome do arquivo.
+            versao=$(python3 tools/conferir_aab.py "$f" "$id")
+            cp "$f" "dist-aab/mr-$id-$versao.aab"
           done
           test "$(ls dist-aab/*.aab | wc -l)" -eq 10
           (cd dist-aab && sha256sum *.aab > SHA256SUMS.txt)
