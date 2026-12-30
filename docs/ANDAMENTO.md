@@ -28,13 +28,13 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Avatar ou silhueta no lugar do Zippi, e opção de não usar avatar ([PR 24](https://github.com/MR-Group-Apps/apps/pull/24)). Já no site; no Android, entra na próxima versão, depois da beta.91.
 - Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `PROVA_HIBRIDA.md`.
 - Etiqueta com a cidade e as coordenadas nas fotos ([PR 27](https://github.com/MR-Group-Apps/apps/pull/27)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `FOTO_COM_DADOS.md`.
+- Avatar com proporção de atleta, menos infantil ([PR 29](https://github.com/MR-Group-Apps/apps/pull/29)). No Android, entra na próxima versão, depois da beta.91.
 
 ### Em andamento e a fazer
 
 | Tarefa | Conta | Situação |
 |---|---|---|
 | Refazer as telas de `docs/loja`, que ainda mostram o Zippi | A | Antes da produção, junto com a troca de "versão beta" |
-| Avatar com proporção de atleta, menos infantil (ciclo 620) | A | Em PR; muda só o desenho, sem servidor nem versão nova |
 | Testar a Prova híbrida em um celular (voz e tela acesa) | Titular | A testar |
 | Vídeo do treino com a tela apagada, para a declaração do serviço em primeiro plano | Titular | A gravar |
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
