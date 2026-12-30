@@ -156,7 +156,7 @@ O Android só atualiza por cima, mantendo os dados, se o pacote (`ia.mrgroup.run
 4. Na Play Console: "Painel de controlo" › "Testes internos" › "Crie um novo lançamento". **Antes de enviar o arquivo**, na parte de integridade ou assinatura da app, tocar na opção de alterar a chave de assinatura.
 5. Escolher fornecer a própria chave, a partir de um keystore Java, e seguir a tela. Ela entrega o programa PEPK, uma chave pública do Google e o comando. No comando, trocar só o caminho do arquivo e o nome da chave. Ele cria um arquivo cifrado, que vai só para a Play Console: nunca por mensagem, e-mail ou GitHub. O PEPK não foi testado aqui; o Java abre a chave em `.p12` pelo modo que keystores Java usam.
 6. Conferir se o SHA-256 do **certificado da chave de assinatura da app** é igual ao de cima. O certificado da chave de envio pode ser o mesmo. Se o primeiro for diferente, **parar** e não liberar para ninguém.
-7. Enviar `mr-saude.aab`. Ele está dentro do `mr-aab-play-store.zip`, em Artifacts, no fim da página da execução da etiqueta no GitHub (os outros nove arquivos não são usados). Beta.90: https://github.com/MR-Group-Apps/apps/actions/runs/52412796823
+7. Enviar o `mr-saude-VERSÃO.aab` (por exemplo, `mr-saude-1.0.0-beta.92.aab`). Ele está dentro do `mr-aab-play-store.zip`, em Artifacts, no fim da página da execução da etiqueta no GitHub (os outros nove arquivos não são usados). Abrir a execução da etiqueta que vai ser enviada, na [lista de execuções](https://github.com/MR-Group-Apps/apps/actions/workflows/android.yml), e conferir se a versão no nome do arquivo é a mesma. Até a beta.91, o arquivo se chamava só `mr-saude.aab`, igual em todas as versões: não reaproveitar um que já esteja em Downloads.
 8. Em um celular com a versão do site e backup feito, instalar pela Play por cima e conferir os registros. Só depois convidar outras pessoas.
 
 A "proteção automática", que confere o instalador, fica desativada: o mesmo app também é distribuído pelo site.
@@ -175,7 +175,7 @@ O Google recomenda que a chave de envio seja diferente da chave do app. Hoje o G
 
 ## 8. O que o arquivo da loja tem de diferente
 
-O `mr-saude.aab` sai do CI no artefato `mr-aab-play-store`, com `-Ploja`:
+O `mr-saude-VERSÃO.aab` sai do CI no artefato `mr-aab-play-store`, com `-Ploja`:
 - não tem a permissão nem o código de baixar e instalar atualização (`app/src/direto` fica de fora e entra `app/src/loja`); o CI reprova se aparecer;
 - não mostra a parte de atualização no menu;
 - o convite leva à página da Play Store, só com o RUN by MR.
