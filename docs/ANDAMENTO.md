@@ -1,0 +1,49 @@
+# Andamento do trabalho
+
+O RUN by MR é feito com duas contas do Claude, e uma não vê as conversas da outra. Este arquivo é o ponto de encontro. Leia antes de começar e atualize ao terminar.
+
+- **Conta A:** a do projeto "RUN by MR" no Claude.
+- **Conta B:** a outra conta.
+
+Este repositório é público. Não escreva aqui dados pessoais, e-mails, senhas nem nada da chave de assinatura.
+
+## Regras
+
+1. **Uma tarefa, uma conta.** Só trabalhe no que está com a sua conta na tabela abaixo. Tarefa sem conta: pergunte ao titular antes de pegar.
+2. **Cada mudança em um PR próprio.** Atualize o código a partir da `main` antes de começar e veja os [PRs abertos](https://github.com/MR-Group-Apps/apps/pulls). Nada vai direto para a `main`.
+3. **Só a conta A publica.** Versões (`versionName` e etiquetas), servidor da Turma e Play Console ficam com ela. Se a mudança da conta B precisar do servidor ou de uma versão nova, escreva isso no PR.
+4. **Este arquivo sempre em dia.** Atualize a tabela no mesmo PR do trabalho: o que foi feito, o que falta e com quem está.
+
+Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo botão do GitHub. Juntar também atualiza o site.
+
+## Situação em 29/12/2026
+
+### Feito
+- Beta.91 publicada no GitHub, com a [execução](https://github.com/MR-Group-Apps/apps/actions/runs/52436418508) aprovada.
+- Servidor da Turma atualizado para a beta.91.
+- Página de excluir conta no ar.
+- Beta.90 no teste interno da Play Store.
+- Ficha da loja e quase todas as declarações salvas. Nada foi enviado para a revisão do Google.
+
+### Em andamento e a fazer
+
+| Tarefa | Conta | Situação |
+|---|---|---|
+| Versão no nome do `.aab` e conferência no GitHub ([PR 21](https://github.com/MR-Group-Apps/apps/pull/21)) | A | Ok do titular em 29/12 para juntar na `main` |
+| Avatar ou silhueta no lugar do Zippi, e opção de não usar avatar ([PR 24](https://github.com/MR-Group-Apps/apps/pull/24)) | A | Ok do titular em 29/12 para juntar quando os testes passarem. Depois, refazer as telas de `docs/loja` |
+| Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)) | A | Pronto; só entra na `main` depois do envio da beta.91. Falta testar em um celular |
+| Beta.91 no teste interno da Play Store | A | Falta baixar o `.aab` de novo e conferir se dentro dele está a beta.91, código 136 |
+| Vídeo do treino com a tela apagada, para a declaração do serviço em primeiro plano | Titular | A gravar |
+| Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
+| Instalação pela Play Store que falha em um celular de teste | A | Em investigação |
+| Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
+| Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
+
+### Bom saber
+- Os commits "Tempo no dia das provas" na `main` são automáticos, duas vezes por dia (`tempo.yml`). O calendário de corridas também se atualiza sozinho, toda segunda-feira (`corridas.yml`). Os dois só mexem em dados, e não vêm de nenhuma das contas.
+- Em 29/12, não havia trabalho da conta B em PR aberto. O que não foi enviado ao GitHub não aparece aqui: a conta B precisa conferir e registrar.
+
+## Onde está cada coisa
+- `PLAY_STORE.md`: textos e respostas da loja.
+- `PUBLICAR.md`: como publicar uma versão.
+- `TURMA.md`: servidor da Turma.
