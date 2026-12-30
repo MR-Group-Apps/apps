@@ -9370,6 +9370,12 @@ def avatar_proprio(b):
       for(let i=0;i<=600;i++)L.push([-29.68+Math.sin(i/600*6.283)*600*M,-53.8+Math.cos(i/600*6.283)*600*M,t+i*2200,50]);
       const a=A64.buildAct(L,{sport:'run',name:'Volta',src:'gps'});a.id='v1';A64.saveAct(a);document.getElementById('pt89')?.remove();NAV90.go('voce');document.querySelector('[data-s101="voce.perfil"]').click()}""")
     check(p.is_visible('#av360c') and 'Criar meu avatar' in p.inner_text('#av360c'), 'avatar: o perfil convida a criar')
+    # proporção de atleta (Ciclo 620): em pé, o corpo mede perto de quatro cabeças, e o recorte do rosto pega o rosto inteiro em qualquer apoio
+    r = p.evaluate("""()=>{const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),g=document.createElementNS(N,'g');s.style.cssText='position:fixed;left:0;top:0;width:300px;height:300px';s.append(g);document.body.append(s);
+      const med=(a,vb)=>{s.setAttribute('viewBox',vb);g.replaceChildren();AV360.boneco(g,a).parado(0);const f=[...g.querySelectorAll('[data-z=c2] path[fill^=url]')].at(-1).getBoundingClientRect();return {f,pe:Math.max(...[...g.querySelectorAll('[data-p^=p1]')].map(e=>e.getBoundingClientRect().bottom))}};
+      const m=med({cabelo:'careca'},'0 0 512 512'),fora=[];for(const x of [...Object.keys(AV360.T.apoio).map(apoio=>({apoio})),{altura:'baixa'},{corpo:'maior'}]){const f=med(x,AV360.rosto(x)).f;if(f.left<0||f.top<0||f.right>300||f.bottom>300||f.height<120)fora.push([JSON.stringify(x),f.top,f.bottom,f.left,f.right])}
+      s.remove();return [(m.pe-m.f.top)/m.f.height,fora]}""")
+    check(3.8 <= r[0] <= 5.2 and not r[1], f'avatar: proporção de atleta e rosto inteiro no recorte {r}')
     p.click('[data-av360=abre]')
     for aba in p.evaluate("[...document.querySelectorAll('#av360d [data-ab]')].map(e=>e.dataset.ab)"):
         p.click(f'#av360d [data-ab="{aba}"]')

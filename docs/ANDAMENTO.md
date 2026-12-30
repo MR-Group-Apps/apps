@@ -33,6 +33,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Tarefa | Conta | Situação |
 |---|---|---|
 | Refazer as telas de `docs/loja`, que ainda mostram o Zippi | A | Antes da produção, junto com a troca de "versão beta" |
+| Avatar com proporção de atleta, menos infantil (ciclo 620) | A | Em PR; muda só o desenho, sem servidor nem versão nova |
 | Testar a Prova híbrida em um celular (voz e tela acesa) | Titular | A testar |
 | Vídeo do treino com a tela apagada, para a declaração do serviço em primeiro plano | Titular | A gravar |
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
