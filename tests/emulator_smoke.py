@@ -125,6 +125,16 @@ def diag(pkg):
     print(f'--- diagnóstico {pkg} ---'); print('\n'.join(keep)); print('--- fim ---', flush=True)
 
 
+def emulador_caiu(erro):
+    """O adb parou de responder: guarda o que o computador sabe do emulador, para separar queda do emulador de falha do app."""
+    print('o emulador parou de responder:', erro, flush=True)
+    for nome, cmd in (('adb', ['adb', 'devices']), ('emulador', ['pgrep', '-af', 'qemu-system']), ('memória', ['free', '-m']), ('sistema', ['sudo', '-n', 'dmesg'])):
+        try:
+            print(f'--- {nome} ---\n' + '\n'.join(subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.splitlines()[-15:])[:3000], flush=True)
+        except Exception as e:
+            print(nome, e, flush=True)
+
+
 def alive(pkg):
     return adb('shell', 'pidof', pkg, check=False).strip() != ''
 
@@ -163,6 +173,7 @@ def accept_consent(pkg=PKG['saude']):
             if not boxes:
                 break
             for n in boxes:
+                print('marcando:', label(n).strip()[:60] or n.get('resource-id') or n.get('class'), n.get('bounds'), flush=True)
                 tap(n)
             if any(n.get('checkable') != 'true' for n in boxes):  # no Android 16 a leitura da tela não diz se a caixa foi marcada: um toque só
                 break
@@ -1105,7 +1116,12 @@ def upgrade_from_release(app):
         diag(pkg); bad(f'{app}: travou ou não estava aberto depois de atualizar da versão publicada'); return
     ok(f'{app}: atualizou da versão publicada sem perder a assinatura e abriu')
     if seeded:
-        accept_consent()  # a política mudou desde a versão publicada, então o app pede um novo aceite
+        # o app só pede um novo aceite quando a política mudou desde a versão publicada. Sem essa tela, accept_consent marcaria botões comuns do app, que o Android também lê como caixas
+        if wait_for(CONSENT, 15) is not None:
+            if not accept_consent():
+                bad(f'{app}: o novo aceite da política não foi concluído depois de atualizar'); return
+        else:
+            print('mesma política da versão publicada: sem novo aceite', flush=True)
         time.sleep(2)
         shot(f'{app}-0-atualizado-com-dados')
         fechar = wait_for('Entendi', 15)  # a partir da beta.80 o quadro de novidades abre depois de atualizar e cobre a página
@@ -1168,7 +1184,10 @@ def main():
     if not only:
         upgrade_from_release('hub')
     if only in ('', 'saude'):  # também no teste rápido: os dados de quem já usa têm de continuar depois da atualização
-        upgrade_from_release('saude')
+        try:
+            upgrade_from_release('saude')
+        except subprocess.TimeoutExpired as e:
+            emulador_caiu(e); raise
     for app in ([only] if only else APPS):
         try:
             smoke(app)
