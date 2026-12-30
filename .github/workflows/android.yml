@@ -196,7 +196,8 @@ jobs:
           cores: 4 # com os 2 do padrão, a tela inicial do Android 14 às vezes trava o teste inteiro
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # swiftshader_indirect foi descontinuado e derrubava o emulador do Android 14 (RenderThread segfault) com o app parado na tela inicial
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
           script: python3 tests/emulator_smoke.py
         env:
           SMOKE_ONLY: ${{ inputs.so_app }}
