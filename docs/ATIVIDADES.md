@@ -101,3 +101,10 @@ Pendente de teste em aparelho: voz com tela desligada, cinta Bluetooth real (And
 - Entre quilômetros não existe "último km": quem marcou só esse item ouve o ritmo médio. Sem leitura recente da cinta, os batimentos não são falados; se não sobrar nada, a voz diz a distância.
 - Avisos de treino, prova, água e hora de voltar não mudam.
 - Guardado em `state.voz117`, vai no backup. O dado não sai do aparelho.
+
+## Planos de pedal, treino sugerido e potência (ciclos 650 a 652)
+Tudo é calculado no aparelho. Nada é enviado, e nenhum serviço de fora é usado.
+
+- **Planos de pedal:** 30 km (8 semanas), 60 km (8 semanas) e 100 km (12 semanas), em `WO69.PLANS` com `sport:'ride'`. São 3 treinos por semana. O longo é por distância e os outros são por tempo, porque a velocidade na rua muda com subida e vento. Continua valendo um plano por vez, de corrida ou de pedal.
+- **Treino sugerido:** linha em Treinos › Treinar, que abre o treino do dia, só para quem corre, pedala ou caminha e não segue um plano. As regras olham as últimas 4 semanas, nesta ordem: já treinou hoje; recuperação de prova; 14 dias parado; três dias seguidos; ontem puxado; semana 50% acima do costume; pouco histórico; e só então um treino forte ou um longo, até 10% (e no máximo 1 km, ou 5 km no pedal) além do maior do mês. Se houver um percurso guardado de distância parecida, ele é lembrado. Contas em `SUG652.sugere(dia, esporte)`.
+- **Potência:** lida do arquivo FIT, TCX ou GPX, inclusive no histórico do Strava, só no pedal. Fica em `a.pw`: média, máxima, ponderada (média móvel de 30 s elevada à quarta), melhores de 5 s, 1, 5 e 20 min e os segundos em cada faixa de 10 W. O limiar é o informado (`pot650.ftp`) ou 95% do melhor trecho de 20 min em 90 dias, e mudar o limiar refaz as zonas. Atividade que já estava no app ganha a potência ao trazer o arquivo dela de novo, menos pelo histórico completo do Strava. Medidor de potência ao vivo, por Bluetooth, ainda não existe.

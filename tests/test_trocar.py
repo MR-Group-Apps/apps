@@ -30,7 +30,7 @@ try:
    goals37:{plans:[{from:seg,minutes:180,sessions:4}],rest:[]},hr69:{max:190,age:null,dev:null},body71:{prof:{h:178,sex:null,by:1980},goal:78000,list:[{id:'p1',at:D(4)+'T08:00',g:80500,src:'manual'}],scale:null},
    ev73:{auto:true,hrEasy:true},chal78:[{id:'c1',month:today().slice(0,7),kind:'dist',sport:'run',goal:50000}],aph81:[{id:'h1',act:'a1',d:D(5),data:'data:image/jpeg;base64,/9j/4AAQSkZJRg=='}],
    my82:[{id:'m1',nome:'Minha prova',data:shift(today(),40),dist:[10],meta:{km:10,t:3000}}],fav81:['prova-x'],prof84:{at:D(90),mods:[{sp:'run',obj:'prova',lvl:'ama',mv:30,mu:'km',mp:'w'}]},arq84:['ride'],wx87:{on:true,d:{}},eng89:{m:[],d:{}},
-   gd91:{av:'5'},rua93:{ap:true},dia94:{m1:{hora:'07:00'}},ag108:{a:'20',g:'45'},voz117:['tempo','medio'],desc151:90,pisc168:50,wo69:{custom:[],plan:null},av360:{pele:'p5',foto:{img:'x'}},tu470:{cod:'ABCDEFGHJKLMNPQRSTUV',s:{a:'sessao',r:'r',t:1}},
+   gd91:{av:'5'},rua93:{ap:true},dia94:{m1:{hora:'07:00'}},ag108:{a:'20',g:'45'},voz117:['tempo','medio'],desc151:90,pisc168:50,wo69:{custom:[],plan:null},pot650:{ftp:210},av360:{pele:'p5',foto:{img:'x'}},tu470:{cod:'ABCDEFGHJKLMNPQRSTUV',s:{a:'sessao',r:'r',t:1}},
    tr149:{k:'f1',d:today(),i:1,n:'pela metade',l:[['Supino',0,'10','50',true]]}};validate(S);save(S);
    localStorage.setItem('atlas.mr.aparencia','teste');localStorage.setItem('atlas.shav','0');localStorage.setItem('atlas.tmr84','x');localStorage.setItem('atlas.corridas81','x');
    return Object.keys(state).sort().join()}"""

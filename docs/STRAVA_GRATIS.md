@@ -6,7 +6,9 @@ Decisão (21/12/2026): por enquanto, tudo o que o Strava cobra fica gratuito no 
 |---|---|---|
 | Esforço relativo | "Esforço dos últimos 7 dias" (tempo × esforço percebido ou frequência cardíaca) | ✅ |
 | Condicionamento e cansaço | Progresso › condicionamento (42 dias) e cansaço (7 dias) | ✅ |
-| Planos de treino | planos de 5 km, 10 km e meia, com treinos por voz | ✅ corrida · ⏳ pedal |
+| Planos de treino | corrida, de 3 km à maratona; pedal, de 30, 60 e 100 km (ciclo 650), com treinos por voz | ✅ |
+| Treino sugerido do dia | regras simples no aparelho, sem IA, pelas atividades das últimas 4 semanas (ciclo 652) | ✅ |
+| Análise de potência | pelo arquivo do ciclocomputador: ponderada, melhores esforços e zonas (ciclo 651) | ✅ arquivo · ⏳ medidor ao vivo |
 | Melhores esforços (recordes) | recordes de 400 m a 42 km | ✅ |
 | Mapa de calor pessoal | mapa de calor por modalidade e período | ✅ |
 | Dados ao vivo | distância, tempo, ritmo atual e médio, subida | ✅ |

@@ -44,6 +44,8 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Instalação pela Play Store que falha em um celular de teste | A | Em investigação |
 | Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
 | Conferir as metas, o ritmo ajustado e as zonas de ritmo com corridas reais no celular | Titular | A testar |
+| Planos de pedal, treino sugerido do dia e análise de potência (ver `ATIVIDADES.md`) | A | Em PR, à espera do ok do titular |
+| Mapa de ruas sem internet | Titular | A decidir: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
 ### Bom saber
