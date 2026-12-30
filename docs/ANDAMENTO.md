@@ -27,6 +27,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Versão no nome do `.aab` e conferência no GitHub ([PR 21](https://github.com/MR-Group-Apps/apps/pull/21)).
 - Avatar ou silhueta no lugar do Zippi, e opção de não usar avatar ([PR 24](https://github.com/MR-Group-Apps/apps/pull/24)). Já no site; no Android, entra na próxima versão, depois da beta.91.
 - Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `PROVA_HIBRIDA.md`.
+- Etiqueta com a cidade e as coordenadas nas fotos ([PR 27](https://github.com/MR-Group-Apps/apps/pull/27)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `FOTO_COM_DADOS.md`.
 
 ### Em andamento e a fazer
 
