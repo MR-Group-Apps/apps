@@ -149,3 +149,10 @@ O identificador usa o ano, o mês, o nome e a cidade. Se um deles mudar, a prova
 - **Maratona Internacional de Torres:** o organizador confirma os dias 13 e 14/03/2027, mas ainda não publica as outras distâncias nem os valores.
 - **Fora por enquanto:** XI Rústica Autismo em Movimento (11/04/2027), porque o cartaz não diz a cidade.
 - **Sem valor porque ainda não há inscrição aberta (23/12/2026):** POA Night Run, POA Day Run, ECO Run, Desafio Energia Petrobras e Circuito das Estações – Inverno. Os sites oficiais ainda mostram a edição de 2026 ou "em breve"; vale olhar de novo mais perto das provas.
+
+## Conferência de 30/12/2026
+- **São Silvestre:** kits (Geral, Intermediário e Premium) e valores do site oficial. As largadas foram antecipadas por causa do calor; valem os horários da Gazeta Esportiva, que é da organização (29/12). O regulamento ainda diz que a prova fecha às 10h35; a notícia mais nova diz 10h25, e é ela que o app mostra.
+- **Provas novas de janeiro no RS:** Tramandaí (duas), Osório, Arambaré, São Lourenço do Sul e Chapada. A de São Lourenço foi lida na página do organizador; as outras, no Corridas de Rua RS, porque a página de inscrição não abriu na consulta.
+- **Night Run Go Training:** aparecia como esgotada por leitura automática. A página diz "Inscrições Abertas".
+- **Sem mudança:** calendário da Prefeitura de Porto Alegre, provas do Sesc/RS e as 13 etapas do Circuito Sesc.
+- **Sem confirmação no site oficial:** datas do sorteio da Maratona de Nova York de 2027. O site da NYRR não abriu na consulta.

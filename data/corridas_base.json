@@ -1,6 +1,6 @@
 {
  "sobre": "Base curada do calendário de corridas do saúde.ia. Só entram provas com data confirmada pelo organizador ou pela imprensa, com o site oficial quando conhecido. O coletor semanal (tools/corridas/coletar.py) junta esta base com as fontes públicas automáticas e confere os sites oficiais. Datas e valores podem mudar: o app sempre orienta a conferir no site da prova.",
- "revisado": "2026-12-21",
+ "revisado": "2026-12-30",
  "corridas": [
   {
    "nome": "Corrida Internacional de São Silvestre",
@@ -14,15 +14,10 @@
    "local": "Avenida Paulista",
    "site": "https://www.saosilvestre.com.br",
    "inscricao": {
-    "obs": "Inscrições pela Ticket Sports; alta procura, as vagas costumam esgotar."
+    "obs": "Largadas antecipadas por causa do calor: cadeirantes 5h50; elite feminina 6h; elite masculina 6h10; Premium e PCD 6h13; pelotão azul 6h15 e 6h25; verde 6h40 e 6h50; vermelho 7h10 e 7h25. A chegada fecha às 10h25. Kits só na Expo, na Bienal do Ibirapuera, até 30/12 às 18h: não há entrega no dia da prova. Leve documento com foto e o comprovante da inscrição."
    },
-   "preco": {
-    "de": 335.9,
-    "ate": 1039.9,
-    "moeda": "BRL",
-    "obs": "Kit geral R$ 335,90; 60+ pagam meia (R$ 167,95); kits premium até R$ 1.039,90."
-   },
-   "ref": "https://viva.com.br/esportes/sao-silvestre-abre-inscricoes-para-sua-101-edicao-60-paga-meia.html"
+   "ref": "https://www.saosilvestre.com.br/regulamento/",
+   "hora": "06:15"
   },
   {
    "nome": "Meia Maratona Internacional de São Paulo",
@@ -36,7 +31,8 @@
     5
    ],
    "local": "Shopping Metrô Itaquera",
-   "ref": "https://running.life/pt/event/meia-maratona-internacional-de-sao-paulo"
+   "ref": "https://running.life/pt/event/meia-maratona-internacional-de-sao-paulo",
+   "site": "https://ticketez.com.br/events/20-meia-maratona-internacional-de-sp"
   },
   {
    "nome": "Maratona Internacional do Paraná",
@@ -378,9 +374,11 @@
    ],
    "local": "Centro Esportivo Darvin João Geremia (Vale dos Vinhedos; passa por Garibaldi e Monte Belo do Sul)",
    "inscricao": {
-    "obs": "Inscrições até 31/12/2026 ou até completar 3.000 vagas; há revezamento na maratona e caminhada do suco de uva."
+    "obs": "Inscrições até 31/12/2026 ou até completar 3.000 vagas; há revezamento na maratona e caminhada do suco de uva. Kits só em 28/01, das 14h às 19h, e 29/01, das 9h às 20h, no Dall'Onder Grande Hotel."
    },
-   "ref": "https://gotrail.run/pt/event/maratona-do-vinho"
+   "ref": "https://www.maratonadovinho.com.br/regulamento",
+   "hora": "06:00",
+   "site": "https://www.maratonadovinho.com.br/regulamento"
   },
   {
    "nome": "Até Cair as Pernas",
@@ -417,7 +415,7 @@
    "hora": "07:15",
    "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
    "inscricao": {
-    "obs": "Em Atlântida Sul, Av. Beira Mar. O site do Sesc mostra 7h15 e 7h30: confirme a largada. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids."
+    "obs": "Em Atlântida Sul, Av. Beira Mar. O site do Sesc mostra 7h15 e 7h30: confirme a largada. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids. Kits em 09/01, das 15h às 18h, nas Farmácias Associadas, Rua Ildefonso Simões Lopes, 1145, em Osório."
    },
    "preco": {
     "de": 70,
@@ -990,7 +988,7 @@
    "hora": "07:00",
    "site": "https://corridasderuars.com.br/evento/2a-corrida-do-fogo-3/",
    "inscricao": {
-    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador."
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador. Retirada do número no local, no dia, das 5h50 às 6h50."
    },
    "ref": "https://corridasderuars.com.br/evento/2a-corrida-do-fogo-3/"
   },
@@ -1032,7 +1030,9 @@
    "uf": "RS",
    "cidade": "São Miguel das Missões",
    "dist": [
-    21.1
+    21.1,
+    6,
+    2
    ],
    "hora": "06:00",
    "site": "https://corridasderuars.com.br/evento/1a-meia-maratona-das-missoes/",
@@ -1520,7 +1520,8 @@
     "obs": "Também tem caminhada de 3 km. Data conforme calendários de provas: confirme na página do organizador."
    },
    "site": "https://gominhasinscricoes.com.br/evento/transpyre-cerveja-corrida-e-caminhada-5-edicao",
-   "ref": "https://gotrail.run/en/event/transpyre-cerveja-corrida-e-caminhada"
+   "ref": "https://gotrail.run/en/event/transpyre-cerveja-corrida-e-caminhada",
+   "hora": "18:00"
   },
   {
    "nome": "Casa Perini Vino Run",
@@ -1555,6 +1556,111 @@
    },
    "site": "https://www.ticketsports.com.br/e/88400",
    "ref": "https://running.life/pt/event/cassino-ultra-race"
+  },
+  {
+   "nome": "11ª Corrida Abertura de Temporada Tramandaí",
+   "data": "2027-01-03",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Tramandaí",
+   "dist": [
+    10,
+    5,
+    3
+   ],
+   "hora": "06:00",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS. Confirme na página de inscrição."
+   },
+   "site": "https://corridasderuars.com.br/evento/11-corrida-abertura-de-temporada-tramandai/",
+   "ref": "https://corridasderuars.com.br/evento/11-corrida-abertura-de-temporada-tramandai/"
+  },
+  {
+   "nome": "6º Borússia Trail",
+   "data": "2027-01-09",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Osório",
+   "dist": [
+    12,
+    5
+   ],
+   "hora": "07:00",
+   "tags": [
+    "trilha"
+   ],
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS. Confirme na página de inscrição."
+   },
+   "site": "https://corridasderuars.com.br/evento/6-borussia-trail/",
+   "ref": "https://corridasderuars.com.br/evento/6-borussia-trail/"
+  },
+  {
+   "nome": "Corrida 6 Anos BY JOY",
+   "data": "2027-01-09",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Tramandaí",
+   "dist": [
+    2
+   ],
+   "hora": "19:00",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS. Confirme na página de inscrição."
+   },
+   "site": "https://corridasderuars.com.br/evento/corrida-6-anos-by-joy/",
+   "ref": "https://corridasderuars.com.br/evento/corrida-6-anos-by-joy/"
+  },
+  {
+   "nome": "Circuito Costa Doce de Corridas – Etapa Arambaré",
+   "data": "2027-01-09",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Arambaré",
+   "dist": [
+    8,
+    4
+   ],
+   "hora": "19:00",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS. Confirme na página de inscrição."
+   },
+   "site": "https://www.nexteventosbrasil.com/evento/ccdc-etapaarambare",
+   "ref": "https://corridasderuars.com.br/evento/circuito-costa-doce-de-corridas-etapa-arambare/"
+  },
+  {
+   "nome": "6ª Rústica da Lagoa",
+   "data": "2027-01-10",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "São Lourenço do Sul",
+   "dist": [
+    8,
+    4
+   ],
+   "hora": "07:00",
+   "local": "Praia da Barrinha",
+   "inscricao": {
+    "obs": "Organização: União Lourenciana de Ciclistas. Também há caminhada de 4 km e kids gratuita. Até 500 participantes. Kits em 09/01 à tarde; no dia, das 5h às 6h, só para quem vem de outra cidade."
+   },
+   "site": "https://ulcmtb.com.br/proximo-evento/64/rustica-da-lagoa-2027",
+   "ref": "https://ulcmtb.com.br/proximo-evento/64/rustica-da-lagoa-2027"
+  },
+  {
+   "nome": "6ª Rústica ChapadaFest",
+   "data": "2027-01-12",
+   "pais": "BR",
+   "uf": "RS",
+   "cidade": "Chapada",
+   "dist": [
+    5
+   ],
+   "hora": "20:30",
+   "inscricao": {
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS. Confirme na página de inscrição."
+   },
+   "site": "https://corridasderuars.com.br/evento/6a-rustica-chapadafest/",
+   "ref": "https://corridasderuars.com.br/evento/6a-rustica-chapadafest/"
   }
  ]
 }
