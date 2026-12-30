@@ -10063,7 +10063,81 @@ def contra_voce(b):
     c.close()
 
 
-BLOCOS = [album_de_provas, iphone_icone, abas, galaxy, foco, impressao, escuro, gps_pausa, gps_pausa_automatica, gps_recupera, gps_avisos, abas_gravando, visual, corte, volta, locais, calendario, situacao_inscricao, valores_inscricao, distancia, localizacao, abertura, relogio, forca, volei, tempo, subidas, agua, recupera_prova, atualizacao, instalar, esportes, maratona, percurso, arquivar, aparencia, partes, backup, telas, publico, casa, copia, corrida_longa, hora_volta, treino_link, semana_link, primeiros_minutos, print_tela, um_toque, revisao, passos, na_rua, esteira, voz_escolha, leitor_tela, largada, relatar, conjunto, fim_atividade, compartilhar, promessas, copia_grande, so_esta_vez, comparar, achar, widget, inicio_enxuto, enxuto, provas_enxuta, letra_grande, tela_atividade, editar_progresso, tela_estreita, registrar_mao, conta_ao_vivo, cronometro_visivel, peso_treino, leitura, gravacao_leve, dados_backup, app_vazio, muitos_anos, sem_corrida, assessoria, deitado, janelas_estreitas, treinos_do_esporte, desafios_do_tamanho, ficha_do_zero, treino_conta, seguir_percurso, tenis, prova_muda, guia_a_vista, palavras_inteiras, virada, ideias_concorrentes, hora_errada, outros_esportes, plano_4_perguntas, fim_do_plano, celular_novo, natacao_no_tempo, cargas, meta_de_peso, registrar, subida_acumulada, series_feitas, escolher_exercicio, descanso_da_pessoa, seus_jogos, ficha_estreita, lembrete_util, compartilha_esporte, corrige_treino, medalha_e_campos, treinao_link, etapas_com_sinal, repetir_recente, meus_percursos, colagem, como_foi_a_prova, volta_da_pausa, recorde_de_carga, volta_na_ficha, suas_marcas, som_abertura, tour, ficha_salva, toque_duplo, ficha_link, aviso_ao_atualizar, abre_do_inicio, logo_mr, icones_registros, outro_esporte, sobre_a_prova, treino_na_hora, exercicio_por_tempo, em_andamento, cronometro_esquecido, recorde_sem_carro, erro_de_digitacao, conferir_carga, vira_o_dia, ficha_compacta, evolucao_exercicio, conta_piscinas, ja_treinou, aviso_no_campo, desfazer_exclusao, copia_antiga, campos_no_escuro, folhas_no_tema, barras_no_impacto, seus_dias, imagens_com_a_marca, contra_o_tempo, medalhas_por_familia, progresso_legivel, meta_de_hoje, juntar_atividades, marcar_volta, volta_pelas_telas, festa_sai_no_toque, historico_do_percurso, meta_com_tempo, percurso_se_desenha, gravacao_tudo_cabe, claro_na_marca, gravacao_esquecida, aparencia_padrao_primeiro, primeiro_uso_na_marca, deitado_e_tablet, voz_a_cada, letra_grande_no_topo, pausa_esquecida, por_do_sol, percurso_plano, pedal_nas_esquinas, pausa_em_outro_lugar, celular_desligou, menu_nas_outras_cores, cores_do_mapa, subida_no_plano, telas_vazias, cronometro_com_anel, anel_das_etapas, resumo_sem_trajeto, ultimo_trecho, qualidade_do_gps, pagina_do_link, parciais, ritmo_do_tiro, sinal_ruim, pausa_sozinha, letra_grande_inteira, cartao_da_prova, foto_deitada, aceite_na_marca, voz_no_alvo, alterna_caminhada, zona_na_hora, relogio_e_pausa, sem_sinal, grade_ferramentas, anel_descanso, series_em_linha, previsao_do_melhor, previsao_igual, carro_nao_treina, gpx_com_pausa, calculadora_ritmo, anilhas, etapas_na_volta, chegada_na_volta, desafios_anel, peso_claro, forca_na_volta, ritmo_no_plano, medalhas_meses, registrar_ritmo, desenho_do_treino, provas_curtas, equipamento_claro, desenho_em_todo_lugar, inicio_baixo, plano_inteiro, montar_semana, estrategia_ajuste, resultado_e_peso, primeira_semana, campo_acima_do_teclado, ritmo_pontos, ano_botao, largada_no_alto, textos_legiveis, tempo_horas, botoes_visiveis, treino_ao_vivo, forca_enxuta, forca_guiada_marcas, onde_treinar_visual, zippi_trajeto, meses_na_lista, media_nas_parciais, filtros_das_provas, cabecalho_da_prova, perfil_com_resumo, avatar_proprio, inclusao, novidades, avatar_imagem_prova, modelos_sem_fundo, datas, volta_ao_app, menu_por_assunto, registro_em_um_toque, semana_em_barras, provas_abertas_a_vista, meus_dados_claro, convite_direto, sem_palavra_partida, previa_dos_treinos, detalhe_mais_claro, medalhas_em_grupos, gravar_esportes_primeiro, esteira_mostra_a_etapa, boneco3d, voz_para, visual_leve, instagram, avatar_inclusivo, avatar_foto, frase_do_dia, volei_provas, camiseta_prova, contra_voce]
+def prova_hibrida(b):
+    """Corrida e estações: 16 etapas com tempo próprio, sem perder nada ao fechar o app, e sem marca de prova na tela."""
+    c = b.new_context(viewport={'width': 320, 'height': 640})
+    c.add_init_script("window.__fala=[];window.AtlasNative=Object.assign(window.AtlasNative||{},{speak:t=>__fala.push(t),speakFirst:t=>__fala.push(t),vibrate:()=>{},keepScreenOn:v=>{window.__tela=v}});if(!window.__n){window.__n=Date.now;window.__d=+(sessionStorage.__d||0);Date.now=()=>__n()+window.__d}window.__passa=s=>{__d+=s*1000;sessionStorage.__d=__d}")
+    p = begin(goto(c, SAUDE))
+    n = "(state.act64?.acts||[]).length"
+    ok = '#pl540 [data-h540=ok]'
+    until(p, "document.getElementById('hb540')")
+    p.evaluate("()=>{NAV90.go('treinos');document.querySelector('[data-s101=\"treinos.forca\"]').click()}")
+    p.click('#hb540 button')
+    p.select_option('#v540', '0')
+    p.select_option('#c540', '2')
+    t = p.inner_text('#a64body')
+    check('1.000 m' in t and '152 kg com o trenó' in t and '100 repetições' in t and 'alvo a 3 m' in t and p.locator('.es540 li').count() == 8, 'prova híbrida: 8 estações com medidas e cargas')
+    p.select_option('#v540', '2')
+    t = p.inner_text('#a64body')
+    check('250 m' in t and '12,5 m' in t and '25 repetições' in t, 'prova híbrida: um quarto divide todas as medidas')
+    check(not re.search('hyrox|skierg', p.content().split('<script')[0] + t, re.I) and not p.evaluate(AUDIT) and p.evaluate("(()=>{const d=document.getElementById('a64dlg');return d.scrollWidth<=d.clientWidth})()"), 'prova híbrida: sem marca, acessível e cabe em 320 px')
+    p.click('[data-h540=vai]')
+    check(p.evaluate("__tela===true&&/Primeira corrida. 250 metros/.test(__fala.at(-1))"), 'prova híbrida: começa com voz e tela acesa')
+    cabe = "(()=>{const d=document.getElementById('pl540');return d.scrollWidth<=innerWidth&&d.scrollHeight<=innerHeight+1&&[...d.querySelectorAll('button')].every(b=>b.offsetHeight>=44)})()"
+    check(p.evaluate(cabe) and not p.evaluate(AUDIT), 'prova híbrida: a corrida cabe em 320x640')
+    p.evaluate('__passa(90)')
+    p.click(ok)
+    p.evaluate("()=>document.querySelector('#pl540 [data-h540=ok]').click()")
+    check(p.evaluate('HIB540.state().m.length') == 1 and 'Esqui' in p.inner_text('#plh540'), 'prova híbrida: toque duplo não pula etapa')
+    p.click('#pl540 [data-h540=desfaz]')
+    check(p.evaluate('HIB540.state().m.length') == 0 and p.inner_text('#te540').startswith('1:3'), 'prova híbrida: voltar etapa mantém o tempo contando')
+    p.click(ok)
+    p.evaluate('__passa(60)')
+    p.click('#pl540 [data-h540=para]')
+    antes = p.evaluate('(HIB540.state().pa-HIB540.state().t0-HIB540.state().off)')
+    p.evaluate('__passa(600)')
+    p.evaluate('atlasShell.flush&&atlasShell.flush()')
+    p.wait_for_timeout(400)
+    p.reload()
+    until(p, "document.getElementById('pl540')?.open")
+    check('Prova pausada' in p.inner_text('#pl540') and p.evaluate('HIB540.state().m.length') == 1, 'prova híbrida: app fechado no meio volta de onde parou')
+    p.click('#pl540 [data-h540=segue]')
+    check(abs(p.evaluate('Date.now()-HIB540.state().t0-HIB540.state().off') - antes) < 3000, 'prova híbrida: a pausa não entra no tempo')
+    for i in range(1, 16):
+        assert p.evaluate(cabe), i
+        p.evaluate('__passa(%d)' % (30 + i))
+        p.click(ok)
+    check('Prova concluída' in p.inner_text('#pl540') and p.evaluate('__tela===false') and not p.evaluate(AUDIT), 'prova híbrida: todas as etapas cabem na tela e a última conclui')
+    p.click('#pl540 [data-h540=salva]')
+    a = p.evaluate('state.act64.acts[0]')
+    check(p.evaluate(n) == 1 and a['sport'] == 'workout' and a['name'] == 'Prova híbrida: um quarto' and len(a['hib']['t']) == 16 and sum(a['hib']['t']) == a['moving'] and a['elapsed'] - a['moving'] >= 598, f"prova híbrida: salva uma vez, e as parciais somam o total ({a['moving']} s)")
+    check(p.locator('.hi540 li').count() == 16 and not p.evaluate(AUDIT) and p.evaluate("!HIB540.state()&&!localStorage.getItem('atlas.hib540')&&!document.getElementById('pl540').open"), 'prova híbrida: o detalhe mostra as 16 parciais')
+    check(p.evaluate("(()=>{const s=JSON.parse(JSON.stringify(state));try{validate(s)}catch(e){return e.message}s.act64.acts[0].hib.t=['<b>'];try{validate(s);return 'aceitou'}catch{return true}})()") is True, 'prova híbrida: cópia de segurança válida, e estragada é recusada')
+    # a segunda compara com a melhor; encerrada antes do fim não vira a melhor
+    p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());HIB540.abre()}")
+    check('Seu melhor tempo' in p.inner_text('#rs540'), 'prova híbrida: mostra o melhor tempo do mesmo tamanho e carga')
+    p.click('[data-h540=vai]')
+    p.evaluate('__passa(100)')
+    p.click('#pl540 [data-h540=para]')
+    p.click('#pl540 [data-h540=salva]')
+    check(p.evaluate(n) == 2 and '(incompleta)' in p.inner_text('.hi540') and p.evaluate('HIB540.melhor(2,2).id') == a['id'], 'prova híbrida: encerrada antes do fim é salva sem virar recorde')
+    p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());HIB540.abre()}")
+    p.click('[data-h540=vai]')
+    p.click('#pl540 [data-h540=para]')
+    p.click('#pl540 [data-h540=descarta]')
+    check(p.evaluate(n) == 2 and p.evaluate('!HIB540.state()'), 'prova híbrida: menos de um minuto encerra sem salvar')
+    for ruim in ('"{"', '\'{"v":9}\'', '\'{"v":0,"c":0,"t0":1,"off":0,"pa":0,"m":[]}\''):
+        p.evaluate("()=>localStorage.setItem('atlas.hib540',%s)" % ruim)
+        p.evaluate('atlasShell.flush&&atlasShell.flush()')
+        p.wait_for_timeout(400)
+        p.reload()
+        until(p, "window.HIB540&&document.getElementById('hb540')")
+        check(p.evaluate("!HIB540.state()&&!localStorage.getItem('atlas.hib540')"), 'prova híbrida: guardado antigo ou estragado é ignorado')
+    check(p.evaluate("(()=>{HIB540.abre();A64.state=()=>({});document.querySelector('[data-h540=vai]').click();return !HIB540.state()})()"), 'prova híbrida: não começa por cima de uma gravação')
+    c.close()
+
+
+BLOCOS = [prova_hibrida, album_de_provas, iphone_icone, abas, galaxy, foco, impressao, escuro, gps_pausa, gps_pausa_automatica, gps_recupera, gps_avisos, abas_gravando, visual, corte, volta, locais, calendario, situacao_inscricao, valores_inscricao, distancia, localizacao, abertura, relogio, forca, volei, tempo, subidas, agua, recupera_prova, atualizacao, instalar, esportes, maratona, percurso, arquivar, aparencia, partes, backup, telas, publico, casa, copia, corrida_longa, hora_volta, treino_link, semana_link, primeiros_minutos, print_tela, um_toque, revisao, passos, na_rua, esteira, voz_escolha, leitor_tela, largada, relatar, conjunto, fim_atividade, compartilhar, promessas, copia_grande, so_esta_vez, comparar, achar, widget, inicio_enxuto, enxuto, provas_enxuta, letra_grande, tela_atividade, editar_progresso, tela_estreita, registrar_mao, conta_ao_vivo, cronometro_visivel, peso_treino, leitura, gravacao_leve, dados_backup, app_vazio, muitos_anos, sem_corrida, assessoria, deitado, janelas_estreitas, treinos_do_esporte, desafios_do_tamanho, ficha_do_zero, treino_conta, seguir_percurso, tenis, prova_muda, guia_a_vista, palavras_inteiras, virada, ideias_concorrentes, hora_errada, outros_esportes, plano_4_perguntas, fim_do_plano, celular_novo, natacao_no_tempo, cargas, meta_de_peso, registrar, subida_acumulada, series_feitas, escolher_exercicio, descanso_da_pessoa, seus_jogos, ficha_estreita, lembrete_util, compartilha_esporte, corrige_treino, medalha_e_campos, treinao_link, etapas_com_sinal, repetir_recente, meus_percursos, colagem, como_foi_a_prova, volta_da_pausa, recorde_de_carga, volta_na_ficha, suas_marcas, som_abertura, tour, ficha_salva, toque_duplo, ficha_link, aviso_ao_atualizar, abre_do_inicio, logo_mr, icones_registros, outro_esporte, sobre_a_prova, treino_na_hora, exercicio_por_tempo, em_andamento, cronometro_esquecido, recorde_sem_carro, erro_de_digitacao, conferir_carga, vira_o_dia, ficha_compacta, evolucao_exercicio, conta_piscinas, ja_treinou, aviso_no_campo, desfazer_exclusao, copia_antiga, campos_no_escuro, folhas_no_tema, barras_no_impacto, seus_dias, imagens_com_a_marca, contra_o_tempo, medalhas_por_familia, progresso_legivel, meta_de_hoje, juntar_atividades, marcar_volta, volta_pelas_telas, festa_sai_no_toque, historico_do_percurso, meta_com_tempo, percurso_se_desenha, gravacao_tudo_cabe, claro_na_marca, gravacao_esquecida, aparencia_padrao_primeiro, primeiro_uso_na_marca, deitado_e_tablet, voz_a_cada, letra_grande_no_topo, pausa_esquecida, por_do_sol, percurso_plano, pedal_nas_esquinas, pausa_em_outro_lugar, celular_desligou, menu_nas_outras_cores, cores_do_mapa, subida_no_plano, telas_vazias, cronometro_com_anel, anel_das_etapas, resumo_sem_trajeto, ultimo_trecho, qualidade_do_gps, pagina_do_link, parciais, ritmo_do_tiro, sinal_ruim, pausa_sozinha, letra_grande_inteira, cartao_da_prova, foto_deitada, aceite_na_marca, voz_no_alvo, alterna_caminhada, zona_na_hora, relogio_e_pausa, sem_sinal, grade_ferramentas, anel_descanso, series_em_linha, previsao_do_melhor, previsao_igual, carro_nao_treina, gpx_com_pausa, calculadora_ritmo, anilhas, etapas_na_volta, chegada_na_volta, desafios_anel, peso_claro, forca_na_volta, ritmo_no_plano, medalhas_meses, registrar_ritmo, desenho_do_treino, provas_curtas, equipamento_claro, desenho_em_todo_lugar, inicio_baixo, plano_inteiro, montar_semana, estrategia_ajuste, resultado_e_peso, primeira_semana, campo_acima_do_teclado, ritmo_pontos, ano_botao, largada_no_alto, textos_legiveis, tempo_horas, botoes_visiveis, treino_ao_vivo, forca_enxuta, forca_guiada_marcas, onde_treinar_visual, zippi_trajeto, meses_na_lista, media_nas_parciais, filtros_das_provas, cabecalho_da_prova, perfil_com_resumo, avatar_proprio, inclusao, novidades, avatar_imagem_prova, modelos_sem_fundo, datas, volta_ao_app, menu_por_assunto, registro_em_um_toque, semana_em_barras, provas_abertas_a_vista, meus_dados_claro, convite_direto, sem_palavra_partida, previa_dos_treinos, detalhe_mais_claro, medalhas_em_grupos, gravar_esportes_primeiro, esteira_mostra_a_etapa, boneco3d, voz_para, visual_leve, instagram, avatar_inclusivo, avatar_foto, frase_do_dia, volei_provas, camiseta_prova, contra_voce]
 with sync_playwright() as pw:
     navegador = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     for bloco in BLOCOS[PARTE - 1::PARTES]:

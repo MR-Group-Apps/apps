@@ -7247,7 +7247,7 @@ const st=document.createElement('style'),A='html body.mr88 :is(#ig410,#ig410c)';
 // Em um app ainda sem registros, a cópia entra como está, sem juntar nem cortar: é o caminho de quem muda de celular ou para o app novo.
 (function(){const CH='aj411',S=()=>window.atlasShell||{},QUIETO='atlas.pronto411';
 // Não vão: a base (já está na cópia), o que se baixa de novo, o que está em andamento e o que o Android precisa perguntar outra vez.
-const FORA=new Set([KEY,'atlas.corridas81','atlas.tmr84','atlas.f225','atlas.rec64','atlas.upd98','atlas.aviso171',QUIETO]);
+const FORA=new Set([KEY,'atlas.corridas81','atlas.tmr84','atlas.f225','atlas.hib540','atlas.rec64','atlas.upd98','atlas.aviso171',QUIETO]);
 const limpa=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,v])=>typeof v==='string'&&v.length<2e6&&k.length<80&&!FORA.has(k)));
 function leva(){if(window.A64?.state?.()||localStorage.getItem('atlas.rec64'))throw Error('Conclua a gravação em andamento antes de guardar a cópia.');const s=structuredClone(state);delete s[CH];
  // a sessão da Turma é deste aparelho; no outro, o código da conta abre uma nova
@@ -7395,4 +7395,84 @@ async function amplia(r){const c=r.camiseta,u=await baixa(c.img);let d=$('cm530d
 host.addEventListener('toggle',e=>{if(e.target.open&&e.target.matches?.('.rci81')){const x=e.target.querySelector('[data-cm530]');if(x)mostra(x)}},true);
 host.addEventListener('click',e=>{const x=e.target.closest('[data-cm530] button')?.parentElement,r=x&&prova(x.dataset.cm530);if(r)amplia(r).catch(()=>{})});
 const M='html body.mr88',st=document.createElement('style');st.textContent=`.cm530:not([hidden]){display:flex;align-items:center;gap:12px;margin:8px 0}.cm530 small{display:block;font-size:13px;color:var(--mr-soft)}${M} main .cm530 button{flex:none;width:72px;height:72px;min-height:0;margin:0;padding:0;border:1px solid var(--mr-line)!important;border-radius:12px;overflow:hidden;background:#fff!important}.cm530 img{display:block;width:100%;height:100%;object-fit:cover}#cm530d>img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;margin:12px 0;border-radius:14px;background:#fff}#cm530d p{margin:8px 0 0;overflow-wrap:anywhere}`;document.head.append(st)})();
+// Ciclo 540 — prova híbrida: corrida alternada com 8 estações, no formato das provas de corrida com exercícios funcionais. O nome é nosso: não usar marca de prova aqui.
+// O tempo sai sempre do relógio e o ponto em que a pessoa está fica guardado: sair do app não para a prova, e um app fechado no meio não perde as parciais.
+(function(){const X=window.A64,$=id=>document.getElementById(id);if(!X)return;
+const K='atlas.hib540',PREF='atlas.hibp540',NOME='Prova híbrida',LIM=432e5;
+// [nome, medida inteira, unidade, como fazer, evite, cargas por categoria]
+const EST=[
+ ['Esqui ergométrico',1000,'m','Puxe com o corpo todo, dobrando o quadril.','Puxar só com os braços.'],
+ ['Empurrar o trenó',50,'m','Braços firmes, corpo inclinado e passos curtos.','Arredondar as costas.',['102 kg com o trenó','152 kg com o trenó','152 kg com o trenó','202 kg com o trenó']],
+ ['Puxar o trenó',50,'m','Puxe a corda com o peso do corpo para trás.','Puxar com as costas curvadas.',['78 kg com o trenó','103 kg com o trenó','103 kg com o trenó','153 kg com o trenó']],
+ ['Burpee com salto à frente',80,'m','Peito no chão, levante e salte com os dois pés.','Cair com os joelhos travados.'],
+ ['Remo ergométrico',1000,'m','Empurre com as pernas e depois puxe com os braços.','Puxar antes de empurrar com as pernas.'],
+ ['Caminhada com pesos',200,'m','Um peso em cada mão, ombros para trás e passos curtos.','Deixar os pesos balançarem.',['2 pesos de 16 kg','2 pesos de 24 kg','2 pesos de 24 kg','2 pesos de 32 kg']],
+ ['Avanço com saco de areia',100,'m','Saco nos ombros. O joelho de trás chega perto do chão.','Deixar o joelho da frente cair para dentro.',['10 kg','20 kg','20 kg','30 kg']],
+ ['Arremesso de bola na parede',100,'x','Agache, suba e arremesse no alvo com o embalo das pernas.','Arremessar só com os braços.',['bola de 4 kg, alvo a 2,70 m','bola de 6 kg, alvo a 2,70 m','bola de 6 kg, alvo a 3 m','bola de 9 kg, alvo a 3 m']]];
+const CAT=['Feminina','Feminina avançada','Masculina','Masculina avançada'],TAM=[['Inteira',1],['Metade',2],['Um quarto',4]];
+const num=n=>n.toLocaleString('pt-BR'),med=(v,u,d)=>u==='x'?`${num(v/d)} repetições`:`${num(v/d)} m`;
+// as 16 etapas: corrida, estação, corrida, estação...
+const etapas=(v,c)=>{const d=TAM[v][1];return EST.flatMap(([n,q,u,como,no,kg],i)=>[{r:1,n:'Corrida',q:med(1000,'m',d),i},{n,q:med(q,u,d),kg:kg?.[c]||'',como,no,i}])};
+const T=s=>X.durStr(Math.round(s)),soma=(t,r)=>t.reduce((a,x,i)=>a+(i%2===(r?0:1)?x:0),0);
+const OK=h=>!!h&&typeof h==='object'&&Number.isInteger(h.v)&&!!TAM[h.v]&&Number.isInteger(h.c)&&!!CAT[h.c]&&Array.isArray(h.t)&&h.t.length>=1&&h.t.length<=17&&h.t.every(x=>Number.isInteger(x)&&x>=0&&x<=43200)&&(h.x===undefined||h.x===1);
+{const v=validate;validate=function(s){for(const a of s?.act64?.acts||[])if(a?.hib!==undefined&&(!OK(a.hib)||a.hib.t.length>16))throw Error('Prova híbrida inválida.');return v(s)}}
+// só entra na comparação quem fez as 16 etapas
+const melhor=(v,c,fora)=>(state.act64?.acts||[]).filter(a=>a.hib&&a.id!==fora&&a.hib.v===v&&a.hib.c===c&&a.hib.t.length===16&&!a.hib.x).reduce((m,a)=>!m||a.moving<m.moving?a:m,null);
+let pref={v:2,c:0};try{const p=JSON.parse(localStorage.getItem(PREF)||'null');if(p&&TAM[p.v]&&CAT[p.c])pref={v:+p.v,c:+p.c}}catch{}
+// ---------- antes de começar ----------
+const lista=()=>etapas(pref.v,pref.c).filter(e=>!e.r).map(e=>`<li><b>${e.n}</b><span>${e.q}${e.kg?`, ${e.kg}`:''}</span></li>`).join('');
+const resumo=()=>{const m=melhor(pref.v,pref.c);return `${m?`<p class="mh540">Seu melhor tempo: <b>${T(m.moving)}</b></p>`:''}<p>São 8 corridas de <b>${med(1000,'m',TAM[pref.v][1])}</b>. Depois de cada uma, uma estação:</p><ol class="es540">${lista()}</ol>`};
+function abre(){if(R)return volta();const op=(L,s)=>L.map((n,i)=>`<option value="${i}"${i===s?' selected':''}>${n}</option>`).join('');X.resetNav();
+ X.show(NOME,`<p>Corrida e exercícios alternados, com o tempo de cada parte. Para quem quer treinar para provas desse formato, na academia ou na quadra.</p><label for="v540">Tamanho</label><select id="v540">${op(TAM.map(x=>x[0]),pref.v)}</select><label for="c540">Cargas</label><select id="c540">${op(CAT,pref.c)}</select><button type="button" class="primary vai540" data-h540="vai">Começar</button><div id="rs540">${resumo()}</div><p class="muted">As cargas são as usadas em prova. Se for a sua primeira vez, use menos peso e o tamanho Um quarto.</p><p class="muted note69">O treino é geral e não substitui um profissional. ${window.WO69?.AVISO||''}</p>`)}
+document.addEventListener('change',e=>{if(!['v540','c540'].includes(e.target.id))return;pref={v:+$('v540').value,c:+$('c540').value};try{localStorage.setItem(PREF,JSON.stringify(pref))}catch{}$('rs540').innerHTML=resumo()});
+// ---------- em andamento: m = segundos de treino ao fim de cada etapa ----------
+let R=null,tk=null,wl=null;
+const guarda=()=>{try{R?localStorage.setItem(K,JSON.stringify(R)):localStorage.removeItem(K)}catch{}};
+const ativo=()=>Math.max(0,((R.pa||Date.now())-R.t0-R.off)/1000),fim=()=>R.m.length>=16;
+function acesa(v){try{window.AtlasNative?.keepScreenOn?.(!!v)}catch{}try{if(v)navigator.wakeLock?.request('screen').then(l=>{if(R&&!R.pa&&!wl)wl=l;else l.release()}).catch(()=>{});else{wl?.release().catch(()=>{});wl=null}}catch{}}
+function dlg(){let d=$('pl540');if(!d){d=document.createElement('dialog');d.id='pl540';d.setAttribute('aria-labelledby','plh540');document.body.append(d);d.addEventListener('cancel',e=>{e.preventDefault();if(R)R.ask&&!fim()?segue():para()});
+ // fechada por fora, a prova continua contando e o cartão de Treinos traz de volta
+ d.addEventListener('close',()=>{clearInterval(tk);tk=null;acesa(false);cartao()})}return d}
+function volta(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());X.resetNav();const d=dlg();pinta();if(!d.open)d.showModal();acesa(!R.pa);clearInterval(tk);tk=setInterval(relogio,250)}
+function comeca(){if(X.state()||window.TMR157?.T||window.F97?.state())return X.msg('Termine a atividade em andamento antes de começar.');R={v:pref.v,c:pref.c,t0:Date.now(),off:0,pa:0,m:[],ask:false};guarda();volta();fala()}
+function fala(){const e=etapas(R.v,R.c)[R.m.length];if(e)X.say(e.r?`${R.m.length?`Corrida ${e.i+1} de 8`:'Valendo! Primeira corrida'}. ${e.q.replace(/ m$/,' metros')}.`:`${e.n}. ${e.q.replace(/ m$/,' metros')}. ${e.como}`,1)}
+let toque=0;
+function proxima(){if(R.pa||fim()||Date.now()-toque<1200)return;toque=Date.now();R.m.push(ativo());X.buzz([250]);if(fim()){R.pa=Date.now();R.ask=true;guarda();acesa(false);X.say(`Prova concluída. Muito bem!`,1);return pinta()}guarda();pinta();fala()}
+// tocou sem querer: a etapa anterior volta a contar, sem perder tempo
+function desfaz(){if(!R.m.length)return;const acabou=fim();R.m.pop();toque=0;if(acabou)return segue();guarda();pinta()}
+function para(){if(!R.pa)R.pa=Date.now();R.ask=true;X.cala();acesa(false);guarda();pinta()}
+function segue(){if(R.pa){R.off+=Date.now()-R.pa;R.pa=0}R.ask=false;acesa(true);guarda();pinta()}
+function sai(){R=null;guarda();X.cala();const d=$('pl540');if(d?.open)d.close();cartao()}
+const parciais=()=>{const t=R.m.map((x,i)=>Math.round(x)-Math.round(R.m[i-1]||0)),r=Math.round(ativo())-Math.round(R.m.at(-1)||0);return {t:fim()||r<1?t:[...t,r],x:!fim()&&r>=1}};
+const iso=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)};
+function salva(){const {t,x}=parciais(),s=t.reduce((a,b)=>a+b,0),h={v:R.v,c:R.c,t};if(x)h.x=1;
+ const a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),sport:'workout',name:`${NOME}: ${TAM[R.v][0].toLowerCase()}`,start:iso(R.t0),src:'manual',gear:'',rpe:0,notes:'',dist:0,moving:s,elapsed:Math.max(s,Math.round((R.pa-R.t0)/1000)),gain:0,splits:[],best:{},hib:h};
+ try{X.saveAct(a)}catch(e){const p=$('er540');if(p)p.textContent=e.message;return}sai();X.resetNav();X.detail(a.id)}
+function relogio(){const a=$('tt540');if(!a||!R)return;const s=ativo();for(const [e,v] of [[a,T(Math.floor(s))],[$('te540'),T(Math.floor(s-(R.m.at(-1)||0)))]])if(e.textContent!==v)e.textContent=v}
+function pinta(){const d=dlg(),L=etapas(R.v,R.c),n=R.m.length,e=L[n],p=L[n+1],curto=ativo()<60;d.className=R.ask?'':e.r?'run':'est';
+ if(R.ask){d.innerHTML=`<div class="pa540"><h2 id="plh540">${fim()?'Prova concluída':'Prova pausada'}</h2><b class="tg540">${T(ativo())}</b><p>${fim()?`Corrida: ${T(soma(parciais().t,1))}. Estações: ${T(soma(parciais().t,0))}.`:`Você está na etapa ${n+1} de 16: ${e.n}.`}</p><p id="er540" role="alert"></p>${fim()?'<button type="button" class="primary" data-h540="salva">Salvar</button><button type="button" data-h540="desfaz">Ainda não acabei</button>':`<button type="button" class="primary" data-h540="segue">Continuar</button>${curto?'':'<button type="button" data-h540="salva">Encerrar e salvar</button>'}`}<button type="button" data-h540="descarta">${fim()||!curto?'Descartar':'Encerrar sem salvar'}</button></div>`}
+ else d.innerHTML=`<div class="tp540"><span>${NOME}</span><button type="button" data-h540="para" aria-label="Pausar ou encerrar">Pausar</button></div><div class="sg540" aria-hidden="true">${L.map((y,i)=>`<i class="${y.r?'c':''}${i<n?' ft':i===n?' ag':''}"></i>`).join('')}</div><p class="ph540">${e.r?`Corrida ${e.i+1} de 8`:`Estação ${e.i+1} de 8`}</p><h2 id="plh540">${e.r?e.q:e.n}</h2>${e.r?'':`<p class="qt540">${e.q}${e.kg?`<br>${e.kg}`:''}</p><p class="cu540">${e.como} <b>Evite:</b> ${e.no[0].toLowerCase()+e.no.slice(1)}</p>`}<div class="tm540"><div><small>Nesta etapa</small><b id="te540" role="timer" aria-live="off"></b></div><div><small>Total</small><b id="tt540"></b></div></div><p class="dp540">${p?`Depois: ${p.r?`corrida de ${p.q}`:`${p.n.toLowerCase()}, ${p.q}`}`:'Última etapa'}</p><button type="button" class="primary ok540" data-h540="ok">${n===15?'Terminei a prova':e.r?'Terminei a corrida':'Terminei a estação'}</button><button type="button" data-h540="desfaz"${n?'':' disabled'}>Voltar uma etapa</button>`;
+ relogio();if(d.open)d.querySelector('.primary')?.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-h540]');if(!b)return;const k=b.dataset.h540;if(k==='abre')return abre();if(k==='vai')return comeca();if(!R)return;
+ if(k==='descarta'){if(ativo()>=60&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Toque de novo para descartar';return}return sai()}
+ ({ok:proxima,desfaz,para,segue,salva})[k]?.()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.pa&&$('pl540')?.open){wl=null;acesa(true);relogio()}});
+// ---------- atividade salva ----------
+X.hooks.detail.push(a=>{const b=$('a64xtra'),h=a.hib;if(!b||!OK(h))return;const L=etapas(h.v,h.c),todo=h.t.length===16&&!h.x,m=todo&&melhor(h.v,h.c,a.id),df=m?m.moving-a.moving:0,s=document.createElement('section');s.className='hi540';
+ s.innerHTML=`<h3>Parciais da prova</h3><p>${TAM[h.v][0]}, cargas: ${CAT[h.c].toLowerCase()}. ${todo?`Corrida: <b>${T(soma(h.t,1))}</b>. Estações: <b>${T(soma(h.t,0))}</b>.`:`Encerrada na etapa ${h.t.length} de 16.`}</p>${m?`<p>${df>0?`${T(df)} mais rápida que a sua melhor até aqui.`:df<0?`A sua melhor é de ${T(m.moving)}.`:'Igual à sua melhor.'}</p>`:''}<ul>${h.t.map((t,i)=>`<li class="${L[i].r?'c':''}"><span>${L[i].r?`Corrida ${L[i].i+1}`:L[i].n}</span><b>${T(t)}${h.x&&i===h.t.length-1?' (incompleta)':''}</b></li>`).join('')}</ul>`;b.prepend(s)});
+// ---------- cartão em Treinos › Força ----------
+function cartao(){const f=$('fc97');if(!f)return;let b=$('hb540');const m=(state.act64?.acts||[]).filter(a=>a.hib).length,h=`<h3>${NOME}</h3><p class="muted">${R?`Em andamento, etapa ${Math.min(16,R.m.length+1)} de 16.`:`8 corridas e 8 estações, com o tempo de cada parte.${m?` Feita ${m} ${m===1?'vez':'vezes'}.`:''}`}</p><button type="button" class="primary" data-h540="abre">${R?'Voltar para a prova':'Ver o treino'}</button>`;
+ if(!b||b.parentNode!==f){b?.remove();b=document.createElement('section');b.id='hb540';f.append(b)}if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+{const r=render;render=function(){r();try{cartao()}catch(e){console.error('hb540',e)}}}
+const st=document.createElement('style'),M='html body #pl540';st.textContent=`#hb540{margin:22px 0 6px}html body.mr88 #hb540 h3{margin:0;font-size:22px}#hb540>p{margin:2px 0 10px;font-size:14px}html body.mr88 #hb540 button{width:100%;min-height:48px;margin:0}html body.mr88 .vai540{display:block;width:100%;margin:14px 0}.es540{padding-left:26px;margin:10px 0}.es540 li{margin:8px 0}.es540 span{display:block;font-size:15px}
+.hi540 ul{list-style:none;margin:0 0 10px;padding:0}.hi540 li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-top:1px solid var(--mr-line)}.hi540 li.c span{color:var(--mr-soft)}.hi540 li b{font-variant-numeric:tabular-nums}
+${M}{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:var(--mr-ink);color:#fff;overflow:auto}${M}.est{background:var(--mr-work,#123a8c)}#pl540[open]{display:flex;flex-direction:column;gap:8px}#pl540>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+${M} button{min-height:52px;margin-block:0;border:1px solid var(--mr-edge);border-radius:14px;background:transparent;color:#fff;font-weight:600;flex:none}${M} button.primary{background:var(--mr-sinal);border-color:var(--mr-sinal);color:#0c172c}${M} button:disabled{opacity:.45}${M} .ok540{min-height:84px;font-size:22px}
+.tp540{display:flex;justify-content:space-between;align-items:center}${M} .tp540 button{min-height:48px;padding:0 16px}.sg540{display:flex;gap:3px;flex:none}.sg540 i{flex:2;height:8px;border-radius:4px;background:rgb(255 255 255/.24)}.sg540 i.c{flex:1}.sg540 .ft{background:var(--mr-sinal)}.sg540 .ag{background:#fff}
+${M} p{margin:0;color:#e4ecff;font-size:17px;line-height:1.35}${M} h2{margin:0;font-size:clamp(27px,8.5vw,40px);line-height:1.1;color:#fff;text-wrap:balance}${M} .qt540{font-size:20px;font-weight:700;color:#fff}.tm540{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;align-items:end}.tm540 small{display:block;font-size:15px;color:#e4ecff}.tm540 b,.tg540{font-family:"Saira MR",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1.05}.tm540 b{font-size:clamp(34px,11vw,56px)}.tg540{font-size:clamp(56px,18vw,88px)}.pa540{margin-block:auto;display:grid;gap:14px}`;document.head.append(st);
+// ---------- o app foi fechado no meio ----------
+try{const v=JSON.parse(localStorage.getItem(K)||'null'),t=Date.now(),sobe=(a,b)=>a>=b;
+ if(v&&TAM[v.v]&&CAT[v.c]&&[v.t0,v.off,v.pa].every(Number.isFinite)&&v.off>=0&&v.pa>=0&&v.t0<=t&&v.pa<=t&&t-(v.pa||v.t0)<LIM&&Array.isArray(v.m)&&v.m.length<=16&&v.m.every((x,i)=>Number.isFinite(x)&&sobe(x,v.m[i-1]||0))&&(v.m.at(-1)||0)<=((v.pa||t)-v.t0-v.off)/1000+1)R={v:v.v,c:v.c,t0:v.t0,off:v.off,pa:v.pa,m:v.m,ask:!!v.ask};else if(v)localStorage.removeItem(K)}catch{try{localStorage.removeItem(K)}catch{}}
+if(R&&R.m.length>=16&&!R.pa)R.pa=R.t0+R.off+R.m[15]*1000;
+window.HIB540={EST,etapas,melhor,abre,state:()=>R,volta};cartao();if(R)setTimeout(()=>{if(R&&!X.state())volta()},0)})();
 </script></body></html>
