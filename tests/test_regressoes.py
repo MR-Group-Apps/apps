@@ -1023,6 +1023,7 @@ def tour(b):
     p.click('[data-t170=provas]')
     until(p, "document.body.dataset.t==='provas'&&!document.querySelector('dialog[open]')")
     check(True, 'tour: o último botão leva ao calendário de provas')
+    until(p, "localStorage.getItem('atlas.av540')==='p'")  # o convite é anotado no evento close, que o navegador entrega depois de fechar a janela
     p.evaluate("()=>{sessionStorage.clear();sessionStorage.setItem('ab95','1');return atlasShell.flush()}")
     p.reload()
     until(p, "window.TOUR170&&document.getElementById('nav90')")
