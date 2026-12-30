@@ -155,6 +155,14 @@ def telas(S, check):
         check(not any(x in bruto for x in ('segredo', '-29.6', '-53.8', 'QUJD', '"hr"', 'Volta do parque')), 'privacidade: notas, batimentos, lugar, foto e nome do treino não saem do aparelho')
         check(a.locator('.po470 img').count() == 0 and a.locator('.po470 .tr470 polyline').count() >= 1 and a.locator('.po470 .cr470 path').count() > 3, 'feed: texto seguro, desenho e avatar')
         check(not a.evaluate(AUDIT) and a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'feed: acessível e cabe em 320 px')
+        # não usar avatar vale também para os outros da Turma; voltar a usar manda de novo
+        av = "select coalesce(avatar->>'pele', 'nada') || '|' || apelido from turma.pessoas"
+        a.evaluate("()=>{localStorage.setItem('atlas.av360sem','1');render()}")
+        ate(a, "state.tu470.av0===true&&!document.querySelector('.po470 .cr470 path')")
+        check(S.banco.sql(av) == 'nada|<b>Marina</b>', 'sem avatar: some da Turma para todos, e o apelido fica')
+        a.evaluate("()=>{localStorage.removeItem('atlas.av360sem');render()}")
+        ate(a, "state.tu470.av0===undefined&&document.querySelectorAll('.po470 .cr470 path').length>3")
+        check(S.banco.sql(av) == 'p7|<b>Marina</b>', 'sem avatar: ao voltar a usar, ele volta à Turma')
         # segunda pessoa
         c = abre(b)
         entra(c, 'Vitor')
