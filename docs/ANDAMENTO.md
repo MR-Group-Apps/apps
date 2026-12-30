@@ -22,7 +22,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Beta.91 publicada no GitHub, com a [execução](https://github.com/MR-Group-Apps/apps/actions/runs/52436418508) aprovada.
 - Servidor da Turma atualizado para a beta.91.
 - Página de excluir conta no ar.
-- Beta.90 no teste interno da Play Store.
+- Beta.91, código 136, no teste interno da Play Store, publicada pelo titular com o `.aab` conferido.
 - Ficha da loja e quase todas as declarações salvas. Nada foi enviado para a revisão do Google.
 - Versão no nome do `.aab` e conferência no GitHub ([PR 21](https://github.com/MR-Group-Apps/apps/pull/21)).
 - Avatar ou silhueta no lugar do Zippi, e opção de não usar avatar ([PR 24](https://github.com/MR-Group-Apps/apps/pull/24)). Já no site; no Android, entra na próxima versão, depois da beta.91.
@@ -33,7 +33,6 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 |---|---|---|
 | Refazer as telas de `docs/loja`, que ainda mostram o Zippi | A | Antes da produção, junto com a troca de "versão beta" |
 | Prova híbrida, em Treinos › Força ([PR 23](https://github.com/MR-Group-Apps/apps/pull/23)) | A | Pronto; só entra na `main` depois do envio da beta.91. Falta testar em um celular |
-| Beta.91 no teste interno da Play Store | A | Falta baixar o `.aab` de novo e conferir se dentro dele está a beta.91, código 136 |
 | Vídeo do treino com a tela apagada, para a declaração do serviço em primeiro plano | Titular | A gravar |
 | Teste fechado, com pelo menos 12 pessoas por 14 dias seguidos | A | A criar, com o ok do titular |
 | Instalação pela Play Store que falha em um celular de teste | A | Em investigação |
