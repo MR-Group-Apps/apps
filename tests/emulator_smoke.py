@@ -1116,7 +1116,12 @@ def upgrade_from_release(app):
         diag(pkg); bad(f'{app}: travou ou não estava aberto depois de atualizar da versão publicada'); return
     ok(f'{app}: atualizou da versão publicada sem perder a assinatura e abriu')
     if seeded:
-        accept_consent()  # a política mudou desde a versão publicada, então o app pede um novo aceite
+        # o app só pede um novo aceite quando a política mudou desde a versão publicada. Sem essa tela, accept_consent marcaria botões comuns do app, que o Android também lê como caixas
+        if wait_for(CONSENT, 15) is not None:
+            if not accept_consent():
+                bad(f'{app}: o novo aceite da política não foi concluído depois de atualizar'); return
+        else:
+            print('mesma política da versão publicada: sem novo aceite', flush=True)
         time.sleep(2)
         shot(f'{app}-0-atualizado-com-dados')
         fechar = wait_for('Entendi', 15)  # a partir da beta.80 o quadro de novidades abre depois de atualizar e cobre a página
