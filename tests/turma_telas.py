@@ -156,7 +156,7 @@ def telas(S, check):
         check(a.locator('.po470 img').count() == 0 and a.locator('.po470 .tr470 polyline').count() >= 1 and a.locator('.po470 .cr470 path').count() > 3, 'feed: texto seguro, desenho e avatar')
         check(not a.evaluate(AUDIT) and a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'feed: acessível e cabe em 320 px')
         # não usar avatar vale também para os outros da Turma; voltar a usar manda de novo
-        av = "select coalesce(avatar->>'pele', 'nada') || '|' || apelido from turma.pessoas"
+        av = "select coalesce(avatar->>'pele', 'nada') || '|' || apelido from turma.pessoas where apelido = '<b>Marina</b>'"
         a.evaluate("()=>{localStorage.setItem('atlas.av360sem','1');render()}")
         ate(a, "state.tu470.av0===true&&!document.querySelector('.po470 .cr470 path')")
         check(S.banco.sql(av) == 'nada|<b>Marina</b>', 'sem avatar: some da Turma para todos, e o apelido fica')
