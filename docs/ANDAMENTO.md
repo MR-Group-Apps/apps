@@ -36,6 +36,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Foto da prova ou da cidade no calendário ([PR 33](https://github.com/MR-Group-Apps/apps/pull/33)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `CALENDARIO_CORRIDAS.md`.
 - Resultados da São Silvestre, com a foto livre da prova ([PR 34](https://github.com/MR-Group-Apps/apps/pull/34)) e o botão que abre a galeria de 2026 no site da fonte (PR 35). As telas novas entram no Android na próxima versão, depois da beta.91.
 - Vídeo do avatar no trajeto, com o número de peito, para o Instagram ([PR 38](https://github.com/MR-Group-Apps/apps/pull/38)). No Android, entra na próxima versão, depois da beta.91. Ver `MOTIVACAO.md`, ciclo 690.
+- Cartão no Início que mostra as ferramentas do app, uma de cada vez, com "Parar de ver" ([PR 39](https://github.com/MR-Group-Apps/apps/pull/39)). No Android, entra na próxima versão, depois da beta.91.
 
 ### Em andamento e a fazer
 
