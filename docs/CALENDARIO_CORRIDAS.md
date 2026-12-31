@@ -112,7 +112,7 @@ Quando o evento já divulgou a camiseta da edição, as informações da prova m
 - **Retirar:** se alguém pedir, apague o item da lista e a imagem, e rode o mesmo comando.
 
 ## Foto do lugar
-Cada cartão pode mostrar uma foto no topo: a da prova, se houver; senão a do local da largada; senão a da cidade. Prova sem foto continua como antes.
+Cada cartão pode mostrar uma foto no topo: a da prova, se houver; senão a do local da largada; senão a da cidade. Os resultados recentes mostram a mesma foto. Prova sem foto continua como antes.
 - **Onde ficam:** a lista em `data/fotos.json` e as imagens em `data/fotos/`, fora do app. Por isso o app não aumenta. Cada foto é baixada quando o cartão vai aparecer e fica guardada no aparelho, para abrir sem internet. Com a economia de dados ligada, não baixa.
 - **O que entra:** só foto com licença CC0, CC BY, CC BY-SA ou domínio público, vinda do Wikimedia Commons. Nada de site oficial de prova nem de fotógrafo sem autorização. O autor, a licença e o link aparecem nas informações da prova.
 - **Escolha:** à mão, conferindo se é mesmo o lugar.
@@ -172,3 +172,4 @@ O identificador usa o ano, o mês, o nome e a cidade. Se um deles mudar, a prova
 - **Não lida:** a página oficial de resultados (`101saosilvestre.runking.com.br`) pede verificação humana. O app só leva a pessoa até ela.
 - **Cadeirantes:** só o vencedor masculino foi encontrado, na Gazeta Esportiva.
 - **No próprio dia:** o app mostra o resultado de hoje quando já há vencedor. Até a beta.91, ele aparece no dia seguinte.
+- **Foto de hoje:** nenhuma publicável foi encontrada. A Agência Brasil só libera sem custo o uso não comercial, e a licença livre dela não vale para fotos feitas depois de 23/02/2017. O resultado mostra a foto livre da prova, de 2012, com o ano e o crédito.

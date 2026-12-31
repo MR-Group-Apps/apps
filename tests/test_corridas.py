@@ -101,7 +101,7 @@ antes = {'corridas': [{'id': 'p1', 'nome': 'Corrida Teste', 'data': '2026-12-20'
          'resultados': [{'id': 'p0', 'nome': 'Corrida Antiga', 'data': '2026-12-01', 'oficial': 'https://r.com/1', 'fonte': {'nome': 'Site oficial da prova', 'url': 'https://r.com/1'}}]}
 rr = C.resultados(C.Rede(True), antes, C.dt.date(2026, 12, 22), [], True)
 ok([x['id'] for x in rr][:3] == ['p1', 'p0', 'curitiba-2026'] and rr[2]['vencedores'][0]['nome'] == 'Aziz Ait', 'resultados recentes: prova que passou, semana anterior e vencedores curados com fonte')
-rr = C.resultados(C.Rede(True), antes, C.dt.date(2027, 3, 1), [], True)
+rr = C.resultados(C.Rede(True), antes, max(C.dt.date.fromisoformat(x['data']) for x in json.loads(C.RESULTADOS.read_text(encoding='utf-8'))['resultados']) + C.dt.timedelta(days=C.JANELA_RES + 1), [], True)
 ok(rr == [], 'resultados saem depois de 60 dias')
 for x in json.loads(C.RESULTADOS.read_text(encoding='utf-8'))['resultados']:
     C.validar_res(x)

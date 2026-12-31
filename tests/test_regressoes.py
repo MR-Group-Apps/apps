@@ -659,6 +659,7 @@ def foto_do_lugar(b):
     f = {'cidade': 'Porto Alegre', 'uf': 'RS', 'lugar': 'Orla <b>x</b>', 'autor': 'Fulana <i>y</i>', 'lic': 'CC BY 4.0', 'licurl': 'https://creativecommons.org/licenses/by/4.0/', 'url': 'https://commons.wikimedia.org/wiki/File:X.jpg'}
     corridas = {'versao': 1, 'atualizado': dia, 'corridas': [{**base, 'id': 'a', 'nome': 'A Corrida do Inter'}, {**base, 'id': 'b', 'nome': 'B Volta', 'local': 'Parque Harmonia'}, {**base, 'id': 'c', 'nome': 'C Volta'},
                 {**base, 'id': 'd', 'nome': 'D Sem foto', 'cidade': 'Torres'}, {**base, 'id': 'e', 'nome': 'E Outra', 'cidade': 'Pelotas'}],
+                'resultados': [{'id': 'p', 'nome': 'Corrida do Inter de ontem', 'data': (dt.date.today() - dt.timedelta(days=1)).isoformat(), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Porto Alegre', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'}}],
                 'fotos': [{**f, 'img': 'cidade.webp'}, {**f, 'img': 'harmonia.webp', 'local': 'Harmonia'}, {**f, 'img': 'inter.webp', 'prova': 'Corrida do Inter'}, {**f, 'img': '../x.webp', 'cidade': 'Torres'}, {**f, 'img': 'retirada.webp', 'cidade': 'Pelotas'}]}
     for w in (320, 390):
         c, pedidos = b.new_context(viewport={'width': w, 'height': 800}), []
@@ -689,6 +690,9 @@ def foto_do_lugar(b):
         t = p.locator('[data-r=a] .cr660')
         check('Fulana <i>y</i>' in t.inner_text() and 'CC BY 4.0' in t.inner_text() and t.locator('a').first.get_attribute('href') == f['url'], f'foto {w}: o crédito traz autor, licença e link')
         check(not p.evaluate(AUDIT) and p.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'foto {w}: cabe na tela e passa na checagem de acesso')
+        p.click('#rresh81')
+        until(p, "document.querySelector('#rresl81 .ft660 img').naturalWidth>0")
+        check(p.locator('#rresl81 .ft660').get_attribute('data-ft660') == 'inter.webp' and 'Fulana <i>y</i>' in p.locator('#rresl81 .cr660').inner_text() and p.evaluate('document.documentElement.scrollWidth<=innerWidth') and not p.evaluate(AUDIT), f'foto {w}: o resultado mostra a foto da prova, com o crédito')
         n = len(pedidos)
         p.reload()
         abre()
