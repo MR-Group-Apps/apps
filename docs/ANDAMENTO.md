@@ -36,6 +36,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Foto da prova ou da cidade no calendário ([PR 33](https://github.com/MR-Group-Apps/apps/pull/33)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `CALENDARIO_CORRIDAS.md`.
 - Resultados da São Silvestre, com a foto livre da prova ([PR 34](https://github.com/MR-Group-Apps/apps/pull/34)) e o botão que abre a galeria de 2026 no site da fonte (PR 35). As telas novas entram no Android na próxima versão, depois da beta.91.
 - Vídeo do avatar no trajeto, com o número de peito, para o Instagram ([PR 38](https://github.com/MR-Group-Apps/apps/pull/38)). No Android, entra na próxima versão, depois da beta.91. Ver `MOTIVACAO.md`, ciclo 690.
+- Lembretes da prova: fim da inscrição, troca de lote e retirada do kit ([PR 40](https://github.com/MR-Group-Apps/apps/pull/40)). No site ao juntar; no Android, entra na próxima versão, depois da beta.91. Ver `CALENDARIO_CORRIDAS.md`.
 - Cartão no Início que mostra as ferramentas do app, uma de cada vez, com "Parar de ver" ([PR 39](https://github.com/MR-Group-Apps/apps/pull/39)). No Android, entra na próxima versão, depois da beta.91.
 
 ### Em andamento e a fazer
@@ -55,6 +56,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Ao vivo na prova: link para acompanhar quem corre, com narração, torcida e palpites | A | Na `main`, desligado ([PR 36](https://github.com/MR-Group-Apps/apps/pull/36)). Falta testar em um celular com a tela apagada. Ligar depende do ok do titular, do servidor e da ficha da loja. Ver `AO_VIVO.md` |
 | Tela "Minha prova" e treino de subida no plano | A | Na `main` ([PR 37](https://github.com/MR-Group-Apps/apps/pull/37)). No Android, entra na próxima versão, depois da beta.91. Falta testar em um celular. Ver `MINHA_PROVA.md` |
 | Testar o vídeo do avatar em um celular Android: tempo para criar e envio ao Instagram | Titular | A testar |
+| Ver os lembretes da prova chegarem em um celular Android | Titular | A testar, na próxima versão |
 | Mapa de ruas sem internet | A | Adiado pelo titular em 30/12/2026: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
