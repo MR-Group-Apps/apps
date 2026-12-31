@@ -7957,11 +7957,11 @@ const ic=d=>`<svg class="i88" viewBox="0 0 24 24" fill="none" stroke="currentCol
 // id, nome, frase, desenho, quando aparece, o que abre. A ordem mistura os assuntos; correr junto vem primeiro.
 const L=[
 ['marcado','Corra junto, mesmo longe','Marque dia e hora na Turma. Cada um treina onde estiver, e o app mostra só a distância.','M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85',()=>tm('marcado'),()=>TURMA470.abre('mar')],
-['episodios','Seus treinos em episódios','Cada treino vira um vídeo curto para postar, e o fim de um anuncia o próximo.','M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 9l5 3l-5 3z',()=>!!window.EP700,()=>EP700.tela()],
 ['duelo','Duelo ao vivo','Desafie um amigo na Turma. A voz conta quem está na frente durante o treino.','M13 3v7h6l-8 11v-7H5z',()=>tm('duelo'),()=>TURMA470.abre('duo')],
 ['provas','Calendário de provas','Datas, inscrições e percursos de corridas perto de você e nas grandes cidades.','M5 14h14l-4.5-4.5L19 5H5v16',()=>MOD84.agenda(),()=>N.go('provas')],
 ['planos','Planos de treino','Dos primeiros 3 km à maratona, com aviso por voz em cada etapa.','M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01',pe,()=>{X.resetNav();W.hub()}],
 ['melhor','Vença o seu melhor treino','Ao gravar, escolha a distância. A voz diz se você está na frente.','M5 13a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 10v3l2 1M10 3h4M12 3v3',()=>!!window.EU560&&show('run'),()=>$('a64rec')?.click()],
+['episodios','Seus treinos em episódios','Cada treino vira um vídeo curto para postar, e o fim de um anuncia o próximo.','M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 9l5 3l-5 3z',()=>!!window.EP700,()=>EP700.tela()],
 ['forca','Força com boneco 3D','Veja cada exercício de todos os lados, com o músculo em destaque e a voz guiando.','M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',()=>!!window.F97&&show('run'),()=>vai('treinos','forca')],
 ['dupla','Sequência em dupla','Combine na Turma quantos dias por semana cada um treina, e avancem juntos.','M9 15l6-6M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5M13 18l-.5.5a5 5 0 0 1-7-7l.5-.5',()=>tm('dupla'),()=>TURMA470.abre('dup')],
 ['onde','Onde treinar','Parques, pistas, ciclovias e academias, com a distância até cada lugar.','M12 21l-5-6a7 7 0 1 1 10 0zM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',()=>!!window.LOC112&&!!$('loc112'),()=>LOC112.open()],
