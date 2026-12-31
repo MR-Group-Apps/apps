@@ -6,7 +6,7 @@
   - Uma faixa anual mostra quantas provas há por mês e serve de atalho para filtrar o mês.
   - Cada prova mostra data, local, distâncias e valores (quando a fonte informa), além da situação da inscrição e de "Como se inscrever".
   - Botões: **Inscrever-se** (abre o site oficial; sem site, abre uma busca), **Salvar** e **Agenda** (arquivo .ics com aviso 7 dias antes).
-  - Para as provas salvas, o lembrete diário do Android avisa uma semana antes e na véspera.
+  - Para as provas salvas, o lembrete diário do Android avisa uma semana antes, na véspera e no dia, e também o fim da inscrição, a troca de lote e a retirada do kit. Ver “Lembretes da prova”.
 - **Online e offline:**
   - O app baixa `data/corridas.json` deste repositório (`https://raw.githubusercontent.com/MR-Group-Apps/apps/main/data/corridas.json`) ao abrir o app (para quem tem Corrida no perfil) ou o calendário, e no máximo a cada 12 horas (ou ao tocar em Atualizar).
   - Sem internet, usa a última cópia guardada. No primeiro uso sem internet, usa a cópia que vem junto com o app.
@@ -93,6 +93,15 @@ O corredor toca em **Ver percurso e subidas** e encontra tudo pronto: desenho co
 - **Filtro:** "Só com inscrições abertas", na aba Provas.
 - **Para atualizar:** edite o arquivo e rode `python3 tools/corridas/coletar.py --so-inscricoes`.
 - **Conferência de 25/12/2026:** cinco maratonas internacionais que apareciam "Por sorteio" (Tóquio, Londres, Sydney, Berlim e Chicago) já tinham encerrado o sorteio. A de Nova York segue por sorteio: a página oficial não respondeu à consulta.
+
+## Lembretes da prova
+Em uma prova salva, **Lembretes** mostra todas as datas, liga os avisos e guarda "Já me inscrevi" e o dia em que a pessoa vai retirar o kit.
+- **Inscrição:** no dia em que abre, 3 dias antes do fim e no último dia. Para com "Já me inscrevi" e quando as inscrições encerram.
+- **Lote:** no último dia de cada lote, só quando o próximo é mais caro.
+- **Kit:** na véspera do primeiro dia e no último dia. Se a retirada é no dia da prova, o aviso sai só na véspera. O dia marcado pela pessoa vale mais do que o do calendário. Para quando o kit é marcado como separado ou retirado.
+- **Avisos a partir do meio-dia:** o último dia é avisado na véspera, porque no próprio dia poderia ser tarde.
+- **De onde vem o dia do kit:** `kit`, dentro de `inscricao`, em `data/corridas_base.json`: `{"dias": [{"d": "2027-01-28", "h": "das 14h às 19h"}], "local": "no hotel X"}`. Só entra o que a organização publicou. Sem isso, o app diz que ainda não sabe e a pessoa marca o dia.
+- **Onde fica:** `dia94[id].ins` e `dia94[id].kit`, só no aparelho e na cópia de segurança. Os avisos são locais e só existem no app para Android.
 
 ## Valores das inscrições
 O corredor vê no cartão da prova quanto custa hoje, até quando vale o lote e quanto passa a custar depois. Em **Valores e como se inscrever** estão os detalhes, a fonte (com link) e o dia em que o valor foi visto.

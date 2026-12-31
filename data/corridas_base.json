@@ -374,7 +374,7 @@
    ],
    "local": "Centro Esportivo Darvin João Geremia (Vale dos Vinhedos; passa por Garibaldi e Monte Belo do Sul)",
    "inscricao": {
-    "obs": "Inscrições até 31/12/2026 ou até completar 3.000 vagas; há revezamento na maratona e caminhada do suco de uva. Kits só em 28/01, das 14h às 19h, e 29/01, das 9h às 20h, no Dall'Onder Grande Hotel."
+    "obs": "Inscrições até 31/12/2026 ou até completar 3.000 vagas; há revezamento na maratona e caminhada do suco de uva. Kits só em 28/01, das 14h às 19h, e 29/01, das 9h às 20h, no Dall'Onder Grande Hotel.", "kit": {"dias": [{"d": "2027-01-28", "h": "das 14h às 19h"}, {"d": "2027-01-29", "h": "das 9h às 20h"}], "local": "no Dall'Onder Grande Hotel"}
    },
    "ref": "https://www.maratonadovinho.com.br/regulamento",
    "hora": "06:00",
@@ -415,7 +415,7 @@
    "hora": "07:15",
    "site": "https://ecommerce.sesc-rs.com.br/ecommerce.catalogoprodutos.aspx?EVE,0,12,0,,",
    "inscricao": {
-    "obs": "Em Atlântida Sul, Av. Beira Mar. O site do Sesc mostra 7h15 e 7h30: confirme a largada. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids. Kits em 09/01, das 15h às 18h, nas Farmácias Associadas, Rua Ildefonso Simões Lopes, 1145, em Osório."
+    "obs": "Em Atlântida Sul, Av. Beira Mar. O site do Sesc mostra 7h15 e 7h30: confirme a largada. Inscrição no site do Sesc ou em qualquer unidade, até a segunda-feira anterior ou o fim das vagas. Também há caminhada de 3 km e corrida kids. Kits em 09/01, das 15h às 18h, nas Farmácias Associadas, Rua Ildefonso Simões Lopes, 1145, em Osório.", "kit": {"dias": [{"d": "2027-01-09", "h": "das 15h às 18h"}], "local": "nas Farmácias Associadas, Rua Ildefonso Simões Lopes, 1145, em Osório"}
    },
    "preco": {
     "de": 70,
@@ -988,7 +988,7 @@
    "hora": "07:00",
    "site": "https://corridasderuars.com.br/evento/2a-corrida-do-fogo-3/",
    "inscricao": {
-    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador. Retirada do número no local, no dia, das 5h50 às 6h50."
+    "obs": "Data e horário conforme o calendário Corridas de Rua RS; veja lá o link do organizador. Retirada do número no local, no dia, das 5h50 às 6h50.", "kit": {"dias": [{"d": "2027-01-03", "h": "das 5h50 às 6h50"}], "local": "no local da prova"}
    },
    "ref": "https://corridasderuars.com.br/evento/2a-corrida-do-fogo-3/"
   },
@@ -1641,7 +1641,7 @@
    "hora": "07:00",
    "local": "Praia da Barrinha",
    "inscricao": {
-    "obs": "Organização: União Lourenciana de Ciclistas. Também há caminhada de 4 km e kids gratuita. Até 500 participantes. Kits em 09/01 à tarde; no dia, das 5h às 6h, só para quem vem de outra cidade."
+    "obs": "Organização: União Lourenciana de Ciclistas. Também há caminhada de 4 km e kids gratuita. Até 500 participantes. Kits em 09/01 à tarde; no dia, das 5h às 6h, só para quem vem de outra cidade.", "kit": {"dias": [{"d": "2027-01-09", "h": "à tarde"}]}
    },
    "site": "https://ulcmtb.com.br/proximo-evento/64/rustica-da-lagoa-2027",
    "ref": "https://ulcmtb.com.br/proximo-evento/64/rustica-da-lagoa-2027"
