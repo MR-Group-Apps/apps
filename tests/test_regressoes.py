@@ -10582,6 +10582,21 @@ def ferramentas_no_inicio(b):
     p.emulate_media(reduced_motion='reduce')
     p.evaluate(perfil)
     check(not p.is_visible('[data-f680=pausa]') and p.is_visible('[data-f680=passa]'), 'ferramentas: com movimento reduzido, só passa no toque')
+    abre = "i=>FER680.L.find(x=>x[0]===i)[5]()"
+    p.evaluate(abre, 'minhaprova')
+    check(p.evaluate('document.body.dataset.t') == 'provas' and 'video' not in p.evaluate('FER680.serve().map(x=>x[0])'), 'ferramentas: Minha prova sem prova salva leva às provas, e o vídeo espera um trajeto')
+    p.evaluate("""()=>{const M=1/111320,t=Date.now()-9e6,L=[];for(let i=0;i<=600;i++)L.push([-29.68+Math.sin(i/600*6.283)*805*M,-53.8+Math.cos(i/600*6.283)*805*M,t+i*2200,50]);A64.saveAct(A64.buildAct(L,{sport:'run',name:'Volta',src:'gps'}));
+      const d=new Date();d.setDate(d.getDate()+40);mutate(s=>{s.fav81=['z1'];s.my82=[{id:'z1',nome:'Corrida do Porto',cidade:'Rio Grande',uf:'RS',data:localDay(d),dist:[5]}]})}""")
+    p.evaluate(abre, 'minhaprova')
+    check(p.inner_text('#a64title') == 'Minha prova' and 'Corrida do Porto' in p.inner_text('#a64body'), 'ferramentas: Minha prova abre a prova salva')
+    p.evaluate("document.getElementById('a64dlg').close()")
+    if p.evaluate("typeof VideoEncoder==='function'"):
+        p.evaluate(abre, 'video')
+        check(p.locator('#cv690').is_visible(), 'ferramentas: o vídeo abre na atividade mais recente com trajeto')
+        p.click('#a64dlg .a64-back')
+        until(p, "document.getElementById('a64title').textContent!=='Vídeo do avatar'")
+        check('Distância' in p.inner_text('#a64body') and p.locator('#cv690').count() == 0, 'ferramentas: voltar do vídeo mostra a atividade')
+        p.evaluate("document.getElementById('a64dlg').close()")
     p.evaluate("()=>mutate(s=>{s.prof84={mods:[{sp:'yoga',obj:Object.keys(MOD84.objs('yoga'))[0],lvl:'ini'}]}})")
     ids = p.evaluate('FER680.serve().map(x=>x[0])')
     check(not {'melhor', 'forca', 'hibrida', 'previsao', 'planos'} & set(ids), f'ferramentas: quem não corre não recebe as de corrida {ids}')

@@ -37,13 +37,13 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Resultados da São Silvestre, com a foto livre da prova ([PR 34](https://github.com/MR-Group-Apps/apps/pull/34)) e o botão que abre a galeria de 2026 no site da fonte (PR 35). As telas novas entram no Android na próxima versão, depois da beta.91.
 - Vídeo do avatar no trajeto, com o número de peito, para o Instagram ([PR 38](https://github.com/MR-Group-Apps/apps/pull/38)). No Android, entra na próxima versão, depois da beta.91. Ver `MOTIVACAO.md`, ciclo 690.
 - Lembretes da prova: fim da inscrição, troca de lote e retirada do kit ([PR 40](https://github.com/MR-Group-Apps/apps/pull/40)). No site ao juntar; no Android, entra na próxima versão, depois da beta.91. Ver `CALENDARIO_CORRIDAS.md`.
-- Cartão no Início que mostra as ferramentas do app, uma de cada vez, com "Parar de ver" ([PR 39](https://github.com/MR-Group-Apps/apps/pull/39)). No Android, entra na próxima versão, depois da beta.91.
+- Cartão no Início que mostra as ferramentas do app, uma de cada vez, com "Parar de ver" ([PR 39](https://github.com/MR-Group-Apps/apps/pull/39)), já com "Minha prova" e o vídeo do avatar. No Android, entra na próxima versão, depois da beta.91.
 
 ### Em andamento e a fazer
 
 | Tarefa | Conta | Situação |
 |---|---|---|
-| Beta.92 para a Play Store e o site, com tudo o que entrou depois da beta.91 | A | Preparada. Falta o ok do titular para juntar na `main` e enviar a etiqueta |
+| Beta.92 para a Play Store e o site, com tudo o que entrou depois da beta.91 ([PR 43](https://github.com/MR-Group-Apps/apps/pull/43)) | A | Preparada. Falta o ok do titular para juntar na `main` e enviar a etiqueta |
 | Refazer as telas de `docs/loja`, que ainda mostram o Zippi | A | Antes da produção, junto com a troca de "versão beta" |
 | Testar o avatar feito com foto em um celular Android, com foto de verdade | Titular | A testar, na próxima versão |
 | Testar a Prova híbrida em um celular (voz e tela acesa) | Titular | A testar |
