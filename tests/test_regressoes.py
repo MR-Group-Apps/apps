@@ -3206,7 +3206,10 @@ def provas_enxuta(b):
     d = lambda n: (hoje + dt.timedelta(days=n)).isoformat()
     base = {'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'paisNome': 'Brasil', 'dist': [5], 'fonte': 'Teste', 'local': 'Praça central'}
     provas = {'versao': 1, 'atualizado': d(0), 'corridas': [{**base, 'id': f'x{i}', 'nome': f'Prova {i}', 'data': d(3 + 40 * i)} for i in range(8)],
-              'resultados': [{'id': 'r1', 'nome': 'Prova passada', 'data': d(-6), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'}}]}
+              'resultados': [{'id': 'r1', 'nome': 'Prova passada', 'data': d(-6), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'}},
+                             {'id': 'r2', 'nome': 'Prova de hoje', 'data': d(0), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'},
+                              'vencedores': [{'prova': '15 km', 'sexo': 'M', 'nome': 'Fulano', 'tempo': '44:22'}]},
+                             {'id': 'r3', 'nome': 'Prova de hoje sem vencedor', 'data': d(0), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'}}]}
     for rota in ('**/corridas.json*', 'https://raw.githubusercontent.com/**'):
         c.route(rota, lambda r: r.fulfill(json=provas, headers={'Access-Control-Allow-Origin': '*'}))
     p = begin(goto(c, SAUDE))
@@ -3218,6 +3221,7 @@ def provas_enxuta(b):
     larga = "f=>{const e=document.getElementById('fl90');for(const b of e.children)b.style.setProperty('font-family',f,'important');return e.offsetHeight}"
     check(p.evaluate(larga, 'DejaVu Sans') < 60, 'provas: os atalhos ficam em uma linha mesmo com uma fonte do sistema mais larga')
     ordem = "['fl90','ry81','rl81','rmore81','rres81','rs81'].map(k=>topo(document.getElementById(k)))"
+    check(p.evaluate("[...document.querySelectorAll('#rresl81 .rrs81>b')].map(e=>e.textContent).join()") == 'Prova de hoje,Prova passada', 'provas: o resultado aparece no próprio dia quando já há vencedor')
     check(p.evaluate(ordem) == sorted(p.evaluate(ordem)) and p.locator('#rup81').is_visible(), 'provas: resultados e Atualizar ficam depois da lista')
     check(p.evaluate("[...document.querySelectorAll('.rym81')].every(e=>e.offsetHeight>=44&&e.offsetWidth>=44)&&document.documentElement.scrollWidth<=innerWidth"), 'provas: meses com alvo de 44 px, sem alargar a página')
     p.locator('.rym81:not(:disabled)').last.click()

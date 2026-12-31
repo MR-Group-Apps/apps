@@ -2,6 +2,42 @@
  "sobre": "Vencedores de provas já realizadas, copiados de canais oficiais da prova ou de imprensa que publica o resultado oficial. Cada item precisa de 'fonte' com link. Revisado à mão; ver docs/CALENDARIO_CORRIDAS.md.",
  "resultados": [
   {
+   "id": "2026-12-corrida-internacional-de-sao-silvestre-sao-paulo",
+   "nome": "Corrida Internacional de São Silvestre",
+   "data": "2026-12-31",
+   "pais": "BR",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "destaque": "Núbia de Oliveira foi a 3ª no feminino, em 52:32",
+   "vencedores": [
+    {
+     "prova": "15 km",
+     "sexo": "M",
+     "nome": "Samwel Mailu",
+     "pais": "KE",
+     "tempo": "44:22"
+    },
+    {
+     "prova": "15 km",
+     "sexo": "F",
+     "nome": "Sheila Chepkirui",
+     "pais": "KE",
+     "tempo": "50:40"
+    },
+    {
+     "prova": "Cadeirantes",
+     "sexo": "M",
+     "nome": "Givaldo Augusto dos Santos",
+     "tempo": "48:30"
+    }
+   ],
+   "oficial": "https://101saosilvestre.runking.com.br/results",
+   "fonte": {
+    "nome": "Portal 6; cadeirantes, Gazeta Esportiva",
+    "url": "https://portal6.com.br/2026/12/31/resultado-da-sao-silvestre-2026-quem-ganhou-a-corrida-e-como-consultar-o-tempo-de-cada-participante/"
+   }
+  },
+  {
    "id": "curitiba-2026",
    "nome": "Santander Maratona de Curitiba",
    "data": "2026-11-15",

@@ -166,3 +166,9 @@ O identificador usa o ano, o mês, o nome e a cidade. Se um deles mudar, a prova
 - **Night Run Go Training:** aparecia como esgotada por leitura automática. A página diz "Inscrições Abertas".
 - **Sem mudança:** calendário da Prefeitura de Porto Alegre, provas do Sesc/RS e as 13 etapas do Circuito Sesc.
 - **Sem confirmação no site oficial:** datas do sorteio da Maratona de Nova York de 2027. O site da NYRR não abriu na consulta.
+
+## Resultado da São Silvestre (31/12/2026)
+- **Tempos:** 44:22 (Samwel Mailu) e 50:40 (Sheila Chepkirui), do Portal 6, que indica a página de resultados da organização. A Gazeta Esportiva também publicou 44:22. Outros sites deram tempos com alguns segundos de diferença, mas os três primeiros são os mesmos em todos.
+- **Não lida:** a página oficial de resultados (`101saosilvestre.runking.com.br`) pede verificação humana. O app só leva a pessoa até ela.
+- **Cadeirantes:** só o vencedor masculino foi encontrado, na Gazeta Esportiva.
+- **No próprio dia:** o app mostra o resultado de hoje quando já há vencedor. Até a beta.91, ele aparece no dia seguinte.
