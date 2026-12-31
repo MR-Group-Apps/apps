@@ -2565,7 +2565,7 @@ let openC=false;function paint(){const w=ontem(),x=w||next();let b=$('dia94');co
  const n=diff(now(),x.data),d=D(x.id),r=find(x.id),hr=d.hora||(HR.test(r?.hora||'')?r.hora:''),c=d.chk||[],m=x.meta,a=n===0?ran(x):null;
  const html=w?`<small>${n===-1?'Ontem':dm(x.data)}</small><h2 id="dh94">Como foi a prova?</h2><p>${esc(x.nome)}</p><div class="a64-row"><button type="button" class="primary" data-f159="abre" data-id="${esc(x.id)}">Registrar resultado</button><button type="button" data-f159="nao" data-id="${esc(x.id)}">Não corri</button></div>`:a?`<small>Prova concluída</small><h2 id="dh94">${esc(x.nome)}</h2><p>${resText(x,a)}</p><div class="a64-row"><button type="button" class="primary" data-d94="see" data-id="${esc(a.id)}">Ver resultado</button></div>`:
  `<div class="dt94"><div class="dn94" aria-hidden="true"><b>${n||'hoje'}</b>${n?`<span>${n===1?'dia':'dias'}</span>`:''}</div><div><small>${n===0?'É hoje':n===1?'É amanhã':`Faltam ${n} dias`}</small><h2 id="dh94">${esc(x.nome)}</h2><p>${dm(x.data)}${hr?`, largada ${hr}`:''}${x.cidade?`, ${esc(x.cidade)}`:''}</p>${R.mudou(x)?`<p class="mu140">${R.mudou(x)}</p>`:''}</div></div>
- ${m?`<p class="mt94">Meta: <b>${KM(m.km)} em ${R.hms(m.t)}</b>, ritmo ${R.pace(m.t,RK(m.km))}</p>`:''}${window.TP107?.semana(x.id)||''}<div class="a64-row">${n===0?`<button type="button" class="primary" data-d94="go" data-id="${esc(x.id)}">Começar a prova</button>`:''}<button type="button" ${n&&!m?'class="primary"':''} data-d94="plan" data-id="${esc(x.id)}">${m?'Ver estratégia':'Montar estratégia'}</button>${n===0&&largou(hr)?`<button type="button" data-f159="abre" data-id="${esc(x.id)}">Já corri</button>`:''}</div>
+ ${m?`<p class="mt94">Meta: <b>${KM(m.km)} em ${R.hms(m.t)}</b>, ritmo ${R.pace(m.t,RK(m.km))}</p>`:''}${window.TP107?.semana(x.id)||''}<div class="a64-row">${n===0?`<button type="button" class="primary" data-d94="go" data-id="${esc(x.id)}">Começar a prova</button>`:''}${window.VIVA670?.botao(x,n)||''}<button type="button" ${n&&!m?'class="primary"':''} data-d94="plan" data-id="${esc(x.id)}">${m?'Ver estratégia':'Montar estratégia'}</button>${n===0&&largou(hr)?`<button type="button" data-f159="abre" data-id="${esc(x.id)}">Já corri</button>`:''}</div>
  <details class="ck94"${openC?' open':''}><summary>Separar para a prova<span>${c.length} de ${CHK.length}</span></summary>${CHK.map(([k,t])=>`<label><input type="checkbox" data-c94="${k}" data-id="${esc(x.id)}"${c.includes(k)?' checked':''}> ${t}</label>`).join('')}<label class="hr94" for="h94">Horário da largada <input id="h94" type="time" data-id="${esc(x.id)}" value="${hr}"></label></details>`;
  if(b.dataset.h!==html){b.dataset.h=html;const f=document.activeElement?.dataset?.c94;b.innerHTML=html;if(f)b.querySelector(`[data-c94="${f}"]`)?.focus()}}
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('ck94'))openC=e.target.open},true);
@@ -7333,7 +7333,7 @@ const FORA=new Set([KEY,'atlas.corridas81','atlas.tmr84','atlas.f225','atlas.hib
 const limpa=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k,v])=>typeof v==='string'&&v.length<2e6&&k.length<80&&!FORA.has(k)));
 function leva(){if(window.A64?.state?.()||localStorage.getItem('atlas.rec64'))throw Error('Conclua a gravação em andamento antes de guardar a cópia.');const s=structuredClone(state);delete s[CH];
  // a sessão da Turma é deste aparelho; no outro, o código da conta abre uma nova
- if(s.tu470)delete s.tu470.s;const a=S().ajustes?.();if(a)s[CH]={app:limpa(a.app),ap:limpa(a.ap)};return s}
+ if(s.tu470)delete s.tu470.s;delete s.viva670;/* o link do ao vivo é deste aparelho */const a=S().ajustes?.();if(a)s[CH]={app:limpa(a.app),ap:limpa(a.ap)};return s}
 function tira(d){if(window.A64?.state?.())throw Error('Conclua a gravação em andamento antes de trazer a cópia.');const a=d?.[CH];if(d&&typeof d==='object')delete d[CH];return a&&typeof a==='object'?{app:limpa(a.app),ap:limpa(a.ap)}:null}
 const vazio=s=>!(s.act64?.acts||[]).length&&!['rows','log34','sheets33','workout8','chal78','aph81','per157','tre156'].some(k=>(s[k]||[]).length)&&!(s.body71?.list||[]).length&&!(s.wo69?.custom||[]).length&&!s.wo69?.plan&&!s.tu470;
 // o clima usa a localização: continua como estiver ligado neste aparelho
@@ -7712,4 +7712,68 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-s652]');
 window.SUG652={sugere};
 const T='html body.mr88.nav90[data-t=treinos][data-g=treinar] #act64',R=':not(#_)'.repeat(9),st=document.createElement('style');st.textContent=`body.nav90 #sug652{display:none!important}html body.nav90[data-t=treinos][data-g=treinar] #act64>#sug652${R}{display:block!important}
 #sug652{order:-1;margin:0;padding:0 16px;border-radius:18px;background:var(--mr-paper)}${T}>#sug652${R} .ln125{border-width:0!important}`;document.head.append(st);try{render()}catch(e){console.error(e)}})();
+// Ciclo 670 — ao vivo na prova: quem corre cria um link, e quem recebe vê no navegador onde a pessoa está, os km e a chegada prevista. Só existe com "aovivo" em mr.config.json.
+// O que sai vai cifrado (AES-GCM), e a chave fica só no link: o servidor guarda um texto que não consegue ler, e só o último envio (servidor/turma.sql).
+// "viva670" = {id: prova, ref: endereço, seg: segredo para enviar, ch: chave, nome, ate: validade, fim: chegada ainda não enviada, apaga: 1 quando falta apagar}.
+(function(){const X=window.A64,R=window.RUN81,D=window.DIA94,PC=window.PC106;let CF={};try{CF=JSON.parse(document.getElementById('atlas-config').textContent)}catch{}const T=CF.turma;if(!X||!R||!D||!T?.aovivo||!CF.siteUrl||!window.crypto?.subtle)return;
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),V=()=>state.viva670,CADA=15000,PAUSA=60000,MAX=12*36e5,B22=/^[\w-]{22}$/;
+const guarda=o=>mutate(s=>{if(o)s.viva670=o;else delete s.viva670});
+const confere=v=>{const o=v?.viva670;if(o===undefined)return;if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.id!=='string'||!o.id||o.id.length>120||![o.ref,o.seg,o.ch].every(t=>typeof t==='string'&&B22.test(t))||typeof o.nome!=='string'||o.nome.length>24||!Number.isFinite(o.ate)||o.apaga!==undefined&&o.apaga!==1||o.fim!==undefined&&!(o.fim&&Number.isFinite(o.fim.d)&&Number.isFinite(o.fim.t)))throw Error('Link do ao vivo inválido.')};
+{const v=validate;validate=function(s){confere(s);return v(s)}}
+// ---------- cifra ----------
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},de64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),novo=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
+async function cifra(ch,o){const k=await crypto.subtle.importKey('raw',de64(ch),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
+async function rpc(f,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(T.url+'/rest/v1/rpc/tm_aovivo_'+f,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:{'content-type':'application/json',apikey:T.key},body:JSON.stringify(o)}),x=await r.text();if(!r.ok)throw Error('rede');return x?JSON.parse(x):null}finally{clearTimeout(t)}}
+// ---------- o que sai ----------
+const prova=id=>R.races().find(r=>r.id===id)||R.my(id);
+function base(v){const r=prova(v.id),m=R.my(v.id)?.meta,L=(r?.dist||[]).filter(k=>k>0),km=m?.km||(L.length===1?L[0]:0),q=r&&km?D.curso(r,km):null;return {v:1,n:v.nome,p:String(r?.nome||'Prova').slice(0,160),k:km,...(q?{ll:q.ll,...(q.alt?{a:q.alt}:{}),e:q.edicao}:{})}}
+const abre=async v=>rpc('abre',{ref:v.ref,segredo:v.seg,base:await cifra(v.ch,base(v))});
+const metros=r=>Math.max(0,Math.round((r.sum?.dist||0)+(r.dia94?.adj||0)));
+function agora(r){const g=r.dia94,d=metros(r),t=Math.max(0,Math.round((X.agora()-r.t0)/1000)),km=(g.km||base(V()).k)*1000,f=r.fix||r.pts[r.pts.length-1];
+ // chegada prevista: pela estratégia, quando há meta; sem meta, pelo ritmo até aqui, depois do primeiro km
+ const falta=!km||d<500||d>=km?0:g.t?Math.max(0,g.t-D.delta(r)-t):d>=1000?(km-d)*t/d:0;
+ return {s:r.paused?2:1,d,t,...(falta?{c:Math.round(Date.now()/1000+falta)}:{}),...(f?{ll:[+(+f[0]).toFixed(5),+(+f[1]).toFixed(5)],i:Math.max(0,Math.round((Date.now()-f[2])/1000))}:{})}}
+// ---------- envio: um de cada vez, sempre o ponto mais novo; o que falhou não é repetido, porque o seguinte vale mais ----------
+let indo=false,tentou=0,foi=0,falhou=false;
+const minha=r=>!!(r?.dia94&&V()&&r.dia94.id===V().id&&!V().fim&&!V().apaga&&Date.now()-r.t0<MAX);
+const acabou=(r,v)=>{const k=(r.dia94.km||base(v).k)*1000,d=metros(r);return r.dia94.end||k&&d>=k?{d:k||d,t:r.dia94.end||Math.max(0,Math.round((X.agora()-r.t0)/1000))}:null};
+async function passo(){const v=V();if(!v||indo)return;const r=X.state(),g=minha(r),t=Date.now();
+ // a prova acabou: a localização para de sair, mesmo que a pessoa demore a tocar em Concluir
+ if(g){const f=acabou(r,v);if(f){guarda({...v,fim:f});tentou=0;return passo()}}
+ // a gravação foi descartada, ou a pessoa não correu até o link vencer
+ else if(!v.fim&&!v.apaga&&(usou===v.ref&&!r||t>v.ate)){usou='';guarda({...v,apaga:1});tentou=0;return passo()}
+ if(g)usou=v.ref;if(!g&&!v.fim&&!v.apaga)return;if(t-tentou<(g&&r.paused&&foi?PAUSA:CADA))return;
+ indo=true;tentou=t;try{
+  if(v.apaga){await rpc('manda',{ref:v.ref,segredo:v.seg,dados:null});if(V()?.ref===v.ref)guarda()}
+  else{const o=v.fim?{s:3,d:Math.round(v.fim.d),t:Math.round(v.fim.t)}:agora(r),m=async()=>rpc('manda',{ref:v.ref,segredo:v.seg,dados:await cifra(v.ch,o),fim:!!v.fim});
+   // ficou horas sem sinal e o servidor já tinha apagado: abre de novo no mesmo endereço
+   if(!await m()&&V()?.ref===v.ref){await abre(v);await m()}
+   if(v.fim&&V()?.ref===v.ref)guarda()}
+  foi=Date.now();falhou=false}catch{falhou=true;/* a chegada e o pedido de apagar insistem por um dia */if((v.fim||v.apaga)&&t>v.ate+864e5)guarda()}finally{indo=false;linha();D.paint()}}
+let usou='';const roda=()=>{try{passo().catch(()=>{})}catch(e){console.error('viva670',e)}};
+X.hooks.feed.push(roda);setInterval(roda,5000);
+X.hooks.finish.push((r,a)=>{const v=V();if(!v||!minha(r)||!a)return;/* se salvar falhar, a gravação volta em pausa e o ao vivo continua */setTimeout(()=>{if(X.state()||V()?.ref!==v.ref||V().fim||V().apaga)return;usou='';guarda({...V(),fim:{d:a.dist+(r.dia94.adj||0),t:a.elapsed||0}});tentou=0;roda()})});
+// ---------- tela da gravação ----------
+function linha(){const r=X.state(),w=document.querySelector('#a64dlg .a64-live')&&$('a64wo');let b=$('vv670');if(!w||!minha(r)){b?.remove();return}if(!b){b=document.createElement('div');b.id='vv670';b.innerHTML='<p><i aria-hidden="true"></i><span></span></p><button type="button" data-v670="para">Parar o ao vivo</button>';($('lv94')||w).after(b)}
+ const t=falhou?'Ao vivo sem sinal. O app tenta de novo sozinho.':foi?'Ao vivo: quem tem o link vê onde você está.':'Ao vivo: começando.',s=b.querySelector('span');if(s.textContent!==t)s.textContent=t;b.classList.toggle('sem',falhou)}
+X.hooks.live.push(linha);
+// ---------- criar e mandar o link ----------
+const link=v=>`${CF.siteUrl}aovivo.html#v=${v.ref}${v.ch}`,vivo=id=>{const v=V();return v&&v.id===id&&!v.fim&&!v.apaga&&Date.now()<v.ate?v:null};
+const texto=v=>{const r=prova(v.id);return `Acompanhe ${v.nome||'a minha corrida'} ao vivo${r?.nome?` na prova ${r.nome}`:''}. Abra no navegador, sem instalar nada: ${link(v)}`};
+const botao=(x,n)=>n>1||V()?.fim||V()?.apaga?'':`<button type="button" data-v670="abre" data-id="${esc(x.id)}">${vivo(x.id)?'Ao vivo: link criado':'Correr ao vivo'}</button>`;
+let P=null;function tela(id){const x=R.my(id);if(!x)return;P=id;const v=vivo(id),b=base({id,nome:''});X.show('Ao vivo na prova',`${R.topo(prova(id)||x)}${v?`<p role="status"><b>Link criado.</b> O ao vivo começa quando você tocar em Começar a prova.</p><button type="button" class="primary p90b" data-v670="manda">Mandar pelo WhatsApp</button><div class="a64-row"><button type="button" data-v670="copia">Copiar o link</button><button type="button" data-v670="desliga">Desligar e apagar</button></div><p class="muted a64-small">Quem tiver o link vê onde você está e pode repassar. Mande só para quem você confia.</p>`:
+ `<p>Família e amigos veem no navegador, sem instalar nada, ${b.ll?'em que ponto do percurso você está':'onde você está'}, quantos km já fez e a hora prevista de chegada.</p>
+ <section class="av670"><h3>O que você autoriza</h3><p><b>O RUN by MR envia a sua localização exata, a distância e o tempo durante esta prova, mesmo com a tela apagada, para mostrar a quem tiver o link.</b></p><ul><li>Começa em “Começar a prova” e para na chegada.</li><li>Vai cifrado: só quem tem o link consegue ler.</li><li>O servidor guarda só o último ponto e o apaga na chegada. Fica por 2 horas um aviso com a distância e o tempo.</li><li>Você pode parar quando quiser.</li></ul></section>
+ <label for="n670">Seu nome para quem acompanha (opcional)</label><input id="n670" maxlength="24" autocomplete="off" placeholder="Como te chamam"><button type="button" class="primary p90b" data-v670="cria">Autorizo e quero o link</button><p id="e670" role="status"></p><p class="muted a64-small">Leve o celular com internet. Onde não houver sinal, a página mostra o último ponto e a hora dele.${b.ll?'':' Esta prova ainda não tem percurso no app: aparecem os km e um botão para ver o ponto no mapa.'}</p>`}`)}
+async function cria(b){const x=R.my(P);if(!x||b.disabled)return;const v={id:P,ref:novo(),seg:novo(),ch:novo(),nome:$('n670').value.replace(/[\p{Cc}\p{Cf}\s]+/gu,' ').trim().slice(0,24),ate:Date.now()+36*36e5},velho=V();b.disabled=true;b.textContent='Criando…';
+ try{if(velho){await rpc('manda',{ref:velho.ref,segredo:velho.seg,dados:null})}await abre(v);guarda(v);foi=tentou=0;falhou=false;usou='';D.paint();if($('a64dlg').open&&P===v.id&&b.isConnected){X.resetNav();tela(v.id);$('a64dlg').querySelector('[data-v670=manda]')?.focus()}}
+ catch{if(b.isConnected){b.disabled=false;b.textContent='Autorizo e quero o link';$('e670').textContent='Não deu para criar o link agora. Confira a internet e tente de novo.'}}}
+function desliga(){const v=V();if(!v)return;guarda({...v,apaga:1});tentou=0;roda();linha();D.paint()}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v670]');if(!b)return;const k=b.dataset.v670,v=V();try{
+ if(k==='abre')return tela(b.dataset.id);if(k==='cria')return void cria(b);if(k==='manda')return v&&X.sendWhats(texto(v));
+ if(k==='copia')return v&&atlasShell.copia(link(v)).then(()=>X.msg('Link copiado.'),()=>X.msg('Não foi possível copiar.'));
+ if(k==='desliga'){desliga();$('a64dlg').close();return X.msg('Ao vivo desligado. O link vai parar de funcionar.')}
+ if(k==='para'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Toque de novo para parar';return}desliga();return X.msg('Ao vivo desligado. A gravação continua.')}}catch(x){X.msg(x.message)}});
+const st=document.createElement('style');st.textContent=`.av670{margin:12px 0;padding:14px;border-radius:16px;background:var(--mr-tint)}html body.mr88 .av670 h3{margin:0 0 6px}.av670 p{margin:0 0 8px}.av670 ul{margin:0;padding-left:20px}.av670 li{margin:4px 0}#vv670{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:18px;background:var(--mr-tint);color:var(--mr-text)}#vv670 p{flex:1 1 180px;margin:0}#vv670 i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--mr-link)}#vv670.sem i{background:#e0483e}html body.mr88 #vv670 button{min-height:44px;margin:0}`;document.head.append(st);
+window.VIVA670={botao,passo:()=>{tentou=0;return passo()},link,base,agora};D.paint()})();
 </script></body></html>

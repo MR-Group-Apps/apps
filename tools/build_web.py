@@ -52,8 +52,8 @@ def turma(cfg):
         raise ValueError("turma.url precisa ser o endereço do projeto, como https://abc.supabase.co")
     if not re.fullmatch(r"sb_publishable_[\w-]+", t.get("key") or ""):
         raise ValueError("turma.key precisa ser a chave pública (sb_publishable_...); a chave secreta nunca entra aqui")
-    # "dupla", "duelo", "marcado" e "niveis" só depois de rodar servidor/turma.sql de novo no projeto (docs/TURMA.md)
-    return {"url": t["url"], "key": t["key"], **{k: True for k in ("dupla", "duelo", "marcado", "niveis") if t.get(k) is True}}
+    # "dupla", "duelo", "marcado", "niveis" e "aovivo" só depois de rodar servidor/turma.sql de novo no projeto (docs/TURMA.md)
+    return {"url": t["url"], "key": t["key"], **{k: True for k in ("dupla", "duelo", "marcado", "niveis", "aovivo") if t.get(k) is True}}
 
 def apk_name(p):
     return p.get("apk") or f"mr-{p['id']}.apk"
@@ -99,10 +99,10 @@ def policy(cfg):
     t = (ROOT / "shell/privacidade.html").read_text(encoding="utf-8")
     fora = "sem-turma" if turma(cfg) else "turma"
     t = re.sub(rf"<!--{fora}-->.*?<!--/{fora}-->", "", t, flags=re.S)
-    for k in ("dupla", "duelo", "marcado", "niveis"):
-        if not (turma(cfg) or {}).get(k):
-            t = re.sub(rf"<!--{k}-->.*?<!--/{k}-->", "", t, flags=re.S)
-    t = re.sub(r"<!--/?(?:(?:sem-)?turma|dupla|duelo|marcado|niveis)-->", "", t)
+    for k in ("dupla", "duelo", "marcado", "niveis", "aovivo"):
+        sai = f"sem-{k}" if (turma(cfg) or {}).get(k) else k
+        t = re.sub(rf"<!--{sai}-->.*?<!--/{sai}-->", "", t, flags=re.S)
+    t = re.sub(r"<!--/?(?:(?:sem-)?(?:turma|aovivo)|dupla|duelo|marcado|niveis)-->", "", t)
     for k, v in {"{{CONTROLLER}}": cfg["controller"], "{{EMAIL}}": cfg["privacyEmail"], "{{POLICY}}": cfg["policyVersion"], "{{VERSION}}": cfg["versionName"]}.items():
         t = t.replace(k, html.escape(v))
     assert "{{" not in t
@@ -229,11 +229,21 @@ def development_page(prod):
 '''
 
 
+def aovivo_page(cfg):
+    """Página que quem acompanha abre no navegador (docs/AO_VIVO.md). Só existe com "aovivo" ligado."""
+    tm = turma(cfg) or {}
+    if not tm.get("aovivo"):
+        return None
+    return (ROOT / "shell/aovivo.html").read_text(encoding="utf-8").replace("{{URL}}", tm["url"]).replace("{{KEY}}", tm["key"])
+
+
 def public_site(out, site, cfg, public_cfg, site_url, apk_base, hub_apk_url, public_ids):
     web = out / "web"
     web.mkdir(parents=True)
     for name in ("privacidade.html", "verificar.html", "agendar.html", "treino.html", "excluir-conta.html"):
         shutil.copy(site / name, out)
+    if (site / "aovivo.html").exists():
+        shutil.copy(site / "aovivo.html", out)
     for name in ("atlas-shell.js", "atlas-shell.css", "privacidade.html", "verificar.html",
                  "mr-som.mp3", "abertura.webm", "corridas.json", "municipios.json", "locais.json"):
         source = site / "web" / name
@@ -327,6 +337,8 @@ def main():
     # endereço pedido pela Play Store na parte de exclusão de conta
     (site / "excluir-conta.html").write_text((ROOT / "shell/excluir-conta.html").read_text(encoding="utf-8").replace("{{EMAIL}}", cfg["privacyEmail"]), encoding="utf-8")
     (site / "treino.html").write_text((ROOT / "shell/treino.html").read_text(encoding="utf-8").replace("{{PACKAGE}}", package(cfg, next(p for p in cfg["products"] if p["id"] == "saude"))), encoding="utf-8")
+    if aovivo_page(cfg):
+        (site / "aovivo.html").write_text(aovivo_page(cfg), encoding="utf-8")
     (site / "index.html").write_text(site_page(cfg, site_url, apk_base, hub_apk_url), encoding="utf-8")
     public_site(out / "public-site", site, cfg, public_cfg, site_url, apk_base, hub_apk_url, public_ids)
     info = {"repo": cfg["repo"], "siteUrl": site_url, "apkBase": apk_base, "version": cfg["versionName"],

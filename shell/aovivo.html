@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src {{URL}}; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b0645">
+<meta name="robots" content="noindex">
+<title>Ao vivo na prova · RUN by MR</title>
+<meta name="description" content="Acompanhe a corrida ao vivo no navegador, sem instalar nada.">
+<meta property="og:title" content="Corrida ao vivo · RUN by MR">
+<meta property="og:description" content="Veja os km, o percurso e a chegada prevista, sem instalar nada.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1b0645;color:#f6f0ff}
+.g{display:flex;align-items:center;gap:10px;margin:0 0 20px}.g svg{flex:none}.g svg:first-child{height:44px}.g svg:last-child{height:34px}
+main{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 4px;overflow-wrap:anywhere}p{margin:0 0 12px}.s{color:#cfc0f0;overflow-wrap:anywhere}
+.e{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:700}.e i{flex:none;width:11px;height:11px;border-radius:50%;background:#cfc0f0}.e.on i{background:#d7ff3f}.e.no i{background:#ff8cc3}
+.k{font-size:3.4rem;line-height:1.05;font-weight:800;margin:0;font-variant-numeric:tabular-nums}.k small{display:block;margin-top:6px;line-height:1.3;font-size:1.1rem;font-weight:600;color:#cfc0f0}
+.b{height:10px;border-radius:5px;background:#3d1b80;margin:12px 0 16px;overflow:hidden}.b i{display:block;height:100%;width:0;border-radius:5px;background:#d7ff3f}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 16px}dl div{padding:12px 14px;border-radius:16px;background:#2e0d6b}dt{font-size:14px;color:#cfc0f0}dd{margin:0;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+svg.m{display:block;width:100%;height:auto;margin:0 0 6px;border-radius:18px;background:#2e0d6b}.m polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}.m text{font:700 11px system-ui,sans-serif;text-anchor:middle;fill:#1b0645}
+.c{display:flex;align-items:center;justify-content:center;min-height:52px;box-sizing:border-box;padding:8px 14px;border-radius:99px;margin:12px 0;font-weight:700;text-decoration:none;text-align:center;border:1px solid #7d4bea;color:#fff}.c:focus-visible{outline:3px solid #ff8cc3;outline-offset:2px}
+.n{font-size:14px;color:#cfc0f0}.n a{color:#d7ff3f}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="g" role="img" aria-label="RUN by MR"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#3d0f8f"/><g fill="none" stroke-linejoin="round" transform="translate(58 0) skewX(-12)"><path stroke="#d7ff3f" stroke-width="100" d="M168 404V108h112c118 0 118 164 0 164H168m118 0l92 132"/><path stroke="#3d0f8f" stroke-width="26" d="M168 404V108h112c118 0 118 164 0 164H168m118 0l92 132"/></g><circle cx="404" cy="404" r="40" fill="#ff4fa3"/></svg><svg viewBox="-12 -8 500 134" role="img" aria-label="RUN by MR"><g transform="translate(26 0) skewX(-12)"><g fill="none" stroke="#f6f0ff" stroke-width="30"><path d="M8 112V8h44c46 0 46 60 0 60H8m44 0l36 44"/><path d="M128 8v66c0 50 78 50 78 0V8"/><path d="M246 112V8l76 104V8"/></g></g><text x="362" y="118" font-family="Segoe UI,Roboto,sans-serif" font-size="42" fill="#cfc0f0">by</text><text x="409" y="118" font-family="Segoe UI,Roboto,sans-serif" font-size="42" font-weight="800" fill="#d7ff3f">MR</text></svg></div>
+<h1 id="t">Ao vivo na prova</h1>
+<p class="s" id="p"></p>
+<p class="e" id="e" role="status"><i aria-hidden="true"></i><span id="et">Abrindo…</span></p>
+<div id="v" hidden>
+<p class="k"><span id="km"></span> <small id="de"></small></p>
+<div class="b" aria-hidden="true"><i id="br"></i></div>
+<dl><div><dt>Tempo</dt><dd id="tp"></dd></div><div id="cx"><dt>Chegada prevista</dt><dd id="ch"></dd></div><div id="sx"><dt id="sl"></dt><dd id="sb"></dd></div></dl>
+</div>
+<svg class="m" id="m" role="img" hidden></svg>
+<p class="n" id="fo" hidden>O ponto está fora do percurso desenhado. Veja no Google Maps.</p>
+<a class="c" id="gm" target="_blank" rel="noopener noreferrer" hidden>Ver no Google Maps</a>
+<p class="n" id="em"></p>
+<p class="n" id="od" hidden>Percurso aproximado, não oficial. Mapa © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.</p>
+<p class="n">A distância vem do GPS do celular de quem corre. Não é o resultado oficial nem serviço de socorro. <a href="privacidade.html">Privacidade</a></p>
+</main>
+<script>
+(function(){
+// O que chega do servidor está cifrado; a chave vem depois do # do link, que o navegador não envia a ninguém. Tudo entra na tela como texto.
+const $=id=>document.getElementById(id),m=/^#v=([\w-]{22})([\w-]{22})$/.exec(location.hash),U='{{URL}}',K='{{KEY}}',num=v=>typeof v==='number'&&isFinite(v);
+const n1=(v,c=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:c===2?2:0,maximumFractionDigits:c}),hms=t=>{t=Math.round(t);const h=t/3600|0,q=(t%3600)/60|0,s=t%60,z=x=>String(x).padStart(2,'0');return h?h+':'+z(q)+':'+z(s):q+':'+z(s)};
+const KM=k=>Math.abs(k-42.195)<.3?'42 km':Math.abs(k-21.0975)<.2?'21 km':n1(k)+' km',ha=s=>s<60?'há menos de 1 minuto':s<3600?'há '+(s/60|0)+' min':'há '+(s/3600|0)+' h '+((s%3600)/60|0)+' min';
+let ch,B=null,D=null,em=0,fim=false,erro=false,G=null,tm=0,morto=false;
+const de64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function abre(t){const u=de64(t),k=ch||(ch=await crypto.subtle.importKey('raw',de64(m[2]),'AES-GCM',false,['decrypt']));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
+function pts(s){const o=[];let i=0,a=0,b=0;const um=()=>{let r=0,h=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&31)<<h;h+=5}while(c>=32&&i<s.length);return r&1?~(r>>1):r>>1};while(i<s.length){a+=um();b+=um();o.push([a/1e5,b/1e5])}return o}
+// maior subida: maior ganho de altitude sem descer mais de 4 m no meio (a mesma conta do app)
+function subida(A,km){let q={g:0};for(let i=0;i<A.length;i++){let t=A[i],tj=i;for(let j=i+1;j<A.length;j++){if(A[j]>t){t=A[j];tj=j}if(t-A[j]>4)break}if(t-A[i]>q.g)q={g:t-A[i],i,j:tj}}if(q.g<10)return null;while(A[q.i+1]<=A[q.i])q.i++;return {g:Math.round(q.g),a:q.i/(A.length-1)*km,b:q.j/(A.length-1)*km}}
+function prepara(){if(typeof B.ll!=='string')return;const P=pts(B.ll);if(P.length<2||P.some(q=>!num(q[0])||!num(q[1])||Math.abs(q[0])>90||Math.abs(q[1])>180))return;
+ const la=P.map(q=>q[0]),lo=P.map(q=>q[1]),a=Math.min(...la),b=Math.max(...la),c=Math.min(...lo),d=Math.max(...lo),k=Math.cos((a+b)/2*Math.PI/180),w=340,pad=24,s=Math.min((w-2*pad)/((d-c)*k||1e-6),(300-2*pad)/((b-a)||1e-6)),H=(b-a)*s+2*pad,ox=(w-(d-c)*k*s)/2;
+ G={P,k,H,w,xy:q=>[ox+(q[1]-c)*k*s,H-pad-(q[0]-a)*s],up:Array.isArray(B.a)&&B.a.length>1&&B.a.every(num)?subida(B.a,B.k):null}}
+// distância, em metros, do ponto ao desenho
+function longe(q){let r=1e9;const x=p=>[(p[1]-q[1])*G.k*111320,(p[0]-q[0])*111320];for(let i=1;i<G.P.length;i++){const a=x(G.P[i-1]),b=x(G.P[i]),dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,-(a[0]*dx+a[1]*dy)/((dx*dx+dy*dy)||1)));r=Math.min(r,Math.hypot(a[0]+t*dx,a[1]+t*dy))}return r}
+function mapa(ll){const f=q=>q.map(v=>v.toFixed(1)).join(','),L=G.P.map(q=>f(G.xy(q))).join(' '),S=G.xy(G.P[0]),E=G.xy(G.P[G.P.length-1]),j=Math.hypot(S[0]-E[0],S[1]-E[1])<22,c=(q,t,cor)=>'<g transform="translate('+f(q)+')"><circle r="11" fill="'+cor+'"/><text y="4">'+t+'</text></g>',v=ll&&G.xy(ll);
+ $('m').setAttribute('viewBox','0 0 '+G.w+' '+G.H.toFixed(0));$('m').setAttribute('aria-label','Desenho do percurso'+(ll?', com o ponto onde a pessoa está':''));
+ $('m').innerHTML='<polyline stroke="#7d4bea" stroke-width="5" points="'+L+'"/>'+(j?c(E,'L/C','#cfc0f0'):c(S,'L','#cfc0f0')+c(E,'C','#cfc0f0'))+(v?'<g transform="translate('+f(v)+')"><circle r="13" fill="#d7ff3f" fill-opacity=".3"/><circle r="8" fill="#d7ff3f" stroke="#1b0645" stroke-width="2.5"/></g>':'')}
+function pinta(){const nome=B&&typeof B.n==='string'&&B.n?B.n:'',quem=nome||'Quem corre',s=D?.s,idade=em?Math.max(0,Math.round((Date.now()-em)/1000)):0,velho=!fim&&s!==2&&idade>180,e=$('e');
+ if(morto){$('et').textContent=morto;e.className='e no';for(const i of ['gm','fo','em','v','od'])$(i).hidden=true;$('m').setAttribute('hidden','');return}
+ if(!B)return;$('t').textContent=nome?nome+' ao vivo':'Corrida ao vivo';$('p').textContent=typeof B.p==='string'?B.p:'';
+ const km=num(B.k)&&B.k>0?B.k:0,d=D&&num(D.d)?D.d/1000:0,chegou=fim&&(!km||d>=km*.95);
+ e.className='e '+(erro||velho?'no':D&&!fim?'on':'');
+ $('et').textContent=erro?'Sem conexão. Tentando de novo…':!D?'Esperando a largada. Deixe esta página aberta.':fim?chegou?quem+' chegou!':quem+' terminou a gravação.':velho?'Sem sinal do celular. Este é o último ponto.':s===2?'Em pausa':'Ao vivo';
+ $('v').hidden=!D;if(D){$('km').textContent=n1(d,2)+' km';$('de').textContent=km?fim?'de '+KM(km):'de '+KM(km)+(d<km?', faltam '+n1(km-d)+' km':''):'';$('br').style.width=km?Math.min(100,d/km*100)+'%':'0';$('br').parentNode.hidden=!km;$('tp').textContent=num(D.t)?hms(D.t):'';
+  const c=!fim&&num(D.c);$('cx').hidden=!c;if(c)$('ch').textContent=new Date(D.c*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const u=G?.up,on=u&&!fim&&d<u.b;$('sx').hidden=!on;if(on){$('sl').textContent=d<u.a?'Maior subida em':'Na maior subida até';$('sb').textContent=d<u.a?n1(u.a-d)+' km':'km '+n1(u.b)}}
+ const ll=!fim&&Array.isArray(D?.ll)&&D.ll.length===2&&D.ll.every(num)&&Math.abs(D.ll[0])<=90&&Math.abs(D.ll[1])<=180?D.ll:null,fora=!!(G&&ll&&longe(ll)>300);
+ $('m').toggleAttribute('hidden',!G);$('od').hidden=!G;if(G)mapa(fora?null:ll);$('fo').hidden=!fora;
+ $('gm').hidden=!ll;if(ll)$('gm').href='https://www.google.com/maps/search/?api=1&query='+ll[0].toFixed(5)+','+ll[1].toFixed(5);
+ $('em').hidden=!em;if(em)$('em').textContent=fim?'Tempo e distância pelo GPS. O resultado oficial é o da organização.':'Último ponto '+ha(idade)+'.'}
+async function busca(){clearTimeout(tm);if(document.hidden||morto)return;const c=new AbortController(),x=setTimeout(()=>c.abort(),12000);let j;
+ try{const r=await fetch(U+'/rest/v1/rpc/tm_aovivo_ve',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:{'content-type':'application/json',apikey:K},body:JSON.stringify({ref:m[1],tudo:!B})});if(!r.ok)throw 0;j=await r.json();erro=false}catch{erro=true;if(!B)$('et').textContent='Sem conexão. Tentando de novo…'}finally{clearTimeout(x)}
+ if(!erro){if(!j)morto=B?'O ao vivo foi encerrado.':'Este link já terminou ou não vale mais.';else try{if(!B){B=await abre(j.base);prepara()}if(j.dados){D=await abre(j.dados);/* conta também a idade do ponto na hora do envio: sem GPS, o envio segue e o ponto é o mesmo */em=Date.now()-((+j.idade||0)+(num(D.i)?D.i:0))*1000}fim=!!j.fim}catch{morto='Link incompleto. Peça para mandarem de novo.'}}
+ pinta();if(!fim&&!morto)tm=setTimeout(busca,erro||D?15000:30000)}
+if(!m||!window.crypto?.subtle){morto=m?'Este navegador não abre o ao vivo. Tente em outro, atualizado.':'Link incompleto. Peça para mandarem de novo.';pinta();return}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca()});window.addEventListener('hashchange',()=>location.reload());setInterval(pinta,10000);busca()})();
+</script>
+</body>
+</html>

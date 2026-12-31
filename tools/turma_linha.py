@@ -43,7 +43,7 @@ def gera(novo, antigo):
                "p as (select s.nspname e, p.proname n, md5(p.prosrc) h, p.oid from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname in ('turma','public')), "
                "x as (select 'função '||f.n q from f where not exists (select 1 from p where p.e = f.e and p.n = f.n and p.h = f.h) "
                "union all select 'tabela '||t.n from t where not exists (select 1 from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname = 'turma' and c.relname = t.n and c.relrowsecurity) "
-               "union all select 'acesso '||p.n from p where p.e = 'public' and p.n like 'tm\\_%' and (not has_function_privilege('authenticated', p.oid, 'execute') or (p.n <> 'tm_mensagem' and has_function_privilege('anon', p.oid, 'execute'))) "
+               "union all select 'acesso '||p.n from p where p.e = 'public' and p.n like 'tm\\_%' and (not has_function_privilege('authenticated', p.oid, 'execute') or (p.n <> 'tm_mensagem' and p.n not like 'tm\\_aovivo\\_%' and has_function_privilege('anon', p.oid, 'execute'))) "
                "union all select 'acesso '||p.n from p where p.e = 'turma' and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))) "
                "select case when count(*) = 0 then 'TUDO CERTO' else 'FALTA: '||string_agg(q, ', ' order by q) end as resultado from x;")
     return sql, confere

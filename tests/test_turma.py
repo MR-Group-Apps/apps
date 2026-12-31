@@ -1,5 +1,5 @@
 # Turma (Ciclo 470): regras do banco e telas do app, com pessoas fictícias e um PostgreSQL temporário.
-# Executar após: python3 tools/build_web.py --repo dono/repositorio. Só uma parte: acrescente banco ou telas.
+# Executar após: python3 tools/build_web.py --repo dono/repositorio. Só uma parte: acrescente banco, telas ou aovivo.
 import sys
 from turma_servidor import Banco, Servidor
 
@@ -40,7 +40,7 @@ def regras(B):
     for t in ('pessoas', 'publicacoes', 'denuncias'):
         nega('permission denied', lambda: B.sql(f'set role authenticated; select * from turma.{t};'), f'acesso: a tabela {t} não abre direto')
     nega('permission denied', lambda: B.sql("set role authenticated; select turma.resumo('a');"), 'acesso: função interna não abre')
-    check(B.sql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname like 'tm\\_%' and ((has_function_privilege('anon',p.oid,'execute') and proname<>'tm_mensagem') or not prosecdef or not 'search_path=\"\"'=any(proconfig))") == '0', 'acesso: toda função tem dono, caminho fixo e nega visitante, menos a de mensagens')
+    check(B.sql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname like 'tm\\_%' and ((has_function_privilege('anon',p.oid,'execute') and proname<>'tm_mensagem' and proname not like 'tm\\_aovivo\\_%') or not prosecdef or not 'search_path=\"\"'=any(proconfig))") == '0', 'acesso: toda função tem dono, caminho fixo e nega visitante, menos a de mensagens e as do ao vivo')
     # grupo e convite
     g = R('ana', 'tm_grupo', nome='  Amigos \n do Parque ')
     G = R('ana', 'tm_estado')['grupos'][0]
@@ -475,9 +475,12 @@ def regras(B):
 
 B = Banco()
 try:
-    if 'telas' not in sys.argv:
+    if not {'telas', 'aovivo'} & set(sys.argv):
         regras(B)
-    if 'banco' not in sys.argv:
+    if not {'telas', 'banco'} & set(sys.argv):
+        from aovivo_telas import aovivo
+        aovivo(Servidor(B), check, nega)
+    if not {'banco', 'aovivo'} & set(sys.argv):
         from turma_telas import telas
         telas(Servidor(B), check)
 finally:

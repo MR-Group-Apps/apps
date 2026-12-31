@@ -1149,6 +1149,54 @@ declare t text := left(btrim(regexp_replace(coalesce(texto, ''), '[\u0001-\u0009
     values (tm_mensagem.ref, tm_mensagem.tipo, t, turma.limpo(contato, 80), turma.limpo(aparelho, 300)) on conflict do nothing;
 end $$;
 
+-- ---------- ao vivo na prova (Ciclo 670) ----------
+-- Quem corre manda, quem tem o link vê. O conteúdo chega cifrado e a chave fica só no link: nem o banco nem a MR conseguem ler o nome, a prova ou o lugar.
+-- Fica só o último envio. Sem conta: não há ligação com a Turma. O endereço e o segredo ficam em sha256.
+create table if not exists turma.aovivo(
+  ref text primary key,
+  segredo text not null,
+  base text not null check (char_length(base) between 40 and 20000), -- nome, prova e percurso, enviados uma vez
+  dados text check (char_length(dados) between 40 and 1000), -- último envio
+  em timestamptz,
+  fim boolean not null default false,
+  vence timestamptz not null);
+create index if not exists aovivo_vence on turma.aovivo(vence);
+
+create or replace function turma.cifra(t text) returns text language sql immutable set search_path = '' as $$
+  select encode(sha256(convert_to(t, 'UTF8')), 'hex') $$;
+
+create or replace function public.tm_aovivo_abre(ref text, segredo text, base text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(tm_aovivo_abre.ref, '') !~ '^[A-Za-z0-9_-]{22}$' or coalesce(tm_aovivo_abre.segredo, '') !~ '^[A-Za-z0-9_-]{22}$'
+    or char_length(coalesce(tm_aovivo_abre.base, '')) not between 40 and 20000 or tm_aovivo_abre.base !~ '^[A-Za-z0-9_-]+$' then raise exception 'formato'; end if;
+  delete from turma.aovivo a where a.vence < now();
+  if (select count(*) from turma.aovivo) >= 2000 then raise exception 'cheio'; end if;
+  insert into turma.aovivo as a (ref, segredo, base, vence) values (turma.cifra(tm_aovivo_abre.ref), turma.cifra(tm_aovivo_abre.segredo), tm_aovivo_abre.base, now() + interval '36 hours')
+    on conflict on constraint aovivo_pkey do nothing;
+end $$;
+
+-- dados nulo apaga na hora. Sem envio por 3 horas, vence; o aviso de chegada, que não leva o lugar, fica 2 horas.
+create or replace function public.tm_aovivo_manda(ref text, segredo text, dados text, fim boolean default false) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from turma.aovivo a where a.vence < now();
+  if tm_aovivo_manda.dados is null then
+    delete from turma.aovivo a where a.ref = turma.cifra(tm_aovivo_manda.ref) and a.segredo = turma.cifra(tm_aovivo_manda.segredo);
+    return found;
+  end if;
+  if char_length(tm_aovivo_manda.dados) not between 40 and 1000 or tm_aovivo_manda.dados !~ '^[A-Za-z0-9_-]+$' then raise exception 'formato'; end if;
+  update turma.aovivo a set dados = tm_aovivo_manda.dados, em = now(), fim = coalesce(tm_aovivo_manda.fim, false),
+      vence = now() + case when tm_aovivo_manda.fim then interval '2 hours' else interval '3 hours' end
+    where a.ref = turma.cifra(tm_aovivo_manda.ref) and a.segredo = turma.cifra(tm_aovivo_manda.segredo) and not a.fim;
+  return found;
+end $$;
+
+create or replace function public.tm_aovivo_ve(ref text, tudo boolean default false) returns jsonb
+language sql security definer set search_path = '' as $$
+  select jsonb_build_object('dados', a.dados, 'idade', floor(extract(epoch from now() - a.em)), 'fim', a.fim) || case when tudo then jsonb_build_object('base', a.base) else '{}' end
+  from turma.aovivo a where a.ref = turma.cifra(tm_aovivo_ve.ref) and a.vence > now() $$;
+
 -- ---------- quem pode chamar ----------
 revoke all on all tables in schema turma from public, anon, authenticated;
 revoke all on all functions in schema turma from public, anon, authenticated;
@@ -1158,6 +1206,8 @@ do $$ declare f record; begin
     execute format('grant execute on function %s to authenticated', f.nome);
   end loop;
 end $$;
--- a única função aberta a quem não tem conta: só grava, nunca lê
+-- "Problema ou sugestão", aberta a quem não tem conta: só grava, nunca lê
 grant execute on function public.tm_mensagem(uuid, text, text, text, text) to anon;
+-- ao vivo na prova: também sem conta. Só devolve texto cifrado, e só a quem já tem o endereço
+grant execute on function public.tm_aovivo_abre(text, text, text), public.tm_aovivo_manda(text, text, text, boolean), public.tm_aovivo_ve(text, boolean) to anon;
 notify pgrst, 'reload schema';
