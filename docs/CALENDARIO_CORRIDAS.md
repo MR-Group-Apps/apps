@@ -130,6 +130,7 @@ Cada cartão pode mostrar uma foto no topo: a da prova, se houver; senão a do l
 - Depois da prova, o coletor procura no site oficial um link “Resultados/Classificação” e o mostra como **Resultado oficial** por 60 dias.
 - Os **vencedores** com tempo entram em `data/resultados.json`, copiados do resultado oficial e sempre com `fonte` (nome e link). Sem fonte, o coletor recusa o item.
 - Por que não é tudo automático: os resultados ficam em sistemas de cronometragem de formatos diferentes, muitos com regras contra coleta. Nomes de atletas são dados pessoais, então o app mostra só os vencedores gerais já divulgados publicamente, nunca a lista completa.
+- **Galeria:** com `galeria` (`nome` e `url`), o resultado ganha o botão "Ver fotos de" e o ano, que abre a galeria no site do dono. O app não copia nem mostra essas fotos.
 
 ## Como acrescentar fontes
 1. **Calendário oficial em tabela** (prefeituras, federações): inclua um item em `FONTES_TABELA` no coletor, com nome, URLs, país, UF e cidade. O leitor reconhece tabelas com as colunas DATA e NOME DO EVENTO (e, se houver, HORA, DISTÂNCIA, LOCAL e SITE).

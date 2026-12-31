@@ -3212,7 +3212,7 @@ def provas_enxuta(b):
     provas = {'versao': 1, 'atualizado': d(0), 'corridas': [{**base, 'id': f'x{i}', 'nome': f'Prova {i}', 'data': d(3 + 40 * i)} for i in range(8)],
               'resultados': [{'id': 'r1', 'nome': 'Prova passada', 'data': d(-6), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'}},
                              {'id': 'r2', 'nome': 'Prova de hoje', 'data': d(0), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'},
-                              'vencedores': [{'prova': '15 km', 'sexo': 'M', 'nome': 'Fulano', 'tempo': '44:22'}]},
+                              'galeria': {'nome': 'Jornal <b>x</b>', 'url': 'https://exemplo.com/fotos'}, 'vencedores': [{'prova': '15 km', 'sexo': 'M', 'nome': 'Fulano', 'tempo': '44:22'}]},
                              {'id': 'r3', 'nome': 'Prova de hoje sem vencedor', 'data': d(0), 'pais': 'BR', 'uf': 'RS', 'cidade': 'Santa Maria', 'fonte': {'nome': 'Teste', 'url': 'https://exemplo.com/r'}}]}
     for rota in ('**/corridas.json*', 'https://raw.githubusercontent.com/**'):
         c.route(rota, lambda r: r.fulfill(json=provas, headers={'Access-Control-Allow-Origin': '*'}))
@@ -3226,6 +3226,8 @@ def provas_enxuta(b):
     check(p.evaluate(larga, 'DejaVu Sans') < 60, 'provas: os atalhos ficam em uma linha mesmo com uma fonte do sistema mais larga')
     ordem = "['fl90','ry81','rl81','rmore81','rres81','rs81'].map(k=>topo(document.getElementById(k)))"
     check(p.evaluate("[...document.querySelectorAll('#rresl81 .rrs81>b')].map(e=>e.textContent).join()") == 'Prova de hoje,Prova passada', 'provas: o resultado aparece no próprio dia quando já há vencedor')
+    fotos = p.locator('#rresl81 a', has_text='Ver fotos de')
+    check(fotos.count() == 1 and fotos.text_content() == f'Ver fotos de {hoje.year}' and fotos.get_attribute('href') == 'https://exemplo.com/fotos' and 'Jornal <b>x</b>' in p.locator('#rresl81').text_content(), 'provas: a galeria de fotos abre no site do dono, e só onde há galeria')
     check(p.evaluate(ordem) == sorted(p.evaluate(ordem)) and p.locator('#rup81').is_visible(), 'provas: resultados e Atualizar ficam depois da lista')
     check(p.evaluate("[...document.querySelectorAll('.rym81')].every(e=>e.offsetHeight>=44&&e.offsetWidth>=44)&&document.documentElement.scrollWidth<=innerWidth"), 'provas: meses com alvo de 44 px, sem alargar a página')
     p.locator('.rym81:not(:disabled)').last.click()

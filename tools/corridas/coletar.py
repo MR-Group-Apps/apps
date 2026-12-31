@@ -596,6 +596,8 @@ def validar_res(x):
         assert set(v) <= {'prova', 'sexo', 'nome', 'pais', 'tempo'} and v['sexo'] in ('M', 'F') and re.fullmatch(r'\d{1,2}:\d{2}(:\d{2})?', v['tempo']), v
     if x.get('oficial'):
         assert x['oficial'].startswith('https://'), x
+    if x.get('galeria'):  # só o endereço: as fotos continuam no site do dono
+        assert ok_url(x['galeria']['url']) and 0 < len(x['galeria']['nome']) <= 60, x
 
 
 def resultados(rede, antes, hoje, log, offline):
