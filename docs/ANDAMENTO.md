@@ -52,6 +52,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Conferir os planos de pedal e a potência com pedais e arquivos reais | Titular | A testar |
 | Ao vivo na prova: link para acompanhar quem corre, com narração, torcida e palpites | A | Na `main`, desligado ([PR 36](https://github.com/MR-Group-Apps/apps/pull/36)). Falta testar em um celular com a tela apagada. Ligar depende do ok do titular, do servidor e da ficha da loja. Ver `AO_VIVO.md` |
 | Testar o vídeo do avatar em um celular Android: tempo para criar e envio ao Instagram | Titular | A testar |
+| Temporada em episódios: cada treino vira um vídeo de 15 segundos para postar | A | Em PR, à espera do ok do titular. Falta testar em um celular Android. Ver `EPISODIOS.md` |
 | Mapa de ruas sem internet | A | Adiado pelo titular em 30/12/2026: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
