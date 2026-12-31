@@ -6342,7 +6342,7 @@ def cabecalho_da_prova(b):
             p.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
         k = p.locator('.rc81[data-r=d90]')
         check(k.locator('.fa354').inner_text() == 'Faltam 90 dias' and p.locator('.rc81[data-r=d1] .fa354').count() == 0, n + ': a salva mostra os dias que faltam')
-        check(p.evaluate("(c=>[...c.querySelectorAll('.sv355 button')].map(b=>b.textContent).join()==='Meta,Treinar,Estratégia'&&[...c.querySelectorAll('.sv355 button')].every(b=>b.offsetHeight>=43&&b.scrollWidth<=b.clientWidth+1&&b.getBoundingClientRect().right<=c.getBoundingClientRect().right))(document.querySelector('.rc81[data-r=d90]'))"), n + ': meta, treino e estratégia cabem no cartão')
+        check(p.evaluate("(c=>[...c.querySelectorAll('.sv355 button')].map(b=>b.textContent).join()==='Minha prova,Meta,Treinar,Estratégia'&&[...c.querySelectorAll('.sv355 button')].every(b=>b.offsetHeight>=43&&b.scrollWidth<=b.clientWidth+1&&b.getBoundingClientRect().right<=c.getBoundingClientRect().right))(document.querySelector('.rc81[data-r=d90]'))"), n + ': meta, treino e estratégia cabem no cartão')
         k.locator('[data-g=open]').click()
         k.locator('[data-g=t]').fill('55:00')
         k.locator('[data-g=ok]').click()
@@ -10529,7 +10529,87 @@ def etiqueta_lugar(b):
     c.close()
 
 
-BLOCOS = [foto_do_lugar, planos_de_pedal, treino_sugerido, potencia, metas_e_ritmo, etiqueta_lugar, prova_hibrida, album_de_provas, iphone_icone, abas, galaxy, foco, impressao, escuro, gps_pausa, gps_pausa_automatica, gps_recupera, gps_avisos, abas_gravando, visual, corte, volta, locais, calendario, situacao_inscricao, valores_inscricao, distancia, localizacao, abertura, relogio, forca, volei, tempo, subidas, agua, recupera_prova, atualizacao, instalar, esportes, maratona, percurso, arquivar, aparencia, partes, backup, telas, publico, casa, copia, corrida_longa, hora_volta, treino_link, semana_link, primeiros_minutos, print_tela, um_toque, revisao, passos, na_rua, esteira, voz_escolha, leitor_tela, largada, relatar, conjunto, fim_atividade, compartilhar, promessas, copia_grande, so_esta_vez, comparar, achar, widget, inicio_enxuto, enxuto, provas_enxuta, letra_grande, tela_atividade, editar_progresso, tela_estreita, registrar_mao, conta_ao_vivo, cronometro_visivel, peso_treino, leitura, gravacao_leve, dados_backup, app_vazio, muitos_anos, sem_corrida, assessoria, deitado, janelas_estreitas, treinos_do_esporte, desafios_do_tamanho, ficha_do_zero, treino_conta, seguir_percurso, tenis, prova_muda, guia_a_vista, palavras_inteiras, virada, ideias_concorrentes, hora_errada, outros_esportes, plano_4_perguntas, fim_do_plano, celular_novo, natacao_no_tempo, cargas, meta_de_peso, registrar, subida_acumulada, series_feitas, escolher_exercicio, descanso_da_pessoa, seus_jogos, ficha_estreita, lembrete_util, compartilha_esporte, corrige_treino, medalha_e_campos, treinao_link, etapas_com_sinal, repetir_recente, meus_percursos, colagem, como_foi_a_prova, volta_da_pausa, recorde_de_carga, volta_na_ficha, suas_marcas, som_abertura, tour, ficha_salva, toque_duplo, ficha_link, aviso_ao_atualizar, abre_do_inicio, logo_mr, icones_registros, outro_esporte, sobre_a_prova, treino_na_hora, exercicio_por_tempo, em_andamento, cronometro_esquecido, recorde_sem_carro, erro_de_digitacao, conferir_carga, vira_o_dia, ficha_compacta, evolucao_exercicio, conta_piscinas, ja_treinou, aviso_no_campo, desfazer_exclusao, copia_antiga, campos_no_escuro, folhas_no_tema, barras_no_impacto, seus_dias, imagens_com_a_marca, contra_o_tempo, medalhas_por_familia, progresso_legivel, meta_de_hoje, juntar_atividades, marcar_volta, volta_pelas_telas, festa_sai_no_toque, historico_do_percurso, meta_com_tempo, percurso_se_desenha, gravacao_tudo_cabe, claro_na_marca, gravacao_esquecida, aparencia_padrao_primeiro, primeiro_uso_na_marca, deitado_e_tablet, voz_a_cada, letra_grande_no_topo, pausa_esquecida, por_do_sol, percurso_plano, pedal_nas_esquinas, pausa_em_outro_lugar, celular_desligou, menu_nas_outras_cores, cores_do_mapa, subida_no_plano, telas_vazias, cronometro_com_anel, anel_das_etapas, resumo_sem_trajeto, ultimo_trecho, qualidade_do_gps, pagina_do_link, parciais, ritmo_do_tiro, sinal_ruim, pausa_sozinha, letra_grande_inteira, cartao_da_prova, foto_deitada, aceite_na_marca, voz_no_alvo, alterna_caminhada, zona_na_hora, relogio_e_pausa, sem_sinal, grade_ferramentas, anel_descanso, series_em_linha, previsao_do_melhor, previsao_igual, carro_nao_treina, gpx_com_pausa, calculadora_ritmo, anilhas, etapas_na_volta, chegada_na_volta, desafios_anel, peso_claro, forca_na_volta, ritmo_no_plano, medalhas_meses, registrar_ritmo, desenho_do_treino, provas_curtas, equipamento_claro, desenho_em_todo_lugar, inicio_baixo, plano_inteiro, montar_semana, estrategia_ajuste, resultado_e_peso, primeira_semana, campo_acima_do_teclado, ritmo_pontos, ano_botao, largada_no_alto, textos_legiveis, tempo_horas, botoes_visiveis, treino_ao_vivo, forca_enxuta, forca_guiada_marcas, onde_treinar_visual, silhueta_trajeto, meses_na_lista, media_nas_parciais, filtros_das_provas, cabecalho_da_prova, perfil_com_resumo, avatar_proprio, inclusao, novidades, avatar_imagem_prova, modelos_sem_fundo, datas, volta_ao_app, menu_por_assunto, registro_em_um_toque, semana_em_barras, provas_abertas_a_vista, meus_dados_claro, convite_direto, sem_palavra_partida, previa_dos_treinos, detalhe_mais_claro, medalhas_em_grupos, gravar_esportes_primeiro, esteira_mostra_a_etapa, boneco3d, voz_para, visual_leve, instagram, avatar_inclusivo, avatar_foto, rosto_da_foto, frase_do_dia, volei_provas, camiseta_prova, contra_voce]
+def minha_prova(b):
+    """Tela "Minha prova": junta inscrição, kit, plano, subidas e previsão; com e sem percurso; e o treino de subida no plano."""
+    real = json.loads((ROOT / 'data/corridas.json').read_text(encoding='utf-8'))
+    morro = next(q for r in real['corridas'] if 'Silvestre' in r['nome'] for q in r.get('percurso', []))
+    reto = next(q for r in real['corridas'] if 'Day Run' in r['nome'] for q in r.get('percurso', []) if q['km'] == 10)
+    dia = lambda n: (dt.date.today() + dt.timedelta(days=n)).isoformat()
+    base = {'pais': 'BR', 'uf': 'RS', 'cidade': 'Porto Alegre', 'paisNome': 'Brasil', 'fonte': 'Teste', 'lat': -30.03, 'lon': -51.2}
+    insc = {'prazo': dia(30), 'obs': 'Largada na praça. Kits em 09/01, das 15h às 18h, na Loja <b>x</b>. Também há caminhada.'}
+    corridas = {'versao': 1, 'atualizado': dia(0), 'corridas': [
+        {**base, 'id': 'm', 'nome': 'Volta dos Morros', 'data': dia(100), 'dist': [5, 15], 'percurso': [morro], 'site': 'https://exemplo.com/m', 'inscricao': insc, 'preco': {'de': 90, 'moeda': 'BRL'}},
+        {**base, 'id': 'r', 'nome': 'Volta Reta', 'data': dia(101), 'dist': [10], 'percurso': [reto]},
+        {**base, 'id': 's', 'nome': 'Volta Sem Percurso', 'data': dia(102), 'dist': [10], 'lugar': {'h': 0, 't': [15, 20, 25], 'chuva': 0, 'relevo': 2}},
+        {**base, 'id': 'z', 'nome': 'Volta de Longe', 'data': dia(5), 'dist': [80]}]}
+    cabe = "document.documentElement.scrollWidth<=innerWidth&&(d=>d.scrollWidth<=d.clientWidth+1)(document.querySelector('dialog[open]'))"
+    for w in (320, 390):
+        c = b.new_context(viewport={'width': w, 'height': 800})
+        for rota in ('**/corridas.json*', 'https://raw.githubusercontent.com/**'):
+            c.route(rota, lambda r: r.fulfill(json=corridas, headers={'Access-Control-Allow-Origin': '*'}))
+        p = begin(goto(c, SAUDE))
+        until(p, 'window.MP681&&window.R90&&window.MOD84')
+        p.evaluate("()=>mutate(s=>{s.prof84={at:today(),mods:[{sp:'run',obj:'prova',lvl:'ama'}]}})")
+        p.locator('#nav90 [data-t90=provas]').click()
+        until(p, "document.querySelector('[data-r=m]')")
+        check(not p.locator('#mp681').count() and not p.locator('[data-m681]').count(), f'minha prova {w}: sem prova salva, nada aparece')
+        for i in 'mrs':
+            p.click(f'[data-r={i}] [data-ra=fav]')
+        check('Volta dos Morros' in p.inner_text('#mp681') and '100' in p.inner_text('#mp681'), f'minha prova {w}: o cartão mostra a próxima prova salva')
+        check(p.evaluate('document.documentElement.scrollWidth<=innerWidth') and not p.evaluate(AUDIT), f'minha prova {w}: a lista cabe na tela e passa na checagem de acesso')
+        p.click('#mp681')
+        tela = lambda: p.inner_text('#a64body').replace('\u00a0', ' ')
+        t = tela()
+        check(all(x in t for x in ('Inscrições até', 'Kits em 09/01, das 15h às 18h, na Loja <b>x</b>.', 'Grave uma corrida de 3 km ou mais')) and 'caminhada' not in t, f'minha prova {w}: inscrição, kit do organizador e aviso de que falta corrida para prever')
+        check(p.get_attribute('[data-m681=km][aria-pressed=true]', 'data-v') == '15' and 'Sobe 118 m' in t and 'com 66 m' in t, f'minha prova {w}: mostra as subidas do percurso')
+        p.click('[data-m681=km][data-v="5"]')
+        check('Ainda não encontramos o percurso de 5 km' in tela() and p.evaluate("document.activeElement.dataset.v") == '5' and p.evaluate('state.dia94.m.km') == 5, f'minha prova {w}: distância sem percurso diz isso e fica guardada')
+        p.click('[data-m681=km][data-v="15"]')
+        # previsão: a mesma conta da estratégia, com as subidas
+        p.evaluate("()=>{A64.saveAct({id:'a1',sport:'run',name:'T',start:today()+'T00:01:00',src:'manual',gear:'',rpe:0,notes:'',dist:10000,moving:3000,elapsed:3000,gain:0,splits:[],best:{}});MP681.abre('m')}")
+        v = p.evaluate("()=>{const r=RUN81.races().find(x=>x.id==='m'),h=DIA94.relevo(DIA94.curso(r,15)).f;return [RUN81.hms(Math.round(RUN81.predict(15)*h)),h]}")
+        check(v[1] > 1 and v[0] in p.inner_text('.pv681') and 'já contando as subidas' in tela(), f'minha prova {w}: tempo previsto conta as subidas {v}')
+        p.check('[data-c681=ins]')
+        p.check('[data-c681=pk]')
+        p.fill('#kt681', 'sábado, na loja <i>y</i>')
+        p.press('#kt681', 'Tab')
+        check(p.evaluate("(()=>{const d=state.dia94.m;validate(JSON.parse(JSON.stringify(state)));return [d.ins,d.pk,d.kt].join('|')})()") == '1|1|sábado, na loja <i>y</i>' and p.locator('.pa681 .ok').count() == 2 and p.inner_text('.a681') == 'Ver site da prova', f'minha prova {w}: inscrição e kit ficam guardados, e o backup é válido')
+        check(p.evaluate(cabe) and not p.evaluate(AUDIT), f'minha prova {w}: cabe na tela e passa na checagem de acesso')
+        # estratégia e percurso abrem na distância escolhida, e a volta traz a tela atualizada
+        p.click('#a64body [data-d94=plan]')
+        check(p.get_attribute('[data-d94=km][aria-pressed=true]', 'data-v') == '15', f'minha prova {w}: a estratégia abre na distância escolhida')
+        p.click('.a64-back')
+        check(p.inner_text('#a64title') == 'Minha prova' and p.input_value('#kt681') == 'sábado, na loja <i>y</i>' and p.is_checked('[data-c681=ins]'), f'minha prova {w}: ao voltar, a tela está atualizada')
+        # plano novo já nasce com subidas
+        p.click('#a64body [data-r90]')
+        check('O percurso tem subidas.' in tela() and p.get_attribute('[data-p90=km][aria-pressed=true]', 'data-v') == '15', f'minha prova {w}: ao montar o plano, avisa das subidas')
+        p.click('[data-p90=ok]')
+        until(p, "state.wo69?.plan?.race?.sub===1")
+        n = p.evaluate("()=>{const f=s=>WO69.planState({...state,wo69:{...state.wo69,plan:{...state.wo69.plan,race:{...state.wo69.plan.race,sub:s}}}}).all,a=f(1),b=f(undefined);return {k:a.every((x,i)=>x.key===b[i].key&&x.date===b[i].date),n:a.filter(x=>WO69.eSub(x)).map(x=>x.w),dif:a.filter((x,i)=>x.name!==b[i].name).every(x=>WO69.eSub(x)&&x.j===1&&WO69.stepsOK(x.steps))}}")
+        check(n['k'] and n['dif'] and len(n['n']) == 4, f'minha prova {w}: só os tiros do meio viram subida, nos mesmos dias {n}')
+        p.evaluate("MP681.abre('m')")
+        check('Com treino de subida.' in tela() and p.locator('.pa681 .ok').count() == 3, f'minha prova {w}: a tela mostra o plano com subidas')
+        p.click('[data-m681=plano]')
+        check(p.evaluate("state.wo69.plan.race.sub===undefined&&!WO69.planState(state).all.some(WO69.eSub)") and 'O percurso pede treino de subida.' in tela(), f'minha prova {w}: dá para tirar as subidas')
+        p.click('[data-m681=sub]')
+        check(p.evaluate("state.wo69.plan.race.sub") == 1 and p.evaluate(cabe) and not p.evaluate(AUDIT), f'minha prova {w}: e pôr de novo')
+        # sem percurso: não inventa subida, diz o terreno da cidade e não muda o plano sozinho
+        p.select_option('#qp681', 's')
+        t = tela()
+        check('Ainda não encontramos o percurso.' in t and 'O centro da cidade tem morros.' in t and 'Sobe' not in t and 'O calendário ainda não informa a retirada' in t and 'Seu plano de agora é outro' in t and 'como se o percurso fosse plano' in t, f'minha prova {w}: sem percurso, diz isso e não inventa')
+        check(p.evaluate("['m','r','s'].map(i=>MP681.pede(RUN81.races().find(x=>x.id===i),i==='m'?15:10)).join()") == 'true,false,false', f'minha prova {w}: só o percurso com subida pede o treino')
+        p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());RUN81.toggleFav('z');mutate(s=>{s.wo69.plan=null});MP681.abre()}")
+        check('Volta de Longe' in p.inner_text('.no354') and 'Falta pouco para montar' in tela() and p.locator('#a64body [data-r90]').count() == 0, f'minha prova {w}: perto demais da prova, não oferece plano novo')
+        # na gravação, a voz fala "Subida" e não cobra ritmo
+        p.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());window.__f=[];window.AtlasNative=Object.assign(window.AtlasNative||{},{speak:t=>__f.push(t),vibrate:()=>{}});const q={id:'10k',start:today(),dow:[2,4,6],manual:{},race:{id:'m',nome:'M',data:RUN81.my('m').data,km:10,sub:1}};mutate(s=>{s.wo69={custom:[],plan:q}});const x=WO69.planState(state).all.find(WO69.eSub);WO69.startWo(x,x.key,{indoor:true});const g=A64.state();WO69.advance(g);WO69.skip(g)}")
+        s = p.evaluate("()=>{const g=A64.state();return [window.__f.some(t=>/^Subida 1 de 6: 45 segundos/.test(t)),g.wo.steps.filter(x=>x.s).length,g.wo.steps.some(x=>x.s&&x.p),/Subida 1 de 6/.test(document.getElementById('a64wo').textContent)]}")
+        check(s == [True, 6, False, True], f'minha prova {w}: a voz e a tela dizem subida, sem cobrar ritmo {s}')
+        ruim = p.evaluate("()=>[{ins:2},{pk:'x'},{kt:''},{kt:'a'.repeat(161)},{km:0},{km:'5'}].map(v=>{const s=JSON.parse(JSON.stringify(state));s.dia94={a:v};try{validate(s);return true}catch{return false}}).concat((()=>{const s=JSON.parse(JSON.stringify(state));s.wo69.plan.race.sub=2;try{validate(s);return true}catch{return false}})())")
+        check(ruim == [False] * 7, f'minha prova {w}: backup com dado inválido é recusado')
+        c.close()
+
+
+BLOCOS = [minha_prova, foto_do_lugar, planos_de_pedal, treino_sugerido, potencia, metas_e_ritmo, etiqueta_lugar, prova_hibrida, album_de_provas, iphone_icone, abas, galaxy, foco, impressao, escuro, gps_pausa, gps_pausa_automatica, gps_recupera, gps_avisos, abas_gravando, visual, corte, volta, locais, calendario, situacao_inscricao, valores_inscricao, distancia, localizacao, abertura, relogio, forca, volei, tempo, subidas, agua, recupera_prova, atualizacao, instalar, esportes, maratona, percurso, arquivar, aparencia, partes, backup, telas, publico, casa, copia, corrida_longa, hora_volta, treino_link, semana_link, primeiros_minutos, print_tela, um_toque, revisao, passos, na_rua, esteira, voz_escolha, leitor_tela, largada, relatar, conjunto, fim_atividade, compartilhar, promessas, copia_grande, so_esta_vez, comparar, achar, widget, inicio_enxuto, enxuto, provas_enxuta, letra_grande, tela_atividade, editar_progresso, tela_estreita, registrar_mao, conta_ao_vivo, cronometro_visivel, peso_treino, leitura, gravacao_leve, dados_backup, app_vazio, muitos_anos, sem_corrida, assessoria, deitado, janelas_estreitas, treinos_do_esporte, desafios_do_tamanho, ficha_do_zero, treino_conta, seguir_percurso, tenis, prova_muda, guia_a_vista, palavras_inteiras, virada, ideias_concorrentes, hora_errada, outros_esportes, plano_4_perguntas, fim_do_plano, celular_novo, natacao_no_tempo, cargas, meta_de_peso, registrar, subida_acumulada, series_feitas, escolher_exercicio, descanso_da_pessoa, seus_jogos, ficha_estreita, lembrete_util, compartilha_esporte, corrige_treino, medalha_e_campos, treinao_link, etapas_com_sinal, repetir_recente, meus_percursos, colagem, como_foi_a_prova, volta_da_pausa, recorde_de_carga, volta_na_ficha, suas_marcas, som_abertura, tour, ficha_salva, toque_duplo, ficha_link, aviso_ao_atualizar, abre_do_inicio, logo_mr, icones_registros, outro_esporte, sobre_a_prova, treino_na_hora, exercicio_por_tempo, em_andamento, cronometro_esquecido, recorde_sem_carro, erro_de_digitacao, conferir_carga, vira_o_dia, ficha_compacta, evolucao_exercicio, conta_piscinas, ja_treinou, aviso_no_campo, desfazer_exclusao, copia_antiga, campos_no_escuro, folhas_no_tema, barras_no_impacto, seus_dias, imagens_com_a_marca, contra_o_tempo, medalhas_por_familia, progresso_legivel, meta_de_hoje, juntar_atividades, marcar_volta, volta_pelas_telas, festa_sai_no_toque, historico_do_percurso, meta_com_tempo, percurso_se_desenha, gravacao_tudo_cabe, claro_na_marca, gravacao_esquecida, aparencia_padrao_primeiro, primeiro_uso_na_marca, deitado_e_tablet, voz_a_cada, letra_grande_no_topo, pausa_esquecida, por_do_sol, percurso_plano, pedal_nas_esquinas, pausa_em_outro_lugar, celular_desligou, menu_nas_outras_cores, cores_do_mapa, subida_no_plano, telas_vazias, cronometro_com_anel, anel_das_etapas, resumo_sem_trajeto, ultimo_trecho, qualidade_do_gps, pagina_do_link, parciais, ritmo_do_tiro, sinal_ruim, pausa_sozinha, letra_grande_inteira, cartao_da_prova, foto_deitada, aceite_na_marca, voz_no_alvo, alterna_caminhada, zona_na_hora, relogio_e_pausa, sem_sinal, grade_ferramentas, anel_descanso, series_em_linha, previsao_do_melhor, previsao_igual, carro_nao_treina, gpx_com_pausa, calculadora_ritmo, anilhas, etapas_na_volta, chegada_na_volta, desafios_anel, peso_claro, forca_na_volta, ritmo_no_plano, medalhas_meses, registrar_ritmo, desenho_do_treino, provas_curtas, equipamento_claro, desenho_em_todo_lugar, inicio_baixo, plano_inteiro, montar_semana, estrategia_ajuste, resultado_e_peso, primeira_semana, campo_acima_do_teclado, ritmo_pontos, ano_botao, largada_no_alto, textos_legiveis, tempo_horas, botoes_visiveis, treino_ao_vivo, forca_enxuta, forca_guiada_marcas, onde_treinar_visual, silhueta_trajeto, meses_na_lista, media_nas_parciais, filtros_das_provas, cabecalho_da_prova, perfil_com_resumo, avatar_proprio, inclusao, novidades, avatar_imagem_prova, modelos_sem_fundo, datas, volta_ao_app, menu_por_assunto, registro_em_um_toque, semana_em_barras, provas_abertas_a_vista, meus_dados_claro, convite_direto, sem_palavra_partida, previa_dos_treinos, detalhe_mais_claro, medalhas_em_grupos, gravar_esportes_primeiro, esteira_mostra_a_etapa, boneco3d, voz_para, visual_leve, instagram, avatar_inclusivo, avatar_foto, rosto_da_foto, frase_do_dia, volei_provas, camiseta_prova, contra_voce]
 with sync_playwright() as pw:
     navegador = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     for bloco in BLOCOS[PARTE - 1::PARTES]:
