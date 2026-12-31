@@ -34,6 +34,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 - Planos de pedal, treino sugerido do dia e análise de potência ([PR 31](https://github.com/MR-Group-Apps/apps/pull/31)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `ATIVIDADES.md`.
 - São Silvestre com os kits e as largadas novas, e 6 provas de janeiro no RS ([PR 32](https://github.com/MR-Group-Apps/apps/pull/32)). Só dados: já chega a quem tem o app.
 - Foto da prova ou da cidade no calendário ([PR 33](https://github.com/MR-Group-Apps/apps/pull/33)). Já no site; no Android, entra na próxima versão, depois da beta.91. Ver `CALENDARIO_CORRIDAS.md`.
+- Resultados da São Silvestre, com a foto livre da prova ([PR 34](https://github.com/MR-Group-Apps/apps/pull/34)) e o botão que abre a galeria de 2026 no site da fonte (PR 35). As telas novas entram no Android na próxima versão, depois da beta.91.
 
 ### Em andamento e a fazer
 
