@@ -90,6 +90,7 @@ O corredor toca em **Ver percurso e subidas** e encontra tudo pronto: desenho co
 - **Sem informação do organizador, a prova fica fora da lista,** e o app mostra "Situação da inscrição não informada".
 - **Muda sozinha:** o app compara as datas com o dia de hoje, mesmo sem internet. A coleta semanal e a do tempo (duas vezes por dia) também atualizam o `status`, para as versões antigas do app.
 - **"Inscrições até dd/mm"** quer dizer que só o prazo é conhecido. **"Inscrições abertas até dd/mm"** quer dizer que a página também mostrava a inscrição aberta. As vagas podem acabar antes.
+- **Retirada do kit:** escreva em `obs` uma frase que comece com "Kits em", "Kits só em" ou "Retirada". A tela Minha prova mostra só essa frase, na parte do kit.
 - **Filtro:** "Só com inscrições abertas", na aba Provas.
 - **Para atualizar:** edite o arquivo e rode `python3 tools/corridas/coletar.py --so-inscricoes`.
 - **Conferência de 25/12/2026:** cinco maratonas internacionais que apareciam "Por sorteio" (Tóquio, Londres, Sydney, Berlim e Chicago) já tinham encerrado o sorteio. A de Nova York segue por sorteio: a página oficial não respondeu à consulta.
