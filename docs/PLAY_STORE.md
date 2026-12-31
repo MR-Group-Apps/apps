@@ -1,6 +1,6 @@
 # RUN by MR na Google Play: textos, respostas e chave
 
-Atualizado em 28/12/2026, conferido no código da beta.90. Criar o app, aceitar os termos, tratar da chave e enviar arquivos são passos do titular da conta. **Antes de enviar para análise, ver a seção 10.**
+Atualizado em 31/12/2026. As mudanças da beta.91 para a beta.92 foram conferidas no código. Criar o app, aceitar os termos, tratar da chave e enviar arquivos são passos do titular da conta. **Antes de enviar para análise, ver a seção 10.**
 
 ## 1. Página da loja
 
@@ -114,6 +114,8 @@ Em todos: **coletado**, **não compartilhado**, **opcional** e **não temporári
 O Google chama de aproximada a localização em uma área de 3 km² ou mais. Por isso o app arredonda o ponto para cerca de 2 km antes de enviar. O MET Norway recebe esse ponto só depois de a pessoa ativar o clima.
 
 **Conferir** esta tabela com a política sempre que a Turma mudar.
+
+**Beta.92 (31/12/2026): a tabela não muda.** Nenhuma permissão nova no Android. O rosto lido da foto, o vídeo do avatar, a etiqueta da cidade e os lembretes das provas são feitos no celular, e nada disso vai para o servidor. As fotos dos lugares só são baixadas. A política foi ajustada (foto do avatar, etiqueta e fotos dos lugares), com novo aceite. O "ao vivo na prova" está no código, desligado e fora da política e da página do app: ligar muda esta tabela, a ficha e a classificação (`AO_VIVO.md`).
 
 ## 4. Declaração de apps de saúde
 

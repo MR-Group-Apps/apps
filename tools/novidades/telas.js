@@ -8,7 +8,6 @@ const { dados, correr } = require('../play_imagens.js');
 const RAIZ = path.join(__dirname, '../..'), SITE = path.join(RAIZ, 'site'), SAIDA = path.join(RAIZ, 'web/novidades');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.webm': 'video/webm' };
 const LARG = 392, ALT = 784, RECORTE = 441; // 8:9, como o cartão
-const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const AVATAR = { pele: 'p7', ac: ['viseira', 'oculos'] };
 const espera = (p, ms) => p.waitForTimeout(ms);
 const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -31,6 +30,37 @@ async function turma(p, R) {
 
 // cada função deixa a tela pronta e devolve a altura em que o recorte começa
 const TELAS = {
+  // beta.92
+  async prova(p) {
+    await p.evaluate(() => { NAV90.go('provas'); });
+    await p.waitForSelector('.rc81');
+    // a prova mais perto que tem percurso, prazo de inscrição e pelo menos 21 dias pela frente
+    await p.evaluate(() => { const r = RUN81.races().filter(r => r.percurso?.length && r.inscricao && r.data > shift(today(), 21)).sort((a, b) => a.data.localeCompare(b.data))[0]; if (!RUN81.favs(state).includes(r.id)) RUN81.toggleFav(r.id); MP681.abre(r.id); });
+    await espera(p, 1500); return 0;
+  },
+  async rosto(p) { // rosto em 3D feito para os testes: não é de ninguém
+    await p.evaluate(() => { mutate(s => { delete s.av360; }); AV360.abre(); });
+    const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click('#av360d [data-ro]')]); await f.setFiles(path.join(RAIZ, 'tests/rosto_ficticio.jpg'));
+    await p.click('#av360d [data-rc=sim]'); await p.waitForSelector('.no540'); await espera(p, 1500); return 60;
+  },
+  async video(p) {
+    await p.evaluate(av => { mutate(s => { s.av360 = AV360.limpa(av); }); A64.detail(state.act64.acts.at(-1).id); }, AVATAR);
+    await p.locator('[data-a64=share]').first().click(); await p.click('[data-v690=abre]'); await p.fill('#nu690', '2026'); await espera(p, 4000); return topo(p, '#cv690', 80);
+  },
+  async hibrida(p) {
+    await p.evaluate(() => { NAV90.go('treinos'); document.querySelector('[data-s101="treinos.forca"]').click(); });
+    await p.click('#hb540 button'); await espera(p, 800); return 0;
+  },
+  async sugerido(p) {
+    await p.evaluate(() => { NAV90.go('treinos'); }); await p.click('#sug652 button'); await espera(p, 800); return 0;
+  },
+  async cidade(p) { // corrida e paisagem inventadas
+    await p.evaluate(() => { const M = 1 / 111320, t = Date.now() - 864e5, L = []; for (let i = 0; i <= 400; i++) L.push([-30.03 + i * 6 * M, -51.2 + Math.sin(i / 40) * 300 * M, t + i * 2000, 5]); const a = A64.buildAct(L, { sport: 'run', name: 'Corrida', src: 'gps' }); A64.saveAct(a); FOTO92.open(a); });
+    const fundo = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 1300); q.addColorStop(0, '#3b6fb5'); q.addColorStop(1, '#f3b27a'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); g.fillStyle = '#2f5a48'; g.beginPath(); g.moveTo(0, 1250); g.quadraticCurveTo(300, 1000, 620, 1230); g.quadraticCurveTo(850, 1080, 1080, 1200); g.lineTo(1080, 1920); g.lineTo(0, 1920); g.fill(); g.fillStyle = '#4a4a55'; g.beginPath(); g.moveTo(500, 1300); g.lineTo(580, 1300); g.lineTo(950, 1920); g.lineTo(130, 1920); g.fill(); return c.toDataURL('image/png').split(',')[1]; });
+    const [f] = await Promise.all([p.waitForEvent('filechooser'), p.getByText('Escolher foto').first().click()]); await f.setFiles({ name: 'paisagem.png', mimeType: 'image/png', buffer: Buffer.from(fundo, 'base64') });
+    await espera(p, 1200); await p.click('#fb92 [data-f92=loc][data-v=todas]'); await espera(p, 1200); return 0;
+  },
+  async ferramentas(p) { await p.evaluate(() => { NAV90.go('inicio'); }); await espera(p, 800); return topo(p, '#fer680', 120); },
   // beta.91
   async denunciar(p) {
     await turma(p, { liga: LIGA, liga_ranking: [] });
@@ -55,20 +85,6 @@ const TELAS = {
   },
   async niveis(p) { await turma(p, { liga: LIGA }); await p.click('[data-tm=lgtab]'); await espera(p, 800); return topo(p, '.li573 .ds532', 100); },
   async temporada(p) { await turma(p, { liga: LIGA }); await espera(p, 500); return topo(p, '.li573 h2', 100); },
-  // beta.89
-  async dupla(p) {
-    const par = { id: 'p', apelido: 'Marina', avatar: { pele: 'p3', cabelo: 'rabo', ac: ['viseira'] }, dias: 2, mandou: 1 };
-    await turma(p, { dupla: { codigo: null, meta: 3, semanas: 6, semana: '2000-01-03', dias: 3, dei: null, par } });
-    await p.waitForSelector('.du532:not(.li573) .pc532 svg'); return topo(p, '.du532:has(>.pc532):not(.li573)', 90);
-  },
-  async foto(p) { // rosto desenhado, sem foto de ninguém, no lugar exato do molde
-    const rosto = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d'), o = (f, x, y, a, b) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }; g.scale(2, 2); g.fillStyle = '#7fa8c9'; g.fillRect(0, 0, 300, 300); o('#1d1a20', 150, 120, 84, 96); o('#6f4026', 150, 172, 66, 92);
-      for (const x of [114, 186]) { o('#fff', x, 141, 13, 7); o('#2a1a12', x, 141, 6, 6); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(x - 27, 120, 54, 46); } g.beginPath(); g.moveTo(140, 140); g.lineTo(160, 140); g.stroke(); return c.toDataURL('image/png').split(',')[1]; });
-    await p.evaluate(() => { mutate(s => { delete s.av360; }); AV360.abre(); });
-    const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click('#av360d [data-ro]')]); await f.setFiles({ name: 'rosto.png', mimeType: 'image/png', buffer: Buffer.from(rosto, 'base64') });
-    await p.click('#av360d [data-rc=sim]'); await p.waitForSelector('.no540'); await espera(p, 1500); return 60;
-  },
-  async iphone(p) { await p.click('#atlas-bk .atlas-bk-go'); await p.waitForSelector('#atlas-overlay .atlas-steps'); await espera(p, 500); return 0; },
 };
 
 (async () => {
@@ -78,11 +94,11 @@ const TELAS = {
   const b = await chromium.launch(), url = `http://127.0.0.1:${srv.address().port}/web/saude.html`, quais = process.argv.slice(2), conv = await b.newPage();
   const webp = (src, w, h, q) => conv.evaluate(async ([src, w, h, q]) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, w, h); return c.toDataURL('image/webp', q).split(',')[1]; }, [src, w, h, q]).then(t => Buffer.from(t, 'base64'));
   for (const [nome, abrir] of Object.entries(TELAS).filter(([n]) => !quais.length || quais.includes(n))) {
-    const c = await b.newContext({ viewport: { width: LARG, height: ALT }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'light', serviceWorkers: 'block', ...(nome === 'iphone' && { userAgent: IPHONE }) });
+    const c = await b.newContext({ viewport: { width: LARG, height: ALT }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'light', serviceWorkers: 'block' });
     await c.addInitScript(() => { try { sessionStorage.setItem('ab95', '1'); sessionStorage.setItem('tour170', '1'); sessionStorage.setItem('datas380', '0'); } catch {} });
     const p = await c.newPage(); p.setDefaultTimeout(30000); p.on('pageerror', e => { console.error(nome, e.message); process.exitCode = 1; });
     try {
-      await p.goto(url); await p.waitForSelector('#atlas-overlay h1'); if (nome === 'iphone') await p.click('#atlas-ip-segue');
+      await p.goto(url); await p.waitForSelector('#atlas-overlay h1');
       for (const x of await p.locator('#atlas-overlay input[type=checkbox]').all()) await x.check();
       await p.getByRole('button', { name: 'Concordo e quero continuar' }).click(); await espera(p, 1500);
       const ini = p.locator('#atlas-overlay button', { hasText: 'Começar' }); if (await ini.count() && await ini.isVisible()) await ini.click();
