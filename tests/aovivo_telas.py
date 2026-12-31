@@ -15,7 +15,10 @@ LIGA = {**CONF, 'turma': {**CONF['turma'], 'aovivo': True}}
 PROVA = """([perc,com])=>{const z=x=>String(x).padStart(2,'0'),d=new Date(),i=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`,r={id:'fic',nome:'Prova <b>Fictícia</b>',data:i,cidade:'Cidade',uf:'RS',pais:'BR',dist:[perc.km],...(com?{percurso:[perc]}:{})};
  mutate(s=>{s.prof84={mods:[{sp:'run',obj:'prova',lvl:'ama'}]};delete s.dia94;delete s.viva670});RUN81.races=()=>[r];RUN81.setMy('fic',()=>({id:'fic',nome:r.nome,data:i,cidade:'Cidade',uf:'RS',dist:[perc.km],meta:{km:perc.km,t:5400}}));
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('pt89')?.remove();NAV90.go('inicio');DIA94.paint()}"""
-CORRE = "([m,s])=>{const g=A64.state();g.t0=Date.now()-s*1000;g.sum={dist:m,moving:s,gain:0,splits:[]};return VIVA670.passo()}"
+FALA = "window.__f=[];window.SpeechSynthesisUtterance=function(t){this.t=t};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:u=>window.__f.push(u.t),cancel(){},getVoices:()=>[]}})"
+# manda a torcida como a página faz, com a chave do link
+CIFRA = r"""async o=>{const m=/v=([\w-]{22})([\w-]{22})/.exec(location.hash),d=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey('raw',d(m[2]),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))));return btoa(String.fromCharCode(...iv,...c)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}"""
+CORRE = "([m,s])=>{const g=A64.state();g.t0=Date.now()-s*1000;g.sum={dist:m,moving:s,gain:0,splits:[]};VIVA670.parcial(g);return VIVA670.passo()}"
 
 
 class Quieto(http.server.SimpleHTTPRequestHandler):
@@ -61,8 +64,8 @@ def aovivo(S, check, nega):
     for ruim in ({'ref': 'curto'}, {'segredo': 'a' * 21 + "'"}, {'base': 'x' * 20001}, {'base': '<b>' + t}):
         nega('formato', lambda: F('abre', **{'ref': ref, 'segredo': seg, 'base': t, **ruim}), f'ao vivo: {next(iter(ruim))} fora do formato é recusado')
     F('abre', ref=ref, segredo=seg, base=t)
-    check(F('ve', ref=ref, tudo=True) == {'base': t, 'dados': None, 'idade': None, 'fim': False}, 'ao vivo: antes da largada, só o que foi mandado ao criar')
-    check(F('manda', ref=ref, segredo='C' * 22, dados='z' * 60) is False and F('manda', ref=ref, segredo='C' * 22, dados=None) is False, 'ao vivo: quem só tem o link não manda nem apaga')
+    check(F('ve', ref=ref, tudo=True) == {'base': t, 'dados': None, 'idade': None, 'fim': False, 'torcida': [], 'np': 0, 'palpites': []}, 'ao vivo: antes da largada, só o que foi mandado ao criar')
+    check(F('manda', ref=ref, segredo='C' * 22, dados='z' * 60) == {'ok': False} and F('manda', ref=ref, segredo='C' * 22, dados=None) == {'ok': False}, 'ao vivo: quem só tem o link não manda nem apaga')
     F('abre', ref=ref, segredo='C' * 22, base='w' * 60)
     check(F('ve', ref=ref, tudo=True)['base'] == t, 'ao vivo: ninguém toma um endereço já usado')
     F('manda', ref=ref, segredo=seg, dados='y' * 60)
@@ -71,11 +74,27 @@ def aovivo(S, check, nega):
     check(v['dados'] == 'z' * 60 and 'base' not in v and v['idade'] < 5 and B.sql('select count(*) from turma.aovivo') == '1', 'ao vivo: fica só o último envio')
     check(B.sql(f"select count(*) from turma.aovivo where ref = '{ref}' or segredo = '{seg}'") == '0', 'ao vivo: o endereço e o segredo não ficam legíveis no banco')
     nega('permission denied', lambda: B.sql('set role anon; select * from turma.aovivo;'), 'ao vivo: a tabela não abre direto')
-    check(F('manda', ref=ref, segredo=seg, dados='f' * 60, fim=True) and not F('manda', ref=ref, segredo=seg, dados='z' * 60) and F('ve', ref=ref)['fim'], 'ao vivo: depois da chegada, nada volta a ser enviado')
+    for i in range(3):
+        F('torce', ref=ref, palpite=False, dados=str(i) * 60)
+    F('torce', ref=ref, palpite=True, dados='p' * 60)
+    check(F('manda', ref=ref, segredo=seg, dados='z' * 60)['torcida'] == ['0' * 60, '1' * 60, '2' * 60] and F('manda', ref=ref, segredo=seg, dados='z' * 60)['torcida'] == [], 'torcida: quem corre recebe cada mensagem uma vez, sem os palpites')
+    v = F('ve', ref=ref)
+    check([x['dados'][0] for x in v['torcida']] == ['2', '1', '0'] and v['np'] == 1 and 'palpites' not in v and F('ve', ref=ref, tudo=True)['palpites'] == ['p' * 60], 'torcida: quem acompanha vê as últimas, e os palpites só quando pede')
+    nega('formato', lambda: F('torce', ref=ref, palpite=False, dados='<b>' + t), 'torcida: fora do formato é recusada')
+    nega('terminou', lambda: F('torce', ref='Z' * 22, palpite=False, dados=t), 'torcida: sem o link não dá para mandar')
+    for i in range(6):
+        F('torce', ref=ref, palpite=False, dados=t)
+    nega('espera', lambda: F('torce', ref=ref, palpite=False, dados=t), 'torcida: no máximo 10 em 10 segundos por link')
+    B.sql("update turma.aovivo_torcida set criado = now() - interval '1 minute'")
+    B.sql("insert into turma.aovivo_torcida(link, palpite, dados, criado) select link, true, dados, criado from turma.aovivo_torcida, generate_series(1, 49) where palpite")
+    nega('cheio', lambda: F('torce', ref=ref, palpite=True, dados=t), 'palpites: até 50 por link')
+    check(F('manda', ref=ref, segredo=seg, dados='f' * 60, fim=True)['ok'] and not F('manda', ref=ref, segredo=seg, dados='z' * 60)['ok'] and F('ve', ref=ref)['fim'], 'ao vivo: depois da chegada, nada volta a ser enviado')
+    nega('terminou', lambda: F('torce', ref=ref, palpite=False, dados=t), 'torcida: depois da chegada, não entra mais nada')
     B.sql("update turma.aovivo set vence = now() - interval '1 second'")
     check(F('ve', ref=ref) is None and B.sql('select count(*) from turma.aovivo') == '1', 'ao vivo: vencido não aparece')
     F('manda', ref=ref, segredo=seg, dados='z' * 60)
     check(B.sql('select count(*) from turma.aovivo') == '0', 'ao vivo: o vencido é apagado no uso seguinte')
+    check(B.sql('select count(*) from turma.aovivo_torcida') == '0', 'torcida: some junto com o link')
     # ---------- política e página conforme a opção ----------
     on, off = build_web.policy(LIGA), build_web.policy({**CONF, 'turma': {**CONF['turma'], 'aovivo': False}})
     check('id="aovivo"' in on and 'com uma exceção' in on and 'aovivo' not in off and 'e nunca são enviados a servidores. O app' in off and '<!--' not in on + off, 'ao vivo: a política só muda com a função ligada')
@@ -124,6 +143,7 @@ def aovivo(S, check, nega):
                 x.check()
             p.get_by_role('button', name='Concordo e quero continuar').click()
             ate(p, "typeof mutate==='function'&&window.NAV90&&window.DIA94")
+            p.evaluate(FALA)
             p.evaluate("()=>{window.__zap=[];window.open=u=>{__zap.push(decodeURIComponent(u))}}")
             p.evaluate(PROVA, [perc, com])
             return p
@@ -178,11 +198,21 @@ def aovivo(S, check, nega):
         q.goto(link.group(0))
         ate(q, "document.getElementById('et').textContent.includes('Esperando a largada')")
         check('Marina ao vivo' in q.inner_text('h1') and 'Prova <b>Fictícia</b>' in q.inner_text('#p') and q.locator('main b').count() == 0 and q.locator('#m').is_visible() and q.locator('#m circle[fill="#d7ff3f"]').count() == 0, 'página: antes da largada, mostra a prova e o percurso, sem nenhum ponto')
+        q.fill('#nm', 'Ana <b>1')
+        q.fill('#pt', '99')
+        q.click('#pf button')
+        check('Escreva como' in q.inner_text('#ps') and not cham('torce'), 'palpite: tempo malformado não é enviado')
+        q.fill('#pt', '1:28:30')
+        q.click('#pf button')
+        ate(q, "document.querySelector('#pl li')?.textContent==='Ana b: 1:28:30'")
+        check(q.locator('#pf').is_hidden(), 'palpite: aparece na lista, um por aparelho')
         check(not cham('manda'), 'ao vivo: antes de Começar a prova, nenhuma localização sai')
 
         # começa a prova
         p.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
         larga(p)
+        for m, s in ((1000, 380), (2000, 750), (3000, 1110), (4000, 1480), (5000, 1855)):
+            p.evaluate("([m,s])=>{const g=A64.state();g.t0=Date.now()-s*1000;g.sum={dist:m,moving:s,gain:0,splits:[]};VIVA670.parcial(g)}", [m, s])
         p.evaluate(CORRE, [6200, 2300])
         foto(p, '4-gravando')
         check(not p.evaluate(AUDIT), 'ao vivo: a linha na gravação é acessível')
@@ -191,10 +221,36 @@ def aovivo(S, check, nega):
         x = q.inner_text('main')
         check('6,20 km' in x and 'faltam 8,8 km' in x and 'Chegada prevista' in x and q.locator('#m circle[fill="#d7ff3f"]').count() == 2 and 'Maior subida em' in x, f'página: km, quanto falta, chegada, subida e o ponto no percurso {x!r}')
         check(not q.evaluate(AUDIT) and q.evaluate(cabe) and q.get_attribute('#gm', 'href').endswith(f'{lat:.5f},{lon:.5f}'), 'página: acessível, cabe na tela e abre o ponto no mapa')
+        N = q.locator('#nl li').all_inner_texts()
+        check(N[0].startswith('Passou o km 6') and any('Passou o km 3' in x and 'mais rápido até aqui: 6:00' in x for x in N) and len(N) == 6, f'narração: parciais e o km mais rápido, do mais novo ao mais antigo {N}')
+        q.evaluate(FALA)
+        q.click('#voz')
+        q.fill('#nm', 'Ana <b>1')
+        q.click('#tb button:nth-child(1)')
+        ate(q, "document.querySelector('#tl li')?.textContent==='Ana b: Força!'")
+        check(q.locator('#tb button').first.is_disabled(), 'torcida: espera antes de mandar outra')
+        p.evaluate(CORRE, [6400, 2380])
+        ate(p, "document.querySelector('.to670')?.textContent==='Ana b mandou: Força!'")
+        check('Ana b mandou: Força!' in p.evaluate('__f'), 'torcida: quem corre ouve a mensagem')
+        check(not p.evaluate(AUDIT) and not q.evaluate(AUDIT) and q.evaluate(cabe), 'torcida: telas acessíveis')
+        q.evaluate("document.getElementById('v').scrollIntoView()")
         foto(q, '5-pagina')
+        q.evaluate("document.getElementById('to').scrollIntoView()")
+        foto(q, '5b-torcida')
+        p.evaluate("document.getElementById('vv670').scrollIntoView({block:'center'})")
+        foto(p, '4-gravando')
+        p.click('[data-v670=mudo]')
+        n = p.evaluate('__f.length')
+        F('torce', ref=link.group(0)[-44:-22], palpite=False, dados=q.evaluate(CIFRA, {'n': 'Bia', 'm': 3}))
+        p.evaluate(CORRE, [7100, 2640])
+        ate(p, "document.querySelector('.to670').textContent==='Bia mandou: Que orgulho!'")
+        check(not any('Bia' in x for x in p.evaluate('__f')[n:]), 'torcida: silenciada, aparece na tela sem voz')
+        ate(q, "__f.some(x=>x.startsWith('Passou o km 7 em 44 minutos'))", 20)
+        check(len([x for x in q.evaluate('__f') if 'km 6 ' in x]) <= 1, 'narração: a voz conta só o que acontece depois de ligada')
         tudo = json.dumps([x for u, x in S.chamadas if 'aovivo' in u])
-        check(chave not in tudo and f'{lat:.3f}' not in tudo and 'Marina' not in tudo and 'Fict' not in tudo and not [u for u, _ in S.chamadas if '/auth/' in u], 'ao vivo: a chave, o nome, a prova e o lugar nunca chegam legíveis ao servidor, e não abre conta')
-        check(all(set(x) <= {'ref', 'segredo', 'dados', 'fim'} for x in cham('manda')), 'ao vivo: só saem os campos previstos')
+        check(chave not in tudo and f'{lat:.3f}' not in tudo and 'Marina' not in tudo and 'Fict' not in tudo and 'Ana' not in tudo and not [u for u, _ in S.chamadas if '/auth/' in u], 'ao vivo: a chave, o nome, a prova e o lugar nunca chegam legíveis ao servidor, e não abre conta')
+        check(all(set(x) <= {'ref', 'segredo', 'dados', 'fim'} for x in cham('manda')) and all(set(x) == {'ref', 'palpite', 'dados'} for x in cham('torce')), 'ao vivo: só saem os campos previstos')
+        p.evaluate(CORRE, [7200, 2670])
         n = len(cham('manda'))
         p.wait_for_timeout(5500)
         check(len(cham('manda')) == n, 'ao vivo: respeita o intervalo entre os envios')
@@ -204,7 +260,7 @@ def aovivo(S, check, nega):
 
         # sem sinal por horas: o servidor já apagou, e o mesmo link volta a valer
         S.fora = True
-        p.evaluate(CORRE, [7000, 2600])
+        p.evaluate(CORRE, [7300, 2700])
         ate(p, "document.querySelector('#vv670').textContent.includes('sem sinal')")
         S.fora = False
         B.sql("update turma.aovivo set vence = now() - interval '1 second'")
@@ -213,6 +269,8 @@ def aovivo(S, check, nega):
         ate(q, "document.getElementById('km').textContent==='9,00 km'")
         check(True, 'ao vivo: depois de horas sem sinal, o mesmo link volta')
 
+        for nome, t in (('Bia', 5380), ('Caio', 5700)):
+            F('torce', ref=link.group(0)[-44:-22], palpite=True, dados=q.evaluate(CIFRA, {'n': nome, 't': t}))
         # chegada: a localização sai do servidor sem depender de tocar em Concluir
         p.evaluate(CORRE, [15010, 5390])
         ate(p, '!state.viva670&&!document.getElementById("vv670")')
@@ -220,7 +278,13 @@ def aovivo(S, check, nega):
         q.reload()
         ate(q, "document.getElementById('et').textContent==='Marina chegou!'")
         check('15,00 km' in q.inner_text('main') and '1:29:' in q.inner_text('#tp') and q.locator('#gm').is_hidden() and q.locator('#m circle[fill="#d7ff3f"]').count() == 0, 'chegada: a página mostra distância e tempo, sem o lugar')
+        ate(q, "document.querySelector('#nl li')?.textContent.startsWith('Marina chegou em 1:29:')")
+        check('Quem acertou mais?' in q.inner_text('#pa') and q.locator('#tf').is_hidden(), 'chegada: mostra quem acertou mais e fecha a torcida')
+        check(not q.evaluate(AUDIT) and q.evaluate(cabe), 'chegada: página acessível')
+        q.evaluate("document.getElementById('v').scrollIntoView()")
         foto(q, '6-chegou')
+        q.evaluate("document.getElementById('pa').scrollIntoView()")
+        foto(q, '6b-palpites')
         n = len(cham('manda'))
         p.evaluate(CORRE, [15300, 5500])
         check(len(cham('manda')) == n, 'chegada: depois dela, nada mais é enviado')

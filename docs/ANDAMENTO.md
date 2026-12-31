@@ -48,7 +48,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Trocar "versão beta" no app, na política e nas telas da loja | A | Antes da produção; ver `PLAY_STORE.md`, seções 1, 8 e 10 |
 | Conferir as metas, o ritmo ajustado e as zonas de ritmo com corridas reais no celular | Titular | A testar |
 | Conferir os planos de pedal e a potência com pedais e arquivos reais | Titular | A testar |
-| Ao vivo na prova: link para acompanhar quem corre | A | PR aberto, com a função desligada. Ligar depende do ok do titular, do servidor e da ficha da loja. Ver `AO_VIVO.md` |
+| Ao vivo na prova: link para acompanhar quem corre, com narração, torcida e palpites | A | PR aberto, com a função desligada. Ligar depende do ok do titular, do servidor e da ficha da loja. Ver `AO_VIVO.md` |
 | Mapa de ruas sem internet | A | Adiado pelo titular em 30/12/2026: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 

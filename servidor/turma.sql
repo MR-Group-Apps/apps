@@ -1156,11 +1156,20 @@ create table if not exists turma.aovivo(
   ref text primary key,
   segredo text not null,
   base text not null check (char_length(base) between 40 and 20000), -- nome, prova e percurso, enviados uma vez
-  dados text check (char_length(dados) between 40 and 1000), -- último envio
+  dados text check (char_length(dados) between 40 and 2000), -- último envio, com as parciais
   em timestamptz,
   fim boolean not null default false,
   vence timestamptz not null);
 create index if not exists aovivo_vence on turma.aovivo(vence);
+-- Torcida e palpites de quem acompanha: nome e mensagem também cifrados com a chave do link. Somem junto com ele.
+create table if not exists turma.aovivo_torcida(
+  id bigint generated always as identity primary key,
+  link text not null references turma.aovivo(ref) on delete cascade,
+  palpite boolean not null,
+  dados text not null check (char_length(dados) between 40 and 200),
+  entregue boolean not null default false,
+  criado timestamptz not null default now());
+create index if not exists aovivo_torcida_link on turma.aovivo_torcida(link, palpite, id);
 
 create or replace function turma.cifra(t text) returns text language sql immutable set search_path = '' as $$
   select encode(sha256(convert_to(t, 'UTF8')), 'hex') $$;
@@ -1177,24 +1186,44 @@ begin
 end $$;
 
 -- dados nulo apaga na hora. Sem envio por 3 horas, vence; o aviso de chegada, que não leva o lugar, fica 2 horas.
-create or replace function public.tm_aovivo_manda(ref text, segredo text, dados text, fim boolean default false) returns boolean
+create or replace function public.tm_aovivo_manda(ref text, segredo text, dados text, fim boolean default false) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-begin
+declare r text := turma.cifra(tm_aovivo_manda.ref); novas jsonb; begin
   delete from turma.aovivo a where a.vence < now();
   if tm_aovivo_manda.dados is null then
-    delete from turma.aovivo a where a.ref = turma.cifra(tm_aovivo_manda.ref) and a.segredo = turma.cifra(tm_aovivo_manda.segredo);
-    return found;
+    delete from turma.aovivo a where a.ref = r and a.segredo = turma.cifra(tm_aovivo_manda.segredo);
+    return jsonb_build_object('ok', found);
   end if;
-  if char_length(tm_aovivo_manda.dados) not between 40 and 1000 or tm_aovivo_manda.dados !~ '^[A-Za-z0-9_-]+$' then raise exception 'formato'; end if;
+  if char_length(tm_aovivo_manda.dados) not between 40 and 2000 or tm_aovivo_manda.dados !~ '^[A-Za-z0-9_-]+$' then raise exception 'formato'; end if;
   update turma.aovivo a set dados = tm_aovivo_manda.dados, em = now(), fim = coalesce(tm_aovivo_manda.fim, false),
       vence = now() + case when tm_aovivo_manda.fim then interval '2 hours' else interval '3 hours' end
-    where a.ref = turma.cifra(tm_aovivo_manda.ref) and a.segredo = turma.cifra(tm_aovivo_manda.segredo) and not a.fim;
-  return found;
+    where a.ref = r and a.segredo = turma.cifra(tm_aovivo_manda.segredo) and not a.fim;
+  if not found then return jsonb_build_object('ok', false); end if;
+  -- as mensagens da torcida que quem corre ainda não ouviu, uma vez só
+  with n as (update turma.aovivo_torcida t set entregue = true where t.link = r and not t.palpite and not t.entregue returning t.id, t.dados)
+    select jsonb_agg(n.dados order by n.id) into novas from (select * from n order by n.id desc limit 10) n;
+  return jsonb_build_object('ok', true, 'torcida', coalesce(novas, '[]'));
+end $$;
+
+create or replace function public.tm_aovivo_torce(ref text, palpite boolean, dados text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare r text := turma.cifra(tm_aovivo_torce.ref); begin
+  if tm_aovivo_torce.palpite is null or char_length(coalesce(tm_aovivo_torce.dados, '')) not between 40 and 200 or tm_aovivo_torce.dados !~ '^[A-Za-z0-9_-]+$' then raise exception 'formato'; end if;
+  -- um pedido de cada vez por link: os limites valem mesmo com muita gente junto
+  perform 1 from turma.aovivo a where a.ref = r and a.vence > now() and not a.fim for update;
+  if not found then raise exception 'terminou'; end if;
+  if (select count(*) from turma.aovivo_torcida t where t.link = r and t.palpite = tm_aovivo_torce.palpite) >= (case when tm_aovivo_torce.palpite then 50 else 500 end) then raise exception 'cheio'; end if;
+  if (select count(*) from turma.aovivo_torcida t where t.link = r and t.criado > now() - interval '10 seconds') >= 10 then raise exception 'espera'; end if;
+  insert into turma.aovivo_torcida(link, palpite, dados) values (r, tm_aovivo_torce.palpite, tm_aovivo_torce.dados);
 end $$;
 
 create or replace function public.tm_aovivo_ve(ref text, tudo boolean default false) returns jsonb
 language sql security definer set search_path = '' as $$
-  select jsonb_build_object('dados', a.dados, 'idade', floor(extract(epoch from now() - a.em)), 'fim', a.fim) || case when tudo then jsonb_build_object('base', a.base) else '{}' end
+  select jsonb_build_object('dados', a.dados, 'idade', floor(extract(epoch from now() - a.em)), 'fim', a.fim,
+      'torcida', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'dados', t.dados) order by t.id desc), '[]') from (select x.id, x.dados from turma.aovivo_torcida x where x.link = a.ref and not x.palpite order by x.id desc limit 8) t),
+      'np', (select count(*) from turma.aovivo_torcida t where t.link = a.ref and t.palpite))
+    || case when tudo then jsonb_build_object('base', a.base) else '{}' end
+    || case when tudo or a.fim then jsonb_build_object('palpites', (select coalesce(jsonb_agg(t.dados order by t.id), '[]') from turma.aovivo_torcida t where t.link = a.ref and t.palpite)) else '{}' end
   from turma.aovivo a where a.ref = turma.cifra(tm_aovivo_ve.ref) and a.vence > now() $$;
 
 -- ---------- quem pode chamar ----------
@@ -1209,5 +1238,5 @@ end $$;
 -- "Problema ou sugestão", aberta a quem não tem conta: só grava, nunca lê
 grant execute on function public.tm_mensagem(uuid, text, text, text, text) to anon;
 -- ao vivo na prova: também sem conta. Só devolve texto cifrado, e só a quem já tem o endereço
-grant execute on function public.tm_aovivo_abre(text, text, text), public.tm_aovivo_manda(text, text, text, boolean), public.tm_aovivo_ve(text, boolean) to anon;
+grant execute on function public.tm_aovivo_abre(text, text, text), public.tm_aovivo_manda(text, text, text, boolean), public.tm_aovivo_torce(text, boolean, text), public.tm_aovivo_ve(text, boolean) to anon;
 notify pgrst, 'reload schema';

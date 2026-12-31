@@ -7718,11 +7718,12 @@ const T='html body.mr88.nav90[data-t=treinos][data-g=treinar] #act64',R=':not(#_
 (function(){const X=window.A64,R=window.RUN81,D=window.DIA94,PC=window.PC106;let CF={};try{CF=JSON.parse(document.getElementById('atlas-config').textContent)}catch{}const T=CF.turma;if(!X||!R||!D||!T?.aovivo||!CF.siteUrl||!window.crypto?.subtle)return;
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),V=()=>state.viva670,CADA=15000,PAUSA=60000,MAX=12*36e5,B22=/^[\w-]{22}$/;
 const guarda=o=>mutate(s=>{if(o)s.viva670=o;else delete s.viva670});
-const confere=v=>{const o=v?.viva670;if(o===undefined)return;if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.id!=='string'||!o.id||o.id.length>120||![o.ref,o.seg,o.ch].every(t=>typeof t==='string'&&B22.test(t))||typeof o.nome!=='string'||o.nome.length>24||!Number.isFinite(o.ate)||o.apaga!==undefined&&o.apaga!==1||o.fim!==undefined&&!(o.fim&&Number.isFinite(o.fim.d)&&Number.isFinite(o.fim.t)))throw Error('Link do ao vivo inválido.')};
+const confere=v=>{const o=v?.viva670;if(o===undefined)return;if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.id!=='string'||!o.id||o.id.length>120||![o.ref,o.seg,o.ch].every(t=>typeof t==='string'&&B22.test(t))||typeof o.nome!=='string'||o.nome.length>24||!Number.isFinite(o.ate)||o.apaga!==undefined&&o.apaga!==1||o.mudo!==undefined&&o.mudo!==1||o.fim!==undefined&&!(o.fim&&Number.isFinite(o.fim.d)&&Number.isFinite(o.fim.t)))throw Error('Link do ao vivo inválido.')};
 {const v=validate;validate=function(s){confere(s);return v(s)}}
 // ---------- cifra ----------
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},de64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),novo=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
 async function cifra(ch,o){const k=await crypto.subtle.importKey('raw',de64(ch),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
+async function decifra(ch,t){const u=de64(t),k=await crypto.subtle.importKey('raw',de64(ch),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
 async function rpc(f,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(T.url+'/rest/v1/rpc/tm_aovivo_'+f,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:{'content-type':'application/json',apikey:T.key},body:JSON.stringify(o)}),x=await r.text();if(!r.ok)throw Error('rede');return x?JSON.parse(x):null}finally{clearTimeout(t)}}
 // ---------- o que sai ----------
 const prova=id=>R.races().find(r=>r.id===id)||R.my(id);
@@ -7732,11 +7733,17 @@ const metros=r=>Math.max(0,Math.round((r.sum?.dist||0)+(r.dia94?.adj||0)));
 function agora(r){const g=r.dia94,d=metros(r),t=Math.max(0,Math.round((X.agora()-r.t0)/1000)),km=(g.km||base(V()).k)*1000,f=r.fix||r.pts[r.pts.length-1];
  // chegada prevista: pela estratégia, quando há meta; sem meta, pelo ritmo até aqui, depois do primeiro km
  const falta=!km||d<500||d>=km?0:g.t?Math.max(0,g.t-D.delta(r)-t):d>=1000?(km-d)*t/d:0;
- return {s:r.paused?2:1,d,t,...(falta?{c:Math.round(Date.now()/1000+falta)}:{}),...(f?{ll:[+(+f[0]).toFixed(5),+(+f[1]).toFixed(5)],i:Math.max(0,Math.round((Date.now()-f[2])/1000))}:{})}}
+ return {s:r.paused?2:1,d,t,o:V().mudo?0:1,...(g.vp?.length?{k:g.vp}:{}),...(falta?{c:Math.round(Date.now()/1000+falta)}:{}),...(f?{ll:[+(+f[0]).toFixed(5),+(+f[1]).toFixed(5)],i:Math.max(0,Math.round((Date.now()-f[2])/1000))}:{})}}
 // ---------- envio: um de cada vez, sempre o ponto mais novo; o que falhou não é repetido, porque o seguinte vale mais ----------
 let indo=false,tentou=0,foi=0,falhou=false;
 const minha=r=>!!(r?.dia94&&V()&&r.dia94.id===V().id&&!V().fim&&!V().apaga&&Date.now()-r.t0<MAX);
-const acabou=(r,v)=>{const k=(r.dia94.km||base(v).k)*1000,d=metros(r);return r.dia94.end||k&&d>=k?{d:k||d,t:r.dia94.end||Math.max(0,Math.round((X.agora()-r.t0)/1000))}:null};
+const acabou=(r,v)=>{const k=(r.dia94.km||base(v).k)*1000,d=metros(r);return r.dia94.end||k&&d>=k?{d:k||d,t:r.dia94.end||Math.max(0,Math.round((X.agora()-r.t0)/1000)),...(r.dia94.vp?.length?{k:r.dia94.vp.slice(0,Math.floor(k/1000)||100)}:{})}:null};
+// parciais: o tempo de prova em cada km completo, anotado mesmo sem link, para quem abrir o ao vivo no meio da prova
+function parcial(r){const g=r?.dia94;if(!g||r.paused)return;const n=Math.min(100,Math.floor(metros(r)/1000)),L=g.vp||[];if(L.length>=n)return;const t=Math.max(0,Math.round((X.agora()-r.t0)/1000));g.vp=[...L];while(g.vp.length<n)g.vp.push(t);X.store()}
+// ---------- torcida: mensagens prontas de quem acompanha, ditas em voz alta ----------
+const MSG=['Força!','Você consegue!','Falta pouco!','Que orgulho!','Estamos te esperando!','Vai, vai, vai!'];let ouviu='';
+const quem=n=>typeof n==='string'?n.replace(/[^\p{L}\p{M} ]+/gu,'').replace(/\s+/g,' ').trim().slice(0,16):'';
+async function torcida(v,L){if(!Array.isArray(L)||!L.length)return;const F=[];for(const t of L)try{const o=await decifra(v.ch,t);if(MSG[o?.m])F.push(`${quem(o.n)||'A torcida'} mandou: ${MSG[o.m]}`)}catch{}if(!F.length||V()?.ref!==v.ref)return;ouviu=F.at(-1);if(V().mudo)return;const m=F.length-2;X.say(F.slice(-2).join(' ')+(m>0?` E mais ${m} mensage${m>1?'ns':'m'} da torcida.`:''))}
 async function passo(){const v=V();if(!v||indo)return;const r=X.state(),g=minha(r),t=Date.now();
  // a prova acabou: a localização para de sair, mesmo que a pessoa demore a tocar em Concluir
  if(g){const f=acabou(r,v);if(f){guarda({...v,fim:f});tentou=0;return passo()}}
@@ -7745,16 +7752,17 @@ async function passo(){const v=V();if(!v||indo)return;const r=X.state(),g=minha(
  if(g)usou=v.ref;if(!g&&!v.fim&&!v.apaga)return;if(t-tentou<(g&&r.paused&&foi?PAUSA:CADA))return;
  indo=true;tentou=t;try{
   if(v.apaga){await rpc('manda',{ref:v.ref,segredo:v.seg,dados:null});if(V()?.ref===v.ref)guarda()}
-  else{const o=v.fim?{s:3,d:Math.round(v.fim.d),t:Math.round(v.fim.t)}:agora(r),m=async()=>rpc('manda',{ref:v.ref,segredo:v.seg,dados:await cifra(v.ch,o),fim:!!v.fim});
+  else{const o=v.fim?{s:3,d:Math.round(v.fim.d),t:Math.round(v.fim.t),...(Array.isArray(v.fim.k)?{k:v.fim.k.slice(0,100)}:{})}:agora(r),m=async()=>rpc('manda',{ref:v.ref,segredo:v.seg,dados:await cifra(v.ch,o),fim:!!v.fim});
    // ficou horas sem sinal e o servidor já tinha apagado: abre de novo no mesmo endereço
-   if(!await m()&&V()?.ref===v.ref){await abre(v);await m()}
+   let j=await m();if(!j?.ok&&V()?.ref===v.ref){await abre(v);j=await m()}if(!v.fim)await torcida(v,j?.torcida)
    if(v.fim&&V()?.ref===v.ref)guarda()}
   foi=Date.now();falhou=false}catch{falhou=true;/* a chegada e o pedido de apagar insistem por um dia */if((v.fim||v.apaga)&&t>v.ate+864e5)guarda()}finally{indo=false;linha();D.paint()}}
 let usou='';const roda=()=>{try{passo().catch(()=>{})}catch(e){console.error('viva670',e)}};
-X.hooks.feed.push(roda);setInterval(roda,5000);
-X.hooks.finish.push((r,a)=>{const v=V();if(!v||!minha(r)||!a)return;/* se salvar falhar, a gravação volta em pausa e o ao vivo continua */setTimeout(()=>{if(X.state()||V()?.ref!==v.ref||V().fim||V().apaga)return;usou='';guarda({...V(),fim:{d:a.dist+(r.dia94.adj||0),t:a.elapsed||0}});tentou=0;roda()})});
+X.hooks.feed.push(r=>{parcial(r);roda()});setInterval(roda,5000);
+X.hooks.finish.push((r,a)=>{const v=V();if(!v||!minha(r)||!a)return;/* se salvar falhar, a gravação volta em pausa e o ao vivo continua */setTimeout(()=>{if(X.state()||V()?.ref!==v.ref||V().fim||V().apaga)return;usou='';guarda({...V(),fim:{d:a.dist+(r.dia94.adj||0),t:a.elapsed||0,...(r.dia94.vp?.length?{k:r.dia94.vp}:{})}});tentou=0;roda()})});
 // ---------- tela da gravação ----------
-function linha(){const r=X.state(),w=document.querySelector('#a64dlg .a64-live')&&$('a64wo');let b=$('vv670');if(!w||!minha(r)){b?.remove();return}if(!b){b=document.createElement('div');b.id='vv670';b.innerHTML='<p><i aria-hidden="true"></i><span></span></p><button type="button" data-v670="para">Parar o ao vivo</button>';($('lv94')||w).after(b)}
+function linha(){const r=X.state(),w=document.querySelector('#a64dlg .a64-live')&&$('a64wo');let b=$('vv670');if(!w||!minha(r)){b?.remove();return}if(!b){b=document.createElement('div');b.id='vv670';b.innerHTML='<p><i aria-hidden="true"></i><span></span></p><p class="to670" hidden></p><button type="button" data-v670="mudo"></button><button type="button" data-v670="para">Parar o ao vivo</button>';($('lv94')||w).after(b)}
+ const o=b.querySelector('.to670'),z=b.querySelector('[data-v670=mudo]'),zt=V().mudo?'Ouvir a torcida':'Silenciar a torcida';if(o.textContent!==ouviu)o.textContent=ouviu;o.hidden=!ouviu;if(z.textContent!==zt)z.textContent=zt;
  const t=falhou?'Ao vivo sem sinal. O app tenta de novo sozinho.':foi?'Ao vivo: quem tem o link vê onde você está.':'Ao vivo: começando.',s=b.querySelector('span');if(s.textContent!==t)s.textContent=t;b.classList.toggle('sem',falhou)}
 X.hooks.live.push(linha);
 // ---------- criar e mandar o link ----------
@@ -7763,17 +7771,18 @@ const texto=v=>{const r=prova(v.id);return `Acompanhe ${v.nome||'a minha corrida
 const botao=(x,n)=>n>1||V()?.fim||V()?.apaga?'':`<button type="button" data-v670="abre" data-id="${esc(x.id)}">${vivo(x.id)?'Ao vivo: link criado':'Correr ao vivo'}</button>`;
 let P=null;function tela(id){const x=R.my(id);if(!x)return;P=id;const v=vivo(id),b=base({id,nome:''});X.show('Ao vivo na prova',`${R.topo(prova(id)||x)}${v?`<p role="status"><b>Link criado.</b> O ao vivo começa quando você tocar em Começar a prova.</p><button type="button" class="primary p90b" data-v670="manda">Mandar pelo WhatsApp</button><div class="a64-row"><button type="button" data-v670="copia">Copiar o link</button><button type="button" data-v670="desliga">Desligar e apagar</button></div><p class="muted a64-small">Quem tiver o link vê onde você está e pode repassar. Mande só para quem você confia.</p>`:
  `<p>Família e amigos veem no navegador, sem instalar nada, ${b.ll?'em que ponto do percurso você está':'onde você está'}, quantos km já fez e a hora prevista de chegada.</p>
- <section class="av670"><h3>O que você autoriza</h3><p><b>O RUN by MR envia a sua localização exata, a distância e o tempo durante esta prova, mesmo com a tela apagada, para mostrar a quem tiver o link.</b></p><ul><li>Começa em “Começar a prova” e para na chegada.</li><li>Vai cifrado: só quem tem o link consegue ler.</li><li>O servidor guarda só o último ponto e o apaga na chegada. Fica por 2 horas um aviso com a distância e o tempo.</li><li>Você pode parar quando quiser.</li></ul></section>
+ <section class="av670"><h3>O que você autoriza</h3><p><b>O RUN by MR envia a sua localização exata, a distância e o tempo durante esta prova, mesmo com a tela apagada, para mostrar a quem tiver o link.</b></p><ul><li>Começa em “Começar a prova” e para na chegada.</li><li>Vai cifrado: só quem tem o link consegue ler.</li><li>O servidor guarda só o último ponto e o apaga na chegada. Fica por 2 horas um aviso com a distância e o tempo.</li><li>Quem acompanha pode mandar mensagens prontas de torcida, que o app lê em voz alta. Dá para silenciar.</li><li>Você pode parar quando quiser.</li></ul></section>
  <label for="n670">Seu nome para quem acompanha (opcional)</label><input id="n670" maxlength="24" autocomplete="off" placeholder="Como te chamam"><button type="button" class="primary p90b" data-v670="cria">Autorizo e quero o link</button><p id="e670" role="status"></p><p class="muted a64-small">Leve o celular com internet. Onde não houver sinal, a página mostra o último ponto e a hora dele.${b.ll?'':' Esta prova ainda não tem percurso no app: aparecem os km e um botão para ver o ponto no mapa.'}</p>`}`)}
 async function cria(b){const x=R.my(P);if(!x||b.disabled)return;const v={id:P,ref:novo(),seg:novo(),ch:novo(),nome:$('n670').value.replace(/[\p{Cc}\p{Cf}\s]+/gu,' ').trim().slice(0,24),ate:Date.now()+36*36e5},velho=V();b.disabled=true;b.textContent='Criando…';
- try{if(velho){await rpc('manda',{ref:velho.ref,segredo:velho.seg,dados:null})}await abre(v);guarda(v);foi=tentou=0;falhou=false;usou='';D.paint();if($('a64dlg').open&&P===v.id&&b.isConnected){X.resetNav();tela(v.id);$('a64dlg').querySelector('[data-v670=manda]')?.focus()}}
+ try{if(velho){await rpc('manda',{ref:velho.ref,segredo:velho.seg,dados:null})}await abre(v);guarda(v);foi=tentou=0;falhou=false;usou=ouviu='';D.paint();if($('a64dlg').open&&P===v.id&&b.isConnected){X.resetNav();tela(v.id);$('a64dlg').querySelector('[data-v670=manda]')?.focus()}}
  catch{if(b.isConnected){b.disabled=false;b.textContent='Autorizo e quero o link';$('e670').textContent='Não deu para criar o link agora. Confira a internet e tente de novo.'}}}
 function desliga(){const v=V();if(!v)return;guarda({...v,apaga:1});tentou=0;roda();linha();D.paint()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v670]');if(!b)return;const k=b.dataset.v670,v=V();try{
  if(k==='abre')return tela(b.dataset.id);if(k==='cria')return void cria(b);if(k==='manda')return v&&X.sendWhats(texto(v));
  if(k==='copia')return v&&atlasShell.copia(link(v)).then(()=>X.msg('Link copiado.'),()=>X.msg('Não foi possível copiar.'));
  if(k==='desliga'){desliga();$('a64dlg').close();return X.msg('Ao vivo desligado. O link vai parar de funcionar.')}
+ if(k==='mudo'){if(!v)return;const o={...v};if(o.mudo)delete o.mudo;else o.mudo=1;guarda(o);return linha()}
  if(k==='para'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Toque de novo para parar';return}desliga();return X.msg('Ao vivo desligado. A gravação continua.')}}catch(x){X.msg(x.message)}});
-const st=document.createElement('style');st.textContent=`.av670{margin:12px 0;padding:14px;border-radius:16px;background:var(--mr-tint)}html body.mr88 .av670 h3{margin:0 0 6px}.av670 p{margin:0 0 8px}.av670 ul{margin:0;padding-left:20px}.av670 li{margin:4px 0}#vv670{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:18px;background:var(--mr-tint);color:var(--mr-text)}#vv670 p{flex:1 1 180px;margin:0}#vv670 i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--mr-link)}#vv670.sem i{background:#e0483e}html body.mr88 #vv670 button{min-height:44px;margin:0}`;document.head.append(st);
-window.VIVA670={botao,passo:()=>{tentou=0;return passo()},link,base,agora};D.paint()})();
+const st=document.createElement('style');st.textContent=`.av670{margin:12px 0;padding:14px;border-radius:16px;background:var(--mr-tint)}html body.mr88 .av670 h3{margin:0 0 6px}.av670 p{margin:0 0 8px}.av670 ul{margin:0;padding-left:20px}.av670 li{margin:4px 0}#vv670{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:18px;background:var(--mr-tint);color:var(--mr-text)}#vv670 p{flex:1 1 100%;margin:0}#vv670 .to670{font-weight:650}#vv670 i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--mr-link)}#vv670.sem i{background:#e0483e}html body.mr88 #vv670 button{min-height:44px;margin:0}`;document.head.append(st);
+window.VIVA670={MSG,parcial,botao,passo:()=>{tentou=0;return passo()},link,base,agora};D.paint()})();
 </script></body></html>

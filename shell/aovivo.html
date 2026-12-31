@@ -23,6 +23,9 @@ h1{font-size:1.5rem;line-height:1.25;margin:0 0 4px;overflow-wrap:anywhere}p{mar
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 16px}dl div{padding:12px 14px;border-radius:16px;background:#2e0d6b}dt{font-size:14px;color:#cfc0f0}dd{margin:0;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
 svg.m{display:block;width:100%;height:auto;margin:0 0 6px;border-radius:18px;background:#2e0d6b}.m polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}.m text{font:700 11px system-ui,sans-serif;text-anchor:middle;fill:#1b0645}
 .c{display:flex;align-items:center;justify-content:center;min-height:52px;box-sizing:border-box;padding:8px 14px;border-radius:99px;margin:12px 0;font-weight:700;text-decoration:none;text-align:center;border:1px solid #7d4bea;color:#fff}.c:focus-visible{outline:3px solid #ff8cc3;outline-offset:2px}
+.x{margin:18px 0;padding:14px 16px;border-radius:18px;background:#2e0d6b}h2{font-size:1.15rem;margin:0 0 8px}.x ol{list-style:none;margin:0;padding:0}.x li{padding:8px 0;border-top:1px solid #4a2494;overflow-wrap:anywhere}.x li:first-child{border:0}.x li.d{font-weight:700;color:#d7ff3f}.x li small{display:block;color:#cfc0f0;font-weight:400}
+.h{display:flex;align-items:center;justify-content:space-between;gap:10px}button{font:inherit;font-weight:700;min-height:48px;padding:6px 14px;border-radius:99px;border:1px solid #7d4bea;background:#1b0645;color:#fff;cursor:pointer}button[aria-pressed=true],button.p{background:#d7ff3f;border-color:#d7ff3f;color:#1b0645}button:disabled{opacity:.55}button:focus-visible,input:focus-visible{outline:3px solid #ff8cc3;outline-offset:2px}
+.w{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}label{display:block;font-size:14px;color:#cfc0f0}input{box-sizing:border-box;width:100%;min-height:48px;margin:4px 0 8px;padding:6px 12px;border-radius:12px;border:1px solid #7d4bea;background:#1b0645;color:#fff;font:inherit}
 .n{font-size:14px;color:#cfc0f0}.n a{color:#d7ff3f}[hidden]{display:none!important}
 </style>
 </head>
@@ -37,10 +40,13 @@ svg.m{display:block;width:100%;height:auto;margin:0 0 6px;border-radius:18px;bac
 <div class="b" aria-hidden="true"><i id="br"></i></div>
 <dl><div><dt>Tempo</dt><dd id="tp"></dd></div><div id="cx"><dt>Chegada prevista</dt><dd id="ch"></dd></div><div id="sx"><dt id="sl"></dt><dd id="sb"></dd></div></dl>
 </div>
+<section class="x" id="na" aria-labelledby="nh" hidden><div class="h"><h2 id="nh">Narração</h2><button type="button" id="voz" aria-pressed="false" hidden>Ouvir</button></div><ol id="nl" aria-live="polite"></ol></section>
 <svg class="m" id="m" role="img" hidden></svg>
 <p class="n" id="fo" hidden>O ponto está fora do percurso desenhado. Veja no Google Maps.</p>
 <a class="c" id="gm" target="_blank" rel="noopener noreferrer" hidden>Ver no Google Maps</a>
 <p class="n" id="em"></p>
+<section class="x" id="to" aria-labelledby="th" hidden><h2 id="th">Torcida</h2><div id="tf"><p class="s" id="tq"></p><label for="nm">Seu nome (opcional)</label><input id="nm" maxlength="16" autocomplete="off"><div class="w" id="tb"></div></div><p id="ts" role="status"></p><ol id="tl"></ol></section>
+<section class="x" id="pa" aria-labelledby="ph" hidden><h2 id="ph">Palpites</h2><form id="pf"><label for="pt">Em quanto tempo termina a prova?</label><input id="pt" inputmode="text" maxlength="8" autocomplete="off" placeholder="1:28:30"><button class="p">Dar meu palpite</button></form><p id="ps" role="status"></p><ol id="pl"></ol></section>
 <p class="n" id="od" hidden>Percurso aproximado, não oficial. Mapa © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.</p>
 <p class="n">A distância vem do GPS do celular de quem corre. Não é o resultado oficial nem serviço de socorro. <a href="privacidade.html">Privacidade</a></p>
 </main>
@@ -77,10 +83,39 @@ function pinta(){const nome=B&&typeof B.n==='string'&&B.n?B.n:'',quem=nome||'Que
  $('m').toggleAttribute('hidden',!G);$('od').hidden=!G;if(G)mapa(fora?null:ll);$('fo').hidden=!fora;
  $('gm').hidden=!ll;if(ll)$('gm').href='https://www.google.com/maps/search/?api=1&query='+ll[0].toFixed(5)+','+ll[1].toFixed(5);
  $('em').hidden=!em;if(em)$('em').textContent=fim?'Tempo e distância pelo GPS. O resultado oficial é o da organização.':'Último ponto '+ha(idade)+'.'}
+// ---------- narração: montada aqui, com as parciais que chegaram; quem abre no meio da prova vê tudo desde a largada ----------
+const cab=t=>{t=Math.round(t);const h=t/3600|0,q=(t%3600)/60|0,s=t%60,o=(v,n)=>v?v+' '+n+(v>1?'s':''):'';return [o(h,'hora'),o(q,'minuto'),o(s,'segundo')].filter(Boolean).join(' e ')||'0 segundo'};
+function fatos(){const d=D.d/1000,km=num(B.k)&&B.k>0?B.k:0,q=typeof B.n==='string'&&B.n?B.n:'Quem corre',K=(Array.isArray(D.k)?D.k:[]).filter(num).slice(0,100),F=[[0,'l',q+' largou!','',1]];let m=1e9;
+ K.forEach((t,i)=>{/* sem GPS por mais de 1 km, os tempos vêm repetidos: fica só o último, que é o medido */if(K[i+1]===t)return;const u=i>1&&K[i-1]===K[i-2]?0:t-(i?K[i-1]:0),r=i>1&&u>60&&u<=m-2;F.push([i+1,'k'+(i+1),'Passou o km '+(i+1)+' em '+hms(t)+'.',r?'Foi o km mais rápido até aqui: '+hms(u)+'.':u>60?'Este km: '+hms(u)+'.':'',r]);if(u>60)m=Math.min(m,u)});
+ if(km>=2&&d>=km/2)F.push([km/2,'m','Metade da prova!','',1]);
+ const u=G?.up;if(u&&d>=u.a)F.push([u.a,'s','Começou a maior subida.',u.g+' metros de altura até o km '+n1(u.b)+'.',1]);if(u&&d>=u.b)F.push([u.b,'v','Venceu a maior subida!','',1]);
+ if(km>=3&&d>=km-1&&!fim)F.push([km-1,'u','Último quilômetro!','',1]);
+ if(fim)F.push([1e9,'f',!km||d>=km*.95?q+' chegou em '+hms(D.t)+'!':q+' parou em '+n1(d,2)+' km.','',1]);return F.sort((a,b)=>a[0]-b[0])}
+const it=(t,s,c)=>{const l=document.createElement('li');l.textContent=t;if(c)l.className='d';if(s){const e=document.createElement('small');e.textContent=s;l.append(e)}return l};
+let dito=null,falando=false;const fala=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}catch{}};
+function narra(){$('na').hidden=!D||!!morto;if(!D||morto)return;const F=fatos(),k=F.map(f=>f[1]).join();if($('nl').dataset.k!==k){$('nl').dataset.k=k;$('nl').replaceChildren(...F.slice(-6).reverse().map(f=>it(f[2],f[3],f[4])))}
+ // a voz conta só o que acontecer depois de ligada, no máximo os dois últimos fatos
+ const novos=F.filter(f=>dito&&!dito.has(f[1])).slice(-2);dito=new Set(F.map(f=>f[1]));if(falando)for(const f of novos)fala(f[2].replace(/ em ([\d:]+)([.!])/,(_,t,x)=>' em '+cab(t.split(':').reduce((a,v)=>a*60+ +v,0))+x)+' '+f[3].replace(/: ([\d:]+)\./,(_,t)=>': '+cab(t.split(':').reduce((a,v)=>a*60+ +v,0))+'.'))}
+// ---------- torcida e palpites: o nome e a mensagem saem daqui cifrados com a chave do link ----------
+const MSG=['Força!','Você consegue!','Falta pouco!','Que orgulho!','Estamos te esperando!','Vai, vai, vai!'],limpo=n=>typeof n==='string'?n.replace(/[^\p{L}\p{M} ]+/gu,'').replace(/\s+/g,' ').trim().slice(0,16):'';
+let M=[],PP=[],np=0,livre=0,deu=false;const LK='mr-palpite-'+(m?m[1].slice(0,8):'');try{deu=!!localStorage.getItem(LK)}catch{}
+async function cifra(o){const k=await crypto.subtle.importKey('raw',de64(m[2]),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))));let s='';for(const v of [...iv,...c])s+=String.fromCharCode(v);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function manda(palpite,o){const c=new AbortController(),x=setTimeout(()=>c.abort(),12000);try{const r=await fetch(U+'/rest/v1/rpc/tm_aovivo_torce',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:{'content-type':'application/json',apikey:K},body:JSON.stringify({ref:m[1],palpite,dados:await cifra(o)})});if(r.ok)return '';const e=(await r.json().catch(()=>({}))).message;return e==='espera'?'Muita gente mandando agora. Tente em alguns segundos.':e==='cheio'?palpite?'Já são 50 palpites. Não cabe mais nenhum.':'A torcida já mandou 500 mensagens. Não cabe mais nenhuma.':e==='terminou'?'A corrida já terminou.':'Não deu certo agora. Tente de novo.'}catch{return 'Sem conexão. Tente de novo.'}finally{clearTimeout(x)}}
+const abreL=async L=>{const o=[];for(const t of Array.isArray(L)?L:[])try{o.push(await abre(t.dados||t))}catch{}return o};
+MSG.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=async()=>{if(Date.now()<livre)return;livre=Date.now()+20000;botoes();const e=await manda(false,{n:limpo($('nm').value),m:i});if(e)livre=0;$('ts').textContent=e||'Mensagem enviada!';botoes();if(!e)busca()};$('tb').append(b)});
+function botoes(){for(const b of $('tb').children)b.disabled=Date.now()<livre;if(Date.now()<livre)setTimeout(botoes,livre-Date.now()+50)}
+const seg=t=>{const p=/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/.exec(t.trim());if(!p||p[1]&&+p[2]>59)return 0;return (+p[1]||0)*3600+ +p[2]*60+ +p[3]};
+$('pf').onsubmit=async e=>{e.preventDefault();const t=seg($('pt').value),b=$('pf').querySelector('button');if(!t||t<60||t>172800){$('ps').textContent='Escreva como 58:30 ou 1:28:30.';$('pt').focus();return}b.disabled=true;const x=await manda(true,{n:limpo($('nm').value),t});b.disabled=false;$('ps').textContent=x||'Palpite registrado!';if(!x){deu=true;try{localStorage.setItem(LK,'1')}catch{}np=-1;busca()}};
+$('voz').hidden=!('speechSynthesis' in window);$('voz').onclick=()=>{falando=!falando;$('voz').setAttribute('aria-pressed',falando);$('voz').textContent=falando?'Ouvindo':'Ouvir';if(falando){const F=D&&fatos();fala(F?.length?F.at(-1)[2].replace(/ em [\d:]+/,''):'Narração ligada.')}else speechSynthesis.cancel()};
+function gente(){const on=!!B&&!morto,km=B&&num(B.k)&&B.k>0?B.k:0;$('to').hidden=!on||fim&&!M.length;$('tf').hidden=fim;if(on){$('tq').textContent=D&&D.o===0?'Quem corre silenciou a torcida. As mensagens aparecem só aqui.':'Toque em uma mensagem. O app lê em voz alta para quem corre.';
+  $('tl').replaceChildren(...M.filter(o=>MSG[o?.m]).map(o=>it((limpo(o.n)||'Alguém')+': '+MSG[o.m])))}
+ const L=PP.filter(o=>o&&num(o.t)&&o.t>=60&&o.t<=172800),ok=fim&&D&&(!km||D.d/1000>=km*.95),pode=!fim&&!deu&&(!D||!km||D.d/1000<km/2);$('pa').hidden=!on||!km||!pode&&!L.length;if(!on)return;
+ $('pf').hidden=!pode;$('ph').textContent=ok?'Quem acertou mais?':'Palpites';const Q=ok?[...L].sort((a,b)=>Math.abs(a.t-D.t)-Math.abs(b.t-D.t)):L;
+ $('pl').replaceChildren(...Q.slice(0,ok?10:50).map((o,i)=>{const e=ok?Math.round(Math.abs(o.t-D.t)):0,n=limpo(o.n)||'Alguém';return ok?it((i+1)+'º '+n+', com '+hms(o.t),e?'Errou por '+hms(e)+'.':'Acertou em cheio!',!i):it(n+': '+hms(o.t))}))}
 async function busca(){clearTimeout(tm);if(document.hidden||morto)return;const c=new AbortController(),x=setTimeout(()=>c.abort(),12000);let j;
- try{const r=await fetch(U+'/rest/v1/rpc/tm_aovivo_ve',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:{'content-type':'application/json',apikey:K},body:JSON.stringify({ref:m[1],tudo:!B})});if(!r.ok)throw 0;j=await r.json();erro=false}catch{erro=true;if(!B)$('et').textContent='Sem conexão. Tentando de novo…'}finally{clearTimeout(x)}
- if(!erro){if(!j)morto=B?'O ao vivo foi encerrado.':'Este link já terminou ou não vale mais.';else try{if(!B){B=await abre(j.base);prepara()}if(j.dados){D=await abre(j.dados);/* conta também a idade do ponto na hora do envio: sem GPS, o envio segue e o ponto é o mesmo */em=Date.now()-((+j.idade||0)+(num(D.i)?D.i:0))*1000}fim=!!j.fim}catch{morto='Link incompleto. Peça para mandarem de novo.'}}
- pinta();if(!fim&&!morto)tm=setTimeout(busca,erro||D?15000:30000)}
+ try{const r=await fetch(U+'/rest/v1/rpc/tm_aovivo_ve',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal,headers:{'content-type':'application/json',apikey:K},body:JSON.stringify({ref:m[1],tudo:!B||np<0})});if(!r.ok)throw 0;j=await r.json();erro=false}catch{erro=true;if(!B)$('et').textContent='Sem conexão. Tentando de novo…'}finally{clearTimeout(x)}
+ if(!erro){if(!j)morto=B?'O ao vivo foi encerrado.':'Este link já terminou ou não vale mais.';else try{if(!B){B=await abre(j.base);prepara()}if(j.dados){D=await abre(j.dados);/* conta também a idade do ponto na hora do envio: sem GPS, o envio segue e o ponto é o mesmo */em=Date.now()-((+j.idade||0)+(num(D.i)?D.i:0))*1000}fim=!!j.fim;M=await abreL(j.torcida);if(j.palpites)PP=await abreL(j.palpites);/* chegou palpite novo de outra pessoa: a próxima busca traz a lista */np=j.palpites||j.np===np?j.np:-1}catch{morto='Link incompleto. Peça para mandarem de novo.'}}
+ pinta();narra();gente();if(!fim&&!morto)tm=setTimeout(busca,erro||D?15000:30000)}
 if(!m||!window.crypto?.subtle){morto=m?'Este navegador não abre o ao vivo. Tente em outro, atualizado.':'Link incompleto. Peça para mandarem de novo.';pinta();return}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca()});window.addEventListener('hashchange',()=>location.reload());setInterval(pinta,10000);busca()})();
 </script>
