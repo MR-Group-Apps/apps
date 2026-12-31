@@ -1141,16 +1141,32 @@ public class MainActivity extends Activity {
                 saveFile(name, type, base64);
                 return;
             }
+            saved(uri, type, "imagem", "Imagem salva na galeria.", send);
+        }
+
+        /** Vídeo do avatar no trajeto, criado pela página: mesma regra das imagens, na pasta Filmes/MR. */
+        @JavascriptInterface
+        public void saveVideo(final String name, final String base64, final boolean send) {
+            final String type = "video/mp4";
+            final Uri uri = Build.VERSION.SDK_INT < 29 ? null : toGallery(name, type, base64);
+            if (uri == null) {
+                saveFile(name, type, base64);
+                return;
+            }
+            saved(uri, type, "vídeo", "Vídeo salvo na galeria.", send);
+        }
+
+        private void saved(final Uri uri, final String type, final String what, final String done, final boolean send) {
             runOnUiThread(() -> {
-                toast("Imagem salva na galeria.");
+                toast(done);
                 if (!send) return;
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType(type);
                 i.putExtra(Intent.EXTRA_STREAM, uri);
-                i.setClipData(android.content.ClipData.newRawUri("imagem", uri));
+                i.setClipData(android.content.ClipData.newRawUri(what, uri));
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
-                    startActivity(Intent.createChooser(i, "Compartilhar imagem"));
+                    startActivity(Intent.createChooser(i, "Compartilhar " + what));
                 } catch (ActivityNotFoundException e) {
                     toast("Nenhum app para compartilhar neste aparelho.");
                 }
@@ -1178,16 +1194,17 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Grava na pasta Imagens/MR (Android 10+). Devolve null se não deu, sem deixar arquivo pela metade. */
+        /** Grava na pasta Imagens/MR ou Filmes/MR (Android 10+). Devolve null se não deu, sem deixar arquivo pela metade. */
         private Uri toGallery(String name, String type, String base64) {
             Uri made = null;
             try {
+                boolean video = type.startsWith("video/");
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safeName(name));
                 v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, type);
-                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/MR");
-                made = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, video ? "Movies/MR" : "Pictures/MR");
+                made = getContentResolver().insert(video ? android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI : android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                 if (made == null) throw new IOException("sem galeria");
                 try (OutputStream out = getContentResolver().openOutputStream(made)) {
                     if (out == null) throw new IOException("sem galeria");
