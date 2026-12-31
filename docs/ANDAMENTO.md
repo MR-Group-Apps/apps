@@ -50,7 +50,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Conferir as metas, o ritmo ajustado e as zonas de ritmo com corridas reais no celular | Titular | A testar |
 | Conferir os planos de pedal e a potência com pedais e arquivos reais | Titular | A testar |
 | Ao vivo na prova: link para acompanhar quem corre, com narração, torcida e palpites | A | Na `main`, desligado ([PR 36](https://github.com/MR-Group-Apps/apps/pull/36)). Falta testar em um celular com a tela apagada. Ligar depende do ok do titular, do servidor e da ficha da loja. Ver `AO_VIVO.md` |
-| Tela "Minha prova" e treino de subida no plano | A | Em PR, à espera do ok do titular. Falta testar em um celular. Ver `MINHA_PROVA.md` |
+| Tela "Minha prova" e treino de subida no plano | A | Em PR, à espera do ok do titular ([PR 37](https://github.com/MR-Group-Apps/apps/pull/37)). Falta testar em um celular. Ver `MINHA_PROVA.md` |
 | Mapa de ruas sem internet | A | Adiado pelo titular em 30/12/2026: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
 
