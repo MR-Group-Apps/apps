@@ -43,6 +43,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 
 | Tarefa | Conta | Situação |
 |---|---|---|
+| Beta.92 para a Play Store e o site, com tudo o que entrou depois da beta.91 ([PR 43](https://github.com/MR-Group-Apps/apps/pull/43)) | A | Preparada. Falta o ok do titular para juntar na `main` e enviar a etiqueta |
 | Refazer as telas de `docs/loja`, que ainda mostram o Zippi | A | Antes da produção, junto com a troca de "versão beta" |
 | Testar o avatar feito com foto em um celular Android, com foto de verdade | Titular | A testar, na próxima versão |
 | Testar a Prova híbrida em um celular (voz e tela acesa) | Titular | A testar |

@@ -10596,6 +10596,12 @@ def ferramentas_no_inicio(b):
         p.click('#a64dlg .a64-back')
         until(p, "document.getElementById('a64title').textContent!=='Vídeo do avatar'")
         check('Distância' in p.inner_text('#a64body') and p.locator('#cv690').count() == 0, 'ferramentas: voltar do vídeo mostra a atividade')
+        # fechar e abrir no mesmo toque, como faz a lista do menu: o aviso de fechar chega depois e não pode apagar o caminho de volta
+        p.evaluate("document.getElementById('a64dlg').close();"+"("+abre+")('video')")
+        p.wait_for_timeout(300)
+        p.click('#a64dlg .a64-back')
+        until(p, "document.getElementById('a64title').textContent!=='Vídeo do avatar'")
+        check(p.is_visible('#a64dlg') and 'Distância' in p.inner_text('#a64body'), 'ferramentas: voltar do vídeo aberto logo depois de outra tela mostra a atividade')
         p.evaluate("document.getElementById('a64dlg').close()")
     p.evaluate("()=>mutate(s=>{s.prof84={mods:[{sp:'yoga',obj:Object.keys(MOD84.objs('yoga'))[0],lvl:'ini'}]}})")
     ids = p.evaluate('FER680.serve().map(x=>x[0])')

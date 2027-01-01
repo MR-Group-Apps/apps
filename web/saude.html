@@ -517,7 +517,7 @@ function panel(){let p=$('act64');if(!p){p=el(`<section id="act64" class="card a
  const ch=window.MOD84?.chosen(),nd=!!ch&&!ch.some(k=>MOD84.show(k)&&!SPORTS[k].nodist);const runW=weeks(b.acts,t,1,'run')[0].dist/1000;$('a64week').innerHTML=`<div class="a64-wk"><div><small>Esta semana</small><b>${nd?durStr(w.time):somaTxt(w.dist,b.acts.filter(a=>a.start.slice(0,10)>=w.ws))}</b><span>${w.n} atividade${w.n===1?'':'s'}${nd?'':' · '+durStr(w.time)}</span></div>${goalKm?`<div class="a64-goal" role="progressbar" aria-valuemin="0" aria-valuemax="${goalKm}" aria-valuenow="${runW.toFixed(1)}" aria-label="Meta semanal de corrida"><small>Meta de corrida</small><div class="atlas-bar a64-bar"><span style="width:${Math.min(100,runW/goalKm*100)}%"></span></div><span>${runW.toLocaleString('pt-BR',{maximumFractionDigits:1})} de ${goalKm} km</span></div>`:''}</div>${window.METAS620?.mini()||''}`;
  $('a64recent').innerHTML=b.acts.slice(-2).reverse().map(card).join('');if(rec&&!$('a64dlg')?.open)$('a64rec').textContent='● Gravando… voltar';else $('a64rec').textContent='● Gravar'}
 function dlg(){let d=$('a64dlg');if(d)return d;d=el(`<dialog id="a64dlg" class="a64-dlg" aria-labelledby="a64title"><div class="a64-top"><button type="button" data-a64="back" class="a64-back" aria-label="Voltar">‹</button><h2 id="a64title">Atividades</h2><button type="button" data-a64="close" class="a64-x" aria-label="Fechar">✕</button></div><p id="a64msg" role="status" class="a64-msg"></p><div id="a64body"></div></dialog>`);document.body.append(d);
- d.addEventListener('click',onClick);d.addEventListener('change',onChange);d.addEventListener('close',()=>{calaOuvir();nav=[];if(rec)panel()});return d}
+ d.addEventListener('click',onClick);d.addEventListener('change',onChange);d.addEventListener('close',()=>{calaOuvir();/* o aviso de fechar chega depois: se outra tela já abriu, o caminho de volta é o dela */if(!d.open)nav=[];if(rec)panel()});return d}
 let nav=[];
 function show(title,html,push=true){calaOuvir();const d=dlg(),troca=d.open&&$('a64title').textContent!==title;if(push)nav.push([title,html]);$('a64title').textContent=title;$('a64body').innerHTML=html;$('a64msg').textContent='';d.querySelector('.a64-back').hidden=nav.length<2;if(!d.open)d.showModal();d.scrollTop=0;if(troca){const h=$('a64title');h.tabIndex=-1;h.focus({preventScroll:true})}}
 function back(){nav.pop();const v=nav[nav.length-1];if(!v){$('a64dlg').close();return}nav.pop();typeof v[1]==='function'?v[1]():show(v[0],v[1]);window.MES182?.volta()}
@@ -6730,6 +6730,14 @@ window.FD510={frase,dia,G,C,D,pinta};seguro()})();
 // por tools/novidades/telas.js) e aparece em cartões que passam para o lado (Ciclo 533). O que é só interno fica sem imagem e entra como nota. As três últimas versões aparecem abertas, com imagens; antes delas, só o texto do que a pessoa pulou.
 (function(){const X=window.A64;if(!X||!window.NAV90)return;const $=id=>document.getElementById(id),K='atlas.nov234';
 const L=[
+['1.0.0-beta.92',[
+ ['Minha prova','Inscrição, kit, plano, subidas e tempo previsto em uma tela só, com lembretes dos prazos.','prova'],
+ ['Avatar com o seu rosto','Uma foto deixa o desenho mais parecido com você. A leitura é no celular, e a foto não sai dele.','rosto'],
+ ['Vídeo do seu avatar','Em Compartilhar, ele corre o seu trajeto com o número de peito, pronto para o Instagram.','video'],
+ ['Prova híbrida','Em Treinos › Força: 8 corridas e 8 estações, com o tempo de cada parte.','hibrida'],
+ ['Treino sugerido e planos de pedal','O app sugere o treino do dia pelo que você já fez. Há também metas do mês e do ano.','sugerido'],
+ ['Cidade nas suas fotos','Ponha o nome da cidade ou as coordenadas do centro dela, nunca o lugar exato do treino.','cidade'],
+ ['Conheça o app','Um cartão no Início mostra as ferramentas, uma a uma. Dá para parar de ver quando quiser.','ferramentas']]],
 ['1.0.0-beta.91',[
  ['Denunciar ou bloquear alguém','Em Opções, ao lado do nome, no grupo, na dupla, no duelo, no treino marcado e no ranking.','denunciar'],
  ['Treinos do relógio só com você','O que vem do relógio pelo Android fica no seu histórico e não conta na Turma.'],
@@ -6741,9 +6749,9 @@ const L=[
  ['Pelotões até a ELITE','Três disputas mostram o seu pelotão. Com pontos e tempo, você sobe do Branco à ELITE.','niveis'],
  ['Temporada Fundadores','Tem rival da semana, ranking e um prêmio só para quem participar desta primeira.','temporada']]],
 ['1.0.0-beta.89',[
- ['Sequência em dupla','Na Turma, combine com alguém de 2 a 5 dias por semana. A semana conta quando os dois cumprem.','dupla'],
- ['Avatar a partir de uma foto','O app sugere pele, cabelo, barba e óculos, e você ajusta. A foto não sai do celular.','foto'],
- ['Treinos protegidos no iPhone','Quem usa pelo Safari aprende a criar o ícone e a levar os treinos com uma cópia.','iphone']]],
+ ['Sequência em dupla','Na Turma, combine com alguém de 2 a 5 dias por semana. A semana conta quando os dois cumprem.'],
+ ['Avatar a partir de uma foto','O app sugere pele, cabelo, barba e óculos, e você ajusta. A foto não sai do celular.'],
+ ['Treinos protegidos no iPhone','Quem usa pelo Safari aprende a criar o ícone e a levar os treinos com uma cópia.']]],
 ['1.0.0-beta.88',[
  ['Álbum de provas','Cada prova salva e concluída vira uma figurinha com o seu avatar, para guardar e compartilhar.'],
  ['Avatar na tela inicial','Ligue em Você › Perfil › Widget na tela inicial. Ele muda com o seu dia.'],
@@ -8048,7 +8056,7 @@ document.addEventListener('click',e=>{const f=e.target.closest?.('.ft680');if(f)
  else if(k==='abre')V.find(x=>x[0]===at)?.[5]();
  else if(k==='para'){off=true;poe(K,'1');const s=$('fer680')?.nextElementSibling;R.paint();if(s){s.tabIndex=-1;s.focus({preventScroll:true})}window.atlasShell?.aviso?.('Pronto. Para ver de novo, abra ☰ › Ferramentas do app.')}
  else if(k==='liga'){off=!b.checked;poe(K,off?'1':null);R.paint()}
- else if(k==='vai'){const x=L.find(x=>x[0]===b.dataset.id);$('a64dlg').close();x?.[5]()}});
+ else if(k==='vai'){const x=L.find(x=>x[0]===b.dataset.id);$('a64dlg').close();X.resetNav();x?.[5]()}});
 let x0=null,y0=0;document.addEventListener('touchstart',e=>{const p=e.target.closest?.('.pi680')&&e.touches[0];x0=p?p.clientX:null;y0=p?p.clientY:0},{passive:true});
 document.addEventListener('touchend',e=>{if(x0===null)return;const p=e.changedTouches[0],dx=p.clientX-x0;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(p.clientY-y0))passa(dx<0?1:-1);x0=null},{passive:true});
 const S=window.atlasShell=window.atlasShell||{};(S.extras=S.extras||[]).push({text:()=>'Ferramentas do app',go:lista});

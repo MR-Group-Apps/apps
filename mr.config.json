@@ -1,11 +1,11 @@
 {
   "packagePrefix": "ia.mrgroup",
-  "versionName": "1.0.0-beta.91",
+  "versionName": "1.0.0-beta.92",
   "baseVersionCode": 100,
   "controller": "MR, de Régis Mainardi",
   "controllerPublic": "MR Group",
   "privacyEmail": "mrgroup.hub@gmail.com",
-  "policyVersion": "2026-12-29.1",
+  "policyVersion": "2026-12-31.1",
   "downloadSiteUrl": "",
   "turma": {
     "url": "https://cucetxazwysdvfovtiku.supabase.co",
