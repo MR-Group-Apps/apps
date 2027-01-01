@@ -56,6 +56,7 @@ Juntar na `main` precisa do ok do titular e é feito por `git push`, nunca pelo 
 | Ao vivo na prova: link para acompanhar quem corre, com narração, torcida e palpites | A | Na `main`, desligado ([PR 36](https://github.com/MR-Group-Apps/apps/pull/36)). Falta testar em um celular com a tela apagada. Ligar depende do ok do titular, do servidor e da ficha da loja. Ver `AO_VIVO.md` |
 | Tela "Minha prova" e treino de subida no plano | A | Na `main` ([PR 37](https://github.com/MR-Group-Apps/apps/pull/37)). No Android, entra na próxima versão, depois da beta.91. Falta testar em um celular. Ver `MINHA_PROVA.md` |
 | Testar o vídeo do avatar em um celular Android: tempo para criar e envio ao Instagram | Titular | A testar |
+| Temporada em episódios: cada treino vira um vídeo de 15 segundos para postar | A | Na `main` ([PR 42](https://github.com/MR-Group-Apps/apps/pull/42)). No Android, entra na versão depois da beta.92. Falta testar em um celular Android. Ver `EPISODIOS.md` |
 | Ver os lembretes da prova chegarem em um celular Android | Titular | A testar, na próxima versão |
 | Mapa de ruas sem internet | A | Adiado pelo titular em 30/12/2026: o mapa gratuito faria a região vista sair do aparelho |
 | Outras funções novas do app | B | Nenhuma registrada; o titular define a próxima |
