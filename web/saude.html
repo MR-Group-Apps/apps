@@ -7999,14 +7999,18 @@ window.LP680={abre,datas,botao};R.draw()})();
 let CF={};try{CF=JSON.parse($('atlas-config').textContent).turma||{}}catch{}
 const tm=k=>!!window.TURMA470?.abre&&!!CF[k],show=k=>MOD84.show(k),pe=()=>['run','walk','ride','wheel','hand'].some(show),acts=()=>state.act64?.acts||[];
 const vai=(t,s,q)=>{N.go(t);if(s)document.querySelector(`[data-s101="${t}.${s}"]`)?.click();const e=q&&document.querySelector(q);if(e){if(e.querySelector(':scope>details'))e.querySelector(':scope>details').open=true;e.scrollIntoView({block:'center'})}};
+// a atividade mais recente com trajeto que dá um vídeo (Ciclo 690)
+const ultimo=()=>window.VID690&&[...acts()].reverse().find(a=>a.ll&&VID690.cabe(a));
 const ic=d=>`<svg class="i88" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 // id, nome, frase, desenho, quando aparece, o que abre. A ordem mistura os assuntos; correr junto vem primeiro.
 const L=[
 ['marcado','Corra junto, mesmo longe','Marque dia e hora na Turma. Cada um treina onde estiver, e o app mostra só a distância.','M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85',()=>tm('marcado'),()=>TURMA470.abre('mar')],
 ['duelo','Duelo ao vivo','Desafie um amigo na Turma. A voz conta quem está na frente durante o treino.','M13 3v7h6l-8 11v-7H5z',()=>tm('duelo'),()=>TURMA470.abre('duo')],
 ['provas','Calendário de provas','Datas, inscrições e percursos de corridas perto de você e nas grandes cidades.','M5 14h14l-4.5-4.5L19 5H5v16',()=>MOD84.agenda(),()=>N.go('provas')],
+['minhaprova','Minha prova','Salve uma prova e veja kit, inscrição, plano, subidas e ritmo em uma tela só.','M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 12l2 2l4-4',()=>!!window.MP681&&show('run'),()=>MP681.foco()?MP681.abre():N.go('provas')],
 ['planos','Planos de treino','Dos primeiros 3 km à maratona, com aviso por voz em cada etapa.','M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01',pe,()=>{X.resetNav();W.hub()}],
 ['melhor','Vença o seu melhor treino','Ao gravar, escolha a distância. A voz diz se você está na frente.','M5 13a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 10v3l2 1M10 3h4M12 3v3',()=>!!window.EU560&&show('run'),()=>$('a64rec')?.click()],
+['video','Vídeo do seu trajeto','Um vídeo curto do seu treino, pronto para o Stories e o Reels.','M4 8a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM15 11l5-3v8l-5-3z',()=>!!ultimo(),()=>{const a=ultimo();if(a){X.detail(a.id);VID690.abre(a.id)}}],
 ['episodios','Seus treinos em episódios','Cada treino vira um vídeo curto para postar, e o fim de um anuncia o próximo.','M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 9l5 3l-5 3z',()=>!!window.EP700,()=>EP700.tela()],
 ['forca','Força com boneco 3D','Veja cada exercício de todos os lados, com o músculo em destaque e a voz guiando.','M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',()=>!!window.F97&&show('run'),()=>vai('treinos','forca')],
 ['dupla','Sequência em dupla','Combine na Turma quantos dias por semana cada um treina, e avancem juntos.','M9 15l6-6M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5M13 18l-.5.5a5 5 0 0 1-7-7l.5-.5',()=>tm('dupla'),()=>TURMA470.abre('dup')],
